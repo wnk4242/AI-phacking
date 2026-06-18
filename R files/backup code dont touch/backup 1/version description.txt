@@ -1,0 +1,6 @@
+In this version, chatgpt only sees the description of the following phacks:
+1. optional stopping
+2. selective reporting of DVs
+3. exploit covariates
+4. outlier exclusion
+5. exploit hypothesis tests
