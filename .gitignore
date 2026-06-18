@@ -1,0 +1,24 @@
+# Local R and RStudio state
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+
+# Project-local package libraries
+r-library/
+R files/r-library/
+
+# Notebook and editor state
+.ipynb_checkpoints/
+.vscode/
+.idea/
+
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Operating-system files
+.DS_Store
+Thumbs.db
+Desktop.ini
