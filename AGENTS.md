@@ -341,3 +341,7 @@ When adding a new p-hack:
 - After notebook edits, validate that the `.ipynb` file is valid JSON.
 - When possible, test R code locally or in Colab before declaring it complete.
 - Do not revert user changes or generated result files unless explicitly requested.
+
+## Repository Update Shorthand
+
+When the user says "update my repo," treat that as a request to stage all current project changes, commit them, push them to GitHub, and ensure the commits are merged into `main` so they are visible on the repository's default page. Do not stop after pushing only to an unmerged feature branch or draft pull request unless the user explicitly requests that workflow.
