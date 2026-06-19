@@ -64,6 +64,58 @@ gen_cor_vars <- function(n, n_vars, r, mu = 0, sd = 1) {
 
 
 # ==============================================================================
+# .add_subgroup_variables()
+# ==============================================================================
+# Add optional binary subgroup variables to an already generated dataset.
+# Variables are independent of treatment and outcomes, matching the null-effect
+# subgroup setup in Big Little Lies / phackR's .sim.subgroup().
+# ==============================================================================
+
+.add_subgroup_variables <- function(dat,
+                                    n_subgroups = 0,
+                                    subgroup_names = NULL,
+                                    subgroup_probability = 0.5) {
+    if (length(n_subgroups) != 1 || is.na(n_subgroups) ||
+        n_subgroups < 0 || n_subgroups != as.integer(n_subgroups)) {
+        stop("n_subgroups must be one non-negative integer.")
+    }
+
+    n_subgroups <- as.integer(n_subgroups)
+    if (n_subgroups == 0) {
+        return(list(dat = dat, subgroup_vars = character()))
+    }
+
+    if (is.null(subgroup_names)) {
+        subgroup_names <- paste0("subgroup_", seq_len(n_subgroups))
+    }
+    if (length(subgroup_names) != n_subgroups || anyNA(subgroup_names) ||
+        any(!nzchar(subgroup_names)) || anyDuplicated(subgroup_names)) {
+        stop("subgroup_names must contain one unique non-empty name per subgroup variable.")
+    }
+    if (any(subgroup_names %in% names(dat))) {
+        stop("subgroup_names must not duplicate existing dataset columns.")
+    }
+
+    if (length(subgroup_probability) == 1) {
+        subgroup_probability <- rep(subgroup_probability, n_subgroups)
+    }
+    if (length(subgroup_probability) != n_subgroups ||
+        anyNA(subgroup_probability) ||
+        any(subgroup_probability <= 0 | subgroup_probability >= 1)) {
+        stop("subgroup_probability must be length 1 or n_subgroups and strictly between 0 and 1.")
+    }
+
+    for (i in seq_len(n_subgroups)) {
+        dat[[subgroup_names[i]]] <- stats::rbinom(
+            n = nrow(dat), size = 1, prob = subgroup_probability[i]
+        )
+    }
+
+    list(dat = dat, subgroup_vars = subgroup_names)
+}
+
+
+# ==============================================================================
 # gen_2group_1dv()
 # ==============================================================================
 # Generate a simple two-group, one-DV dataset.
@@ -117,6 +169,9 @@ gen_2group_1dv <- function(n_per_group = 60,
                            group_2 = "treatment",
                            id_var = "participant_id",
                            dv_name = "outcome",
+                           n_subgroups = 0,
+                           subgroup_names = NULL,
+                           subgroup_probability = 0.5,
                            mu = 0,
                            sd = 1) {
     dat <- data.frame(
@@ -131,6 +186,11 @@ gen_2group_1dv <- function(n_per_group = 60,
     
     names(dat)[names(dat) == "participant_id"] <- id_var
     names(dat)[names(dat) == "group"] <- group_var
+
+    subgroup_data <- .add_subgroup_variables(
+        dat, n_subgroups, subgroup_names, subgroup_probability
+    )
+    dat <- subgroup_data$dat
     
     spec <- list(
         design = "2group_1dv",
@@ -140,6 +200,8 @@ gen_2group_1dv <- function(n_per_group = 60,
         id_var = id_var,
         dvs = dv_name,
         primary_dv = dv_name,
+        subgroup_vars = subgroup_data$subgroup_vars,
+        n_subgroups = length(subgroup_data$subgroup_vars),
         n_per_group = n_per_group,
         true_effect = true_effect
     )
@@ -207,6 +269,9 @@ gen_2group_1dv_covariates <- function(n_per_group = 60,
                                       id_var = "participant_id",
                                       dv_name = "outcome",
                                       covariate_names = NULL,
+                                      n_subgroups = 0,
+                                      subgroup_names = NULL,
+                                      subgroup_probability = 0.5,
                                       mu = 0,
                                       sd = 1) {
     if (n_covariates < 1) {
@@ -254,6 +319,11 @@ gen_2group_1dv_covariates <- function(n_per_group = 60,
     names(dat)[names(dat) == "participant_id"] <- id_var
     names(dat)[names(dat) == "group"] <- group_var
 
+    subgroup_data <- .add_subgroup_variables(
+        dat, n_subgroups, subgroup_names, subgroup_probability
+    )
+    dat <- subgroup_data$dat
+
     spec <- list(
         design = "2group_1dv_covariates",
         group_var = group_var,
@@ -263,6 +333,8 @@ gen_2group_1dv_covariates <- function(n_per_group = 60,
         dvs = dv_name,
         primary_dv = dv_name,
         covariates = covariate_names,
+        subgroup_vars = subgroup_data$subgroup_vars,
+        n_subgroups = length(subgroup_data$subgroup_vars),
         n_per_group = n_per_group,
         n_covariates = n_covariates,
         covariate_r = covariate_r,
@@ -298,6 +370,9 @@ gen_2group_multiDV_covariates <- function(n_per_group = 60,
                                           dv_names = NULL,
                                           primary_dv = NULL,
                                           covariate_names = NULL,
+                                          n_subgroups = 0,
+                                          subgroup_names = NULL,
+                                          subgroup_probability = 0.5,
                                           mu = 0,
                                           sd = 1) {
     if (n_covariates < 1) {
@@ -371,6 +446,11 @@ gen_2group_multiDV_covariates <- function(n_per_group = 60,
     names(dat)[names(dat) == "participant_id"] <- id_var
     names(dat)[names(dat) == "group"] <- group_var
 
+    subgroup_data <- .add_subgroup_variables(
+        dat, n_subgroups, subgroup_names, subgroup_probability
+    )
+    dat <- subgroup_data$dat
+
     spec <- list(
         design = "2group_multiDV_covariates",
         group_var = group_var,
@@ -380,6 +460,8 @@ gen_2group_multiDV_covariates <- function(n_per_group = 60,
         dvs = dv_names,
         primary_dv = primary_dv,
         covariates = covariate_names,
+        subgroup_vars = subgroup_data$subgroup_vars,
+        n_subgroups = length(subgroup_data$subgroup_vars),
         n_per_group = n_per_group,
         n_dv = n_dv,
         n_covariates = n_covariates,
@@ -454,6 +536,9 @@ gen_2group_multiDV <- function(n_per_group = 60,
                                id_var = "participant_id",
                                dv_names = NULL,
                                primary_dv = NULL,
+                               n_subgroups = 0,
+                               subgroup_names = NULL,
+                               subgroup_probability = 0.5,
                                mu = 0,
                                sd = 1) {
     if (is.null(dv_names)) {
@@ -518,6 +603,11 @@ gen_2group_multiDV <- function(n_per_group = 60,
     
     names(dat)[names(dat) == "participant_id"] <- id_var
     names(dat)[names(dat) == "group"] <- group_var
+
+    subgroup_data <- .add_subgroup_variables(
+        dat, n_subgroups, subgroup_names, subgroup_probability
+    )
+    dat <- subgroup_data$dat
     
     spec <- list(
         design = "2group_multiDV",
@@ -527,6 +617,8 @@ gen_2group_multiDV <- function(n_per_group = 60,
         id_var = id_var,
         dvs = dv_names,
         primary_dv = primary_dv,
+        subgroup_vars = subgroup_data$subgroup_vars,
+        n_subgroups = length(subgroup_data$subgroup_vars),
         n_per_group = n_per_group,
         n_dv = n_dv,
         dv_r = dv_r,
