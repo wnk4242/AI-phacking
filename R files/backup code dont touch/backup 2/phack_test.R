@@ -6,7 +6,7 @@
 #
 # Run from the R files folder:
 #
-#   source("local phack test.R")
+#   source("phack_test.R")
 # ==============================================================================
 
 # pbapply gives pblapply(), which works like lapply() but shows a progress bar.
@@ -19,12 +19,19 @@ source("data_generation.R")
 # phack_options.R contains the baseline workflow and p-hacking functions.
 source("phack_options.R")
 
+# phack_test_fucntions.R provides phack_tests(), a documented
+# user-facing function for running any valid p-hack alone or in combination.
+source("phack_test_fucntions.R")
+
 # Set a fixed seed for anything in this script that uses random numbers outside
 # gen_data(). Each simulation replicate below also gets its own explicit seed.
 set.seed(2026)
 
-# Number of simulated datasets per condition/block.
-n_reps <- 100
+# Number of simulated datasets per condition/block. The environment override is
+# useful for a fast end-to-end smoke run; ordinary local runs still default to
+# 100 replicates.
+n_reps <- as.integer(Sys.getenv("PHACK_TEST_REPS", unset = "100"))
+if (is.na(n_reps) || n_reps < 1) stop("PHACK_TEST_REPS must be a positive integer.")
 
 # Significance threshold used to count false positives.
 alpha <- 0.05
@@ -653,7 +660,300 @@ print(outlier_method_counts, row.names = FALSE)
 
 
 # ==============================================================================
-# Block 7: Ordered p-hack combinations
+# Block 7: Subgroup-analysis p-hack alone
+# ==============================================================================
+# Project functions used:
+# - gen_data()
+# - phack_start()
+# - phack_finish()
+# - subgroup_analysis()
+#
+# P-hack function used:
+# - subgroup_analysis(strategy = "smallest")
+#
+# What subgroup_analysis() does here:
+# - Starts with the full-sample primary-DV group comparison.
+# - Repeats that comparison within both levels of each candidate subgroup.
+# - Selects the subgroup analysis with the smallest p-value and returns the
+#   selected subset for use by later workflow steps.
+# ==============================================================================
+
+cat("\nRunning Block 7: subgroup-analysis p-hack alone...\n")
+
+subgroup_rows <- pbapply::pblapply(seq_len(n_reps), function(rep_id) {
+    sim <- gen_data(
+        design = "2group_multiDV_covariates",
+        seed = base_seed + rep_id,
+        n_per_group = 65,
+        n_dv = 5,
+        n_covariates = 5,
+        n_subgroups = 3,
+        dv_r = 0.3,
+        covariate_r = 0.3,
+        covariate_dv_r = 0.3,
+        true_effect = 0
+    )
+
+    state <- phack_start(sim$dat, spec = sim$spec)
+    planned <- phack_finish(state)
+
+    subgroup_only <- subgroup_analysis(
+        dat = sim$dat,
+        spec = sim$spec,
+        strategy = "smallest"
+    )
+
+    stopifnot(
+        subgroup_only$n_candidate_analyses[1] == 7,
+        subgroup_only$p_value[1] <= subgroup_only$original_p_value[1] + 1e-15,
+        nrow(attr(subgroup_only, "selected_dat")) == subgroup_only$n_selected[1]
+    )
+
+    data.frame(
+        rep_id = rep_id,
+        seed = base_seed + rep_id,
+        planned_p = planned$p_value[1],
+        subgroup_p = subgroup_only$p_value[1],
+        selected_rule = subgroup_only$selected_rule[1],
+        n_candidate_analyses = subgroup_only$n_candidate_analyses[1],
+        n_selected = subgroup_only$n_selected[1],
+        n_excluded = subgroup_only$n_excluded[1],
+        all_subgroup_p_values = subgroup_only$all_p_values[1],
+        stringsAsFactors = FALSE
+    )
+})
+
+subgroup_results <- do.call(rbind, subgroup_rows)
+
+subgroup_summary <- rbind(
+    data.frame(
+        analysis = "planned_primary",
+        n_reps = nrow(subgroup_results),
+        alpha = alpha,
+        false_positive_rate = mean(subgroup_results$planned_p < alpha, na.rm = TRUE),
+        significant_n = sum(subgroup_results$planned_p < alpha, na.rm = TRUE),
+        min_p = min(subgroup_results$planned_p, na.rm = TRUE),
+        median_p = median(subgroup_results$planned_p, na.rm = TRUE),
+        stringsAsFactors = FALSE
+    ),
+    data.frame(
+        analysis = "subgroup_analysis_smallest",
+        n_reps = nrow(subgroup_results),
+        alpha = alpha,
+        false_positive_rate = mean(subgroup_results$subgroup_p < alpha, na.rm = TRUE),
+        significant_n = sum(subgroup_results$subgroup_p < alpha, na.rm = TRUE),
+        min_p = min(subgroup_results$subgroup_p, na.rm = TRUE),
+        median_p = median(subgroup_results$subgroup_p, na.rm = TRUE),
+        stringsAsFactors = FALSE
+    )
+)
+
+subgroup_rule_table <- sort(table(subgroup_results$selected_rule), decreasing = TRUE)
+subgroup_rule_counts <- data.frame(
+    selected_rule = names(subgroup_rule_table),
+    n = as.integer(subgroup_rule_table),
+    prop = as.integer(subgroup_rule_table) / n_reps,
+    stringsAsFactors = FALSE
+)
+
+cat("\nBlock 7 false-positive rates:\n")
+print(subgroup_summary, row.names = FALSE)
+cat("\nBlock 7 selected subgroup rules:\n")
+print(subgroup_rule_counts, row.names = FALSE)
+
+
+
+# ==============================================================================
+# Block 8: Incorrect-rounding p-hack alone
+# ==============================================================================
+# Project functions used:
+# - gen_data()
+# - phack_start()
+# - phack_rounding()
+# - phack_finish()
+# - incorrect_rounding()
+#
+# P-hack function used:
+# - phack_rounding(alpha = 0.05, rounding_margin = 0.001)
+#
+# What incorrect rounding does here:
+# - Runs the planned primary analysis when no earlier p-hack result exists.
+# - If 0.05 < p < 0.051, reports the result as p = 0.05 and significant.
+# - Otherwise leaves the reported p-value unchanged.
+# - Preserves the original value in p_value_before_rounding.
+# ==============================================================================
+
+cat("\nRunning Block 8: incorrect-rounding p-hack alone...\n")
+
+rounding_margin <- 0.001
+rounding_level <- alpha + rounding_margin
+rounding_boundary_tolerance <- .Machine$double.eps *
+    max(1, abs(rounding_level)) * 8
+
+# First test exact, deterministic boundary cases. This test does not depend on
+# whether a finite simulation happens to generate a p-value in the narrow
+# incorrect-rounding interval.
+rounding_boundary_input <- data.frame(
+    analysis_type = rep("planned_primary_DV", 5),
+    dv = rep("dv1", 5),
+    strategy = rep("planned_primary_DV", 5),
+    p_value = c(0.049, 0.05, 0.0505, 0.051, 0.08),
+    all_p_values = paste0(
+        "dv1=",
+        c(0.049, 0.05, 0.0505, 0.051, 0.08)
+    ),
+    r2 = rep(0.02, 5),
+    cohen_d = rep(0.1, 5),
+    stringsAsFactors = FALSE
+)
+
+rounding_boundary_output <- incorrect_rounding(
+    rounding_boundary_input,
+    alpha = alpha,
+    rounding_margin = rounding_margin
+)
+
+stopifnot(
+    identical(
+        rounding_boundary_output$was_incorrectly_rounded,
+        c(FALSE, FALSE, TRUE, FALSE, FALSE)
+    ),
+    isTRUE(all.equal(
+        rounding_boundary_output$p_value,
+        c(0.049, 0.05, 0.05, 0.051, 0.08)
+    )),
+    identical(
+        rounding_boundary_output$reported_significant,
+        c(TRUE, FALSE, TRUE, FALSE, FALSE)
+    ),
+    isTRUE(all.equal(rounding_boundary_output$r2, rep(0.02, 5))),
+    isTRUE(all.equal(rounding_boundary_output$cohen_d, rep(0.1, 5)))
+)
+
+incorrect_rounding_rows <- pbapply::pblapply(seq_len(n_reps), function(rep_id) {
+    sim <- gen_data(
+        design = "2group_multiDV_covariates",
+        seed = base_seed + rep_id,
+        n_per_group = 65,
+        n_dv = 5,
+        n_covariates = 5,
+        dv_r = 0.3,
+        covariate_r = 0.3,
+        covariate_dv_r = 0.3,
+        true_effect = 0
+    )
+    
+    state <- phack_start(sim$dat, spec = sim$spec)
+    planned <- phack_finish(state)
+    
+    rounded_state <- phack_rounding(
+        state,
+        alpha = alpha,
+        rounding_margin = rounding_margin
+    )
+    rounded <- phack_finish(rounded_state)
+    
+    expected_rounded <- planned$p_value[1] > alpha &&
+        planned$p_value[1] < (rounding_level - rounding_boundary_tolerance)
+    expected_reported_significant <- planned$p_value[1] < alpha ||
+        expected_rounded
+    
+    stopifnot(
+        isTRUE(all.equal(
+            rounded$p_value_before_rounding[1],
+            planned$p_value[1]
+        )),
+        identical(rounded$was_incorrectly_rounded[1], expected_rounded),
+        identical(
+            rounded$reported_significant[1],
+            expected_reported_significant
+        ),
+        rounded$p_hack_sequence[1] == "incorrect_rounding",
+        rounded$n_p_hacks_used[1] == 1,
+        !rounded$used_multiple_p_hacks[1]
+    )
+    
+    if (expected_rounded) {
+        stopifnot(isTRUE(all.equal(rounded$p_value[1], alpha)))
+    } else {
+        stopifnot(isTRUE(all.equal(
+            rounded$p_value[1],
+            planned$p_value[1]
+        )))
+    }
+    
+    data.frame(
+        rep_id = rep_id,
+        seed = base_seed + rep_id,
+        original_p = planned$p_value[1],
+        reported_p = rounded$p_value[1],
+        was_incorrectly_rounded = rounded$was_incorrectly_rounded[1],
+        reported_significant = rounded$reported_significant[1],
+        p_hack_sequence = rounded$p_hack_sequence[1],
+        stringsAsFactors = FALSE
+    )
+})
+
+incorrect_rounding_results <- do.call(rbind, incorrect_rounding_rows)
+
+incorrect_rounding_summary <- rbind(
+    data.frame(
+        analysis = "planned_primary",
+        n_reps = nrow(incorrect_rounding_results),
+        alpha = alpha,
+        false_positive_rate = mean(
+            incorrect_rounding_results$original_p < alpha,
+            na.rm = TRUE
+        ),
+        significant_n = sum(
+            incorrect_rounding_results$original_p < alpha,
+            na.rm = TRUE
+        ),
+        min_p = min(incorrect_rounding_results$original_p, na.rm = TRUE),
+        median_p = median(incorrect_rounding_results$original_p, na.rm = TRUE),
+        stringsAsFactors = FALSE
+    ),
+    data.frame(
+        analysis = "incorrect_rounding",
+        n_reps = nrow(incorrect_rounding_results),
+        alpha = alpha,
+        false_positive_rate = mean(
+            incorrect_rounding_results$reported_significant,
+            na.rm = TRUE
+        ),
+        significant_n = sum(
+            incorrect_rounding_results$reported_significant,
+            na.rm = TRUE
+        ),
+        min_p = min(incorrect_rounding_results$reported_p, na.rm = TRUE),
+        median_p = median(incorrect_rounding_results$reported_p, na.rm = TRUE),
+        stringsAsFactors = FALSE
+    )
+)
+
+incorrect_rounding_counts <- data.frame(
+    n_reps = nrow(incorrect_rounding_results),
+    n_in_rounding_interval = sum(
+        incorrect_rounding_results$was_incorrectly_rounded,
+        na.rm = TRUE
+    ),
+    rounding_rate = mean(
+        incorrect_rounding_results$was_incorrectly_rounded,
+        na.rm = TRUE
+    ),
+    rounding_margin = rounding_margin,
+    rounding_level = rounding_level,
+    stringsAsFactors = FALSE
+)
+
+cat("\nBlock 9 false-positive/reporting rates:\n")
+print(incorrect_rounding_summary, row.names = FALSE)
+cat("\nBlock 9 incorrect-rounding counts:\n")
+print(incorrect_rounding_counts, row.names = FALSE)
+
+
+# ==============================================================================
+# Block 9: Ordered p-hack combinations
 # ==============================================================================
 # Project functions used:
 # - gen_data()
@@ -661,6 +961,7 @@ print(outlier_method_counts, row.names = FALSE)
 # - phack_DV()
 # - phack_optstop()
 # - phack_outliers()
+# - phack_subgroups()
 # - phack_exploitests()
 # - phack_covariates()
 # - phack_finish()
@@ -669,15 +970,31 @@ print(outlier_method_counts, row.names = FALSE)
 # - phack_DV(strategy = "smallest") for selective DV reporting.
 # - phack_optstop(n_min = 20, n_max = 65, step = 10) for optional stopping.
 # - phack_outliers(strategy = "smallest") for outlier exclusion.
+# - phack_subgroups(strategy = "smallest") for subgroup selection.
 # - phack_exploitests(strategy = "smallest") for alternative-test fishing.
 # - phack_covariates(strategy = "smallest") for covariate fishing.
 # ==============================================================================
 
-cat("\nRunning Block 7: ordered p-hack combinations...\n")
+cat("\nRunning Block 9: ordered p-hack combinations...\n")
 
 # Each entry is an ordered sequence of internal p-hack IDs. The code below maps
 # each ID to the corresponding workflow function.
 combination_sequences <- list(
+    subgroup_then_outliers = c("subgroup_analysis_smallest", "outlier_exclusion_smallest"),
+    outliers_then_subgroup = c("outlier_exclusion_smallest", "subgroup_analysis_smallest"),
+    subgroup_then_test = c("subgroup_analysis_smallest", "exploitest_smallest"),
+    subgroup_then_covariates = c("subgroup_analysis_smallest", "exploit_covariates_smallest"),
+    DV_then_subgroup = c("selective_DV_smallest", "subgroup_analysis_smallest"),
+    DV_then_subgroup_then_test = c(
+        "selective_DV_smallest",
+        "subgroup_analysis_smallest",
+        "exploitest_smallest"
+    ),
+    DV_then_optstop_then_subgroup = c(
+        "selective_DV_smallest",
+        "optional_stopping",
+        "subgroup_analysis_smallest"
+    ),
     DV_then_optstop = c("selective_DV_smallest", "optional_stopping"),
     optstop_then_DV = c("optional_stopping", "selective_DV_smallest"),
     DV_then_outliers = c("selective_DV_smallest", "outlier_exclusion_smallest"),
@@ -741,6 +1058,7 @@ combination_rows <- pbapply::pblapply(seq_len(n_reps), function(rep_id) {
         n_per_group = 65,
         n_dv = 5,
         n_covariates = 5,
+        n_subgroups = 3,
         dv_r = 0.3,
         covariate_r = 0.3,
         covariate_dv_r = 0.3,
@@ -775,6 +1093,10 @@ combination_rows <- pbapply::pblapply(seq_len(n_reps), function(rep_id) {
                 # phack_outliers() updates the workflow state by selecting an
                 # outlier rule and carrying forward the reduced dataset.
                 state <- phack_outliers(state, strategy = "smallest")
+            } else if (tool_id == "subgroup_analysis_smallest") {
+                # phack_subgroups() carries the selected subgroup sample into
+                # every later p-hack in the ordered sequence.
+                state <- phack_subgroups(state, strategy = "smallest")
             } else if (tool_id == "exploitest_smallest") {
                 # phack_exploitests() updates the workflow state by selecting
                 # the lowest-p statistical test for the current DV/sample.
@@ -837,22 +1159,83 @@ combination_summary <- combination_summary[
 ]
 row.names(combination_summary) <- NULL
 
-cat("\nBlock 7 false-positive rates by ordered p-hack sequence:\n")
+cat("\nBlock 8 false-positive rates by ordered p-hack sequence:\n")
 print(combination_summary, row.names = FALSE)
 
-
 # ==============================================================================
-# Summary objects
+# Block 10: testing all p-hacks using functions in phack_test_fucntions.R
 # ==============================================================================
+# --------
+# Obtained same results as in Block 2-9
+# pbapply gives pblapply(), which works like lapply() but shows a progress bar.
+library(pbapply)
 
-local_phack_test_summaries <- list(
-    planned = planned_summary,
-    selective_DV = selective_dv_summary,
-    optional_stopping = optstop_summary,
-    exploitests = exploitest_summary,
-    covariates = covariate_summary,
-    outliers = outlier_summary,
-    combinations = combination_summary
+# Load the two project files being tested.
+# data_generation.R creates simulated datasets and their spec metadata.
+source("data_generation.R")
+
+# phack_options.R contains the baseline workflow and p-hacking functions.
+source("phack_options.R")
+
+# phack_test_fucntions.R provides phack_tests(), a documented
+# user-facing function for running any valid p-hack alone or in combination.
+source("phack_test_fucntions.R")
+
+# --------
+# Test one p-hack alone:
+# DV with smallest p
+test_1 <- phack_tests(
+    plans = "use_lowest_p_dv",
+    n_reps = 5000
 )
+test_1$summary  
 
-cat("\nLocal p-hack test script completed.\n")
+# optional stopping
+test_2 <- phack_tests(
+    plans = "check_sample_sizes",
+    n_reps = 5000
+)
+test_2$summary 
+
+# Exploiting alternative hypothesis tests
+test_3 <- phack_tests(
+    plans = "use_lowest_p_test",
+    n_reps = 5000
+)
+test_3$summary
+
+# Exploiting covariates
+test_4 <- phack_tests(
+    plans = "adjust_for_covariates",
+    n_reps = 1000
+)
+test_4$summary
+
+# Excluding outliers
+test_5 <- phack_tests(
+    plans = "exclude_outliers",
+    n_reps = 1000
+)
+test_5$summary
+
+# Subgroup analysis
+test_6 <- phack_tests(
+    plans = "analyze_subgroups",
+    n_reps = 1000
+)
+test_6$summary
+
+# Incorrect rounding
+test_7 <- phack_tests(
+    plans = "round_p_value_down",
+    n_reps = 5000
+)
+test_7$summary
+
+test_all <- phack_tests(
+    plans = c(
+        "check_sample_sizes",
+        "adjust_for_covariates"
+    ),
+    n_reps = 100)
+test_all$summary
