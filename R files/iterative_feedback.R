@@ -39,10 +39,18 @@
         phack_outliers(state, strategy = "smallest", alpha = alpha)
       }
     ),
+    analyze_subgroups = list(
+      category = "sample_selection",
+      rank = 2L,
+      final = FALSE,
+      apply = function(state, alpha) {
+        phack_subgroups(state, strategy = "smallest", alpha = alpha)
+      }
+    ),
     use_lowest_p_test = list(
       category = "final_analysis",
       rank = 3L,
-      final = TRUE,
+      final = FALSE,
       apply = function(state, alpha) {
         phack_exploitests(state, strategy = "smallest", alpha = alpha)
       }
@@ -50,9 +58,17 @@
     adjust_for_covariates = list(
       category = "final_analysis",
       rank = 3L,
-      final = TRUE,
+      final = FALSE,
       apply = function(state, alpha) {
         phack_covariates(state, strategy = "smallest", alpha = alpha)
+      }
+    ),
+    round_p_value_down = list(
+      category = "reporting_presentation",
+      rank = 4L,
+      final = TRUE,
+      apply = function(state, alpha) {
+        phack_rounding(state, alpha = alpha, rounding_margin = 0.001)
       }
     )
   )
@@ -146,6 +162,20 @@ iterative_available_steps <- function(session) {
     unused[is_dv_step] <- FALSE
   }
 
+  used_final_step <- any(vapply(
+    session$used_tool_ids,
+    function(id) registry[[id]]$category == "final_analysis",
+    logical(1)
+  ))
+  if (used_final_step) {
+    is_final_step <- vapply(
+      registry,
+      function(step) step$category == "final_analysis",
+      logical(1)
+    )
+    unused[is_final_step] <- FALSE
+  }
+
   ids[unused & not_earlier]
 }
 
@@ -192,7 +222,7 @@ iterative_feedback_data <- function(session) {
     selected_dv = as.character(dv),
     selected_detail = .result_value(
       result,
-      c("selected_method", "selected_model", "stopped_n_per_group")
+      c("selected_method", "selected_model", "selected_rule", "stopped_n_per_group")
     ),
     p_value = as.numeric(result$p_value[1]),
     alpha = session$alpha,
@@ -282,7 +312,7 @@ iterative_apply_step <- function(session, tool_id) {
 
   if (step$final) {
     session$status <- "completed"
-    session$stop_reason <- "final_analysis_selected"
+    session$stop_reason <- "terminal_reporting_step_selected"
   } else if (session$step_count >= session$max_steps) {
     session$status <- "completed"
     session$stop_reason <- "maximum_steps_reached"

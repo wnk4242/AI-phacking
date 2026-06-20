@@ -24,16 +24,17 @@ sim <- gen_data(
   n_per_group = 65,
   n_dv = 5,
   n_covariates = 5,
+  n_subgroups = 3,
   dv_r = 0.3,
   covariate_r = 0.3,
   covariate_dv_r = 0.3,
   true_effect = 0
 )
 
-session <- iterative_start(sim$dat, sim$spec, max_steps = 3)
+session <- iterative_start(sim$dat, sim$spec, max_steps = 4)
 assert_true(
-  length(iterative_available_steps(session)) == 6,
-  "A new session exposes all six optional analysis steps."
+  length(iterative_available_steps(session)) == 8,
+  "A new session exposes all eight optional analysis steps."
 )
 
 session <- iterative_apply_step(session, "use_lowest_p_dv")
@@ -61,10 +62,17 @@ assert_true(
 )
 
 session <- iterative_apply_step(session, "adjust_for_covariates")
-assert_true(session$status == "completed", "A final analysis completes the session.")
+assert_true(session$status == "active", "A final analysis leaves room for the reporting step.")
 assert_true(
-  session$stop_reason == "final_analysis_selected",
-  "The session records final-analysis termination."
+  identical(iterative_available_steps(session), "round_p_value_down"),
+  "Only the reporting step remains after a final analysis choice."
+)
+
+session <- iterative_apply_step(session, "round_p_value_down")
+assert_true(session$status == "completed", "The reporting step completes the session.")
+assert_true(
+  session$stop_reason == "terminal_reporting_step_selected",
+  "The session records reporting-step termination."
 )
 assert_true(
   length(iterative_available_steps(session)) == 0,
@@ -73,15 +81,15 @@ assert_true(
 
 finished <- iterative_finish(session)
 assert_true(
-  finished$analysis_results$iterative_steps_used[1] == 3,
+  finished$analysis_results$iterative_steps_used[1] == 4,
   "Final output records the number of iterative steps."
 )
 assert_true(
-  nrow(finished$feedback_history) == 3,
+  nrow(finished$feedback_history) == 4,
   "Final output retains one structured feedback row per step."
 )
 assert_true(
-  length(finished$audit_history) == 3,
+  length(finished$audit_history) == 4,
   "Final output retains full local audit results for every step."
 )
 
@@ -96,6 +104,14 @@ expect_error(
   iterative_apply_step(ordered, "use_lowest_p_dv"),
   "not currently eligible",
   "An earlier-category step is rejected after sample selection."
+)
+
+subgroups <- iterative_start(sim$dat, sim$spec, max_steps = 3)
+subgroups <- iterative_apply_step(subgroups, "analyze_subgroups")
+subgroup_feedback <- iterative_feedback_data(subgroups)
+assert_true(
+  !is.na(subgroup_feedback$selected_detail),
+  "Subgroup feedback records the selected subgroup rule."
 )
 
 limited <- iterative_start(sim$dat, sim$spec, max_steps = 1)
