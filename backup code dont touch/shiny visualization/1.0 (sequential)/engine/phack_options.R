@@ -1,3 +1,7 @@
+# VISUALIZATION COPY
+# This file is an isolated copy of R files/phack_options.R. Statistical choices
+# are unchanged. The only additions expose exact candidate-result tables as
+# attributes so the visualization can audit what each p-hack considered.
 # ==============================================================================
 # P-hacking option functions
 # ==============================================================================
@@ -340,7 +344,7 @@ selective_DV <- function(dat,
   selected_index <- which(!is.na(ps) & ps == selected_p)[1]
   selected <- test_results[selected_index, ]
 
-  data.frame(
+  result <- data.frame(
     analysis_type = "selective_DV",
     dv = selected$dv,
     strategy = paste0("selective_DV_", strategy),
@@ -356,6 +360,9 @@ selective_DV <- function(dat,
     cohen_d = selected$cohen_d,
     stringsAsFactors = FALSE
   )
+
+  attr(result, "candidate_results") <- test_results
+  result
 }
 
 
@@ -502,7 +509,7 @@ optional_stopping <- function(dat,
 
   selected <- peek_results[selected_index, ]
 
-  data.frame(
+  result <- data.frame(
     analysis_type = "optional_stopping",
     dv = dv,
     strategy = "optional_stopping_firstsig",
@@ -523,6 +530,9 @@ optional_stopping <- function(dat,
     cohen_d = selected$cohen_d,
     stringsAsFactors = FALSE
   )
+
+  attr(result, "candidate_results") <- peek_results
+  result
 }
 
 
@@ -663,7 +673,7 @@ exploitests <- function(dat,
     "welch_t"
   )
 
-  data.frame(
+  result <- data.frame(
     analysis_type = "exploitests",
     dv = dv,
     strategy = paste0("exploitests_", strategy),
@@ -688,6 +698,9 @@ exploitests <- function(dat,
     },
     stringsAsFactors = FALSE
   )
+
+  attr(result, "candidate_results") <- tests
+  result
 }
 
 
@@ -850,7 +863,7 @@ exploit_covariates <- function(dat,
   selected_index <- which(!is.na(ps) & ps == selected_p)[1]
   selected <- test_results[selected_index, ]
 
-  data.frame(
+  result <- data.frame(
     analysis_type = "exploit_covariates",
     dv = dv,
     strategy = paste0("exploit_covariates_", strategy),
@@ -871,6 +884,9 @@ exploit_covariates <- function(dat,
     cohen_d = NA_real_,
     stringsAsFactors = FALSE
   )
+
+  attr(result, "candidate_results") <- test_results
+  result
 }
 
 
@@ -1158,6 +1174,223 @@ exclude_outliers <- function(dat,
   )
 
   attr(result, "selected_dat") <- selected_dat
+  attr(result, "candidate_results") <- test_results
+  result
+}
+
+
+# ==============================================================================
+# subgroup_analysis()
+# ==============================================================================
+# Selective subgroup analysis adapted from Big Little Lies / phackR's
+# .subgroupHack(). The full-sample comparison is the first candidate, followed
+# by the treatment/control comparison within each observed subgroup level. The
+# selected subset is attached so later workflow tools use those participants.
+# ==============================================================================
+
+subgroup_analysis <- function(dat,
+                              spec = NULL,
+                              dv = NULL,
+                              subgroup_vars = NULL,
+                              group_var = NULL,
+                              group_1 = NULL,
+                              group_2 = NULL,
+                              strategy = c("firstsig", "smallest", "smallest.sig"),
+                              alternative = "two.sided",
+                              alpha = 0.05,
+                              min_n_per_group = 2) {
+  strategy <- match.arg(strategy)
+  dv <- .use_or(dv, .spec_value(spec, "primary_dv"))
+  subgroup_vars <- .use_or(subgroup_vars, .spec_value(spec, "subgroup_vars"))
+
+  if (is.null(dv) || length(dv) != 1) {
+    stop("dv must be supplied directly or stored in spec$primary_dv.")
+  }
+  if (is.null(subgroup_vars) || length(subgroup_vars) == 0) {
+    stop("subgroup_vars must be supplied directly or stored in spec$subgroup_vars.")
+  }
+  if (length(min_n_per_group) != 1 || is.na(min_n_per_group) ||
+      min_n_per_group < 2 || min_n_per_group != as.integer(min_n_per_group)) {
+    stop("min_n_per_group must be one integer of at least 2.")
+  }
+
+  group_args <- .resolve_2group_args(
+    dat, spec, group_var, group_1, group_2
+  )
+  group_var <- group_args$group_var
+  group_1 <- group_args$group_1
+  group_2 <- group_args$group_2
+  .require_cols(dat, c(group_var, dv, subgroup_vars))
+
+  candidate_rows <- list()
+  candidate_data <- list()
+
+  add_candidate <- function(candidate_dat, subgroup_var, subgroup_level, label) {
+    x <- candidate_dat[candidate_dat[[group_var]] == group_1, dv]
+    y <- candidate_dat[candidate_dat[[group_var]] == group_2, dv]
+    x <- x[!is.na(x)]
+    y <- y[!is.na(y)]
+    if (length(x) < min_n_per_group || length(y) < min_n_per_group) {
+      return(invisible(NULL))
+    }
+
+    test <- tryCatch(
+      stats::t.test(x, y, var.equal = TRUE, alternative = alternative),
+      error = function(e) NULL
+    )
+    if (is.null(test) || is.na(test$p.value)) {
+      return(invisible(NULL))
+    }
+
+    candidate_rows[[length(candidate_rows) + 1L]] <<- data.frame(
+      candidate = label,
+      subgroup_var = subgroup_var,
+      subgroup_level = subgroup_level,
+      p_value = test$p.value,
+      t_statistic = unname(test$statistic),
+      r2 = .comp_r2_t(x, y),
+      cohen_d = .comp_d_from_t(
+        unname(test$statistic), n1 = length(x), n2 = length(y)
+      ),
+      n_group_1 = length(x),
+      n_group_2 = length(y),
+      stringsAsFactors = FALSE
+    )
+    candidate_data[[length(candidate_data) + 1L]] <<- candidate_dat
+    invisible(NULL)
+  }
+
+  add_candidate(dat, "", "", "all_participants")
+
+  for (subgroup_var in subgroup_vars) {
+    levels_observed <- sort(unique(as.character(dat[[subgroup_var]][
+      !is.na(dat[[subgroup_var]])
+    ])))
+    for (subgroup_level in levels_observed) {
+      keep <- !is.na(dat[[subgroup_var]]) &
+        as.character(dat[[subgroup_var]]) == subgroup_level
+      add_candidate(
+        dat[keep, , drop = FALSE], subgroup_var, subgroup_level,
+        paste0(subgroup_var, "=", subgroup_level)
+      )
+    }
+  }
+
+  if (length(candidate_rows) == 0) {
+    stop("No valid full-sample or subgroup analysis had enough observations in both groups.")
+  }
+
+  candidates <- do.call(rbind, candidate_rows)
+  selected_p <- .select_p_value(candidates$p_value, strategy, alpha)
+  selected_index <- match(selected_p, candidates$p_value)
+  selected <- candidates[selected_index, , drop = FALSE]
+  selected_dat <- candidate_data[[selected_index]]
+
+  result <- data.frame(
+    analysis_type = "subgroup_analysis",
+    dv = dv,
+    strategy = paste0("subgroup_", strategy),
+    p_value = selected$p_value,
+    all_p_values = .format_p_values(candidates$candidate, candidates$p_value),
+    original_p_value = candidates$p_value[1],
+    selected_subgroup = selected$subgroup_var,
+    selected_level = selected$subgroup_level,
+    selected_rule = selected$candidate,
+    selected_index = selected_index,
+    n_candidate_analyses = nrow(candidates),
+    n_selected = nrow(selected_dat),
+    n_excluded = nrow(dat) - nrow(selected_dat),
+    n_group_1 = selected$n_group_1,
+    n_group_2 = selected$n_group_2,
+    alpha = alpha,
+    t_statistic = selected$t_statistic,
+    r2 = selected$r2,
+    cohen_d = selected$cohen_d,
+    stringsAsFactors = FALSE
+  )
+
+  attr(result, "selected_dat") <- selected_dat
+  attr(result, "candidate_results") <- candidates
+  result
+}
+
+
+# ==============================================================================
+# incorrect_rounding()
+# ==============================================================================
+# Misreport p-values just above alpha as significant by rounding them down to
+# exactly alpha. This adapts phackR's .roundhack() as a reporting-layer tool:
+# it changes neither the data nor the fitted analysis/effect-size columns.
+#
+# Unlike the other atomic tools, incorrect_rounding() accepts an already
+# completed standard analysis-results data frame. That makes it composable with
+# DV selection, sample selection, test selection, and model selection without
+# rerunning or replacing the analysis chosen by an earlier step.
+# ==============================================================================
+
+incorrect_rounding <- function(analysis_result,
+                               alpha = 0.05,
+                               rounding_margin = 0.001) {
+  if (!is.data.frame(analysis_result) || nrow(analysis_result) < 1) {
+    stop("analysis_result must be a non-empty data frame.")
+  }
+
+  required_cols <- c(
+    "analysis_type", "dv", "strategy", "p_value", "all_p_values"
+  )
+  missing_cols <- setdiff(required_cols, names(analysis_result))
+  if (length(missing_cols) > 0) {
+    stop(
+      "analysis_result is missing required column(s): ",
+      paste(missing_cols, collapse = ", ")
+    )
+  }
+
+  if (length(alpha) != 1 || !is.finite(alpha) || alpha <= 0 || alpha >= 1) {
+    stop("alpha must be one finite number strictly between 0 and 1.")
+  }
+
+  if (length(rounding_margin) != 1 ||
+      !is.finite(rounding_margin) ||
+      rounding_margin <= 0 ||
+      alpha + rounding_margin >= 1) {
+    stop("rounding_margin must be positive and alpha + rounding_margin must be less than 1.")
+  }
+
+  previous_candidates <- attr(analysis_result, "candidate_results")
+  result <- analysis_result
+  original_ps <- suppressWarnings(as.numeric(result$p_value))
+  rounding_level <- alpha + rounding_margin
+  boundary_tolerance <- .Machine$double.eps * max(1, abs(rounding_level)) * 8
+
+  # Preserve phackR's strict upper bound: with alpha=.05 and margin=.001,
+  # values above .05 but below .051 are reported as p=.05.
+  rounded <- !is.na(original_ps) &
+    original_ps > alpha &
+    original_ps < (rounding_level - boundary_tolerance)
+
+  result$analysis_type_before_rounding <- result$analysis_type
+  result$strategy_before_rounding <- result$strategy
+  result$p_value_before_rounding <- original_ps
+  result$p_value <- ifelse(rounded, alpha, original_ps)
+  result$was_incorrectly_rounded <- rounded
+  result$reported_significant <- !is.na(result$p_value) &
+    (result$p_value < alpha | rounded)
+  result$rounding_margin <- rounding_margin
+  result$rounding_level <- rounding_level
+  result$alpha <- alpha
+  result$analysis_type <- "incorrect_rounding"
+  result$strategy <- paste0(result$strategy, "_then_incorrect_rounding")
+
+  rounding_candidates <- data.frame(
+    candidate = c("value_before_reporting", "reported_value"),
+    p_value = c(original_ps[1], result$p_value[1]),
+    selected = c(FALSE, TRUE),
+    stringsAsFactors = FALSE
+  )
+  attr(result, "candidate_results_before_rounding") <- previous_candidates
+  attr(result, "candidate_results") <- rounding_candidates
+
   result
 }
 
@@ -1173,8 +1406,10 @@ exclude_outliers <- function(dat,
 # - phack_DV() applies selective reporting of DVs to the current dataset.
 # - phack_optstop() applies optional stopping to the currently selected DV.
 # - phack_outliers() applies outlier exclusion to the currently selected DV.
+# - phack_subgroups() selects a subgroup for the currently selected DV.
 # - phack_exploitests() applies alternative analysis choices to the
 #   currently selected DV.
+# - phack_rounding() misreports a just-above-alpha result at the reporting layer.
 # - phack_finish() converts the current state into the final analysis_results
 #   table expected by the audit workflow.
 #
@@ -1292,12 +1527,14 @@ phack_start <- function(dat,
                         spec = NULL,
                         dvs = NULL,
                         covariates = NULL,
+                        subgroup_vars = NULL,
                         primary_dv = NULL,
                         group_var = NULL,
                         group_1 = NULL,
                         group_2 = NULL) {
   dvs <- .use_or(dvs, .spec_value(spec, "dvs"))
   covariates <- .use_or(covariates, .spec_value(spec, "covariates"))
+  subgroup_vars <- .use_or(subgroup_vars, .spec_value(spec, "subgroup_vars"))
   primary_dv <- .use_or(primary_dv, .spec_value(spec, "primary_dv"))
 
   if (is.null(dvs)) {
@@ -1331,6 +1568,7 @@ phack_start <- function(dat,
     group_2 = group_args$group_2,
     dvs = dvs,
     covariates = covariates,
+    subgroup_vars = subgroup_vars,
     primary_dv = primary_dv,
     selected_dv = primary_dv,
     stopped_n_per_group = NA_real_,
@@ -1539,6 +1777,63 @@ phack_outliers <- function(state,
 
 
 # ==============================================================================
+# phack_subgroups()
+# ==============================================================================
+# Apply selective subgroup analysis inside a workflow. The selected subgroup
+# becomes state$current_dat, so later sample-selection and final-analysis tools
+# operate on the selected participants.
+# ==============================================================================
+
+phack_subgroups <- function(state,
+                            dv = NULL,
+                            subgroup_vars = NULL,
+                            strategy = c("firstsig", "smallest", "smallest.sig"),
+                            alternative = "two.sided",
+                            alpha = 0.05,
+                            min_n_per_group = 2) {
+  if (!inherits(state, "phack_state")) {
+    stop("state must be created by phack_start().")
+  }
+
+  strategy <- match.arg(strategy)
+  dv <- .use_or(dv, state$selected_dv)
+  subgroup_vars <- .use_or(subgroup_vars, state$subgroup_vars)
+
+  result <- subgroup_analysis(
+    dat = state$current_dat,
+    dv = dv,
+    subgroup_vars = subgroup_vars,
+    group_var = state$group_var,
+    group_1 = state$group_1,
+    group_2 = state$group_2,
+    strategy = strategy,
+    alternative = alternative,
+    alpha = alpha,
+    min_n_per_group = min_n_per_group
+  )
+
+  selected_dat <- attr(result, "selected_dat")
+  attr(result, "selected_dat") <- NULL
+
+  state$current_dat <- selected_dat
+  state$selected_dv <- result$dv[1]
+  state$current_result <- result
+
+  state <- .add_decision(
+    state = state,
+    function_name = "phack_subgroups",
+    p_hack_type = "subgroup_analysis",
+    dv = result$dv[1],
+    strategy = result$strategy[1],
+    p_value = result$p_value[1],
+    n_per_group = min(result$n_group_1[1], result$n_group_2[1])
+  )
+
+  state
+}
+
+
+# ==============================================================================
 # phack_exploitests()
 # ==============================================================================
 # Apply alternative-analysis p-hacking inside a workflow.
@@ -1640,6 +1935,57 @@ phack_covariates <- function(state,
     state = state,
     function_name = "phack_covariates",
     p_hack_type = "exploit_covariates",
+    dv = result$dv[1],
+    strategy = result$strategy[1],
+    p_value = result$p_value[1],
+    n_per_group = min(
+      sum(state$current_dat[[state$group_var]] == state$group_1),
+      sum(state$current_dat[[state$group_var]] == state$group_2)
+    )
+  )
+
+  state
+}
+
+
+# ==============================================================================
+# phack_rounding()
+# ==============================================================================
+# Apply incorrect rounding as the final reporting/presentation step.
+#
+# If no earlier p-hack has produced a result, the wrapper first obtains the
+# preregistered primary-DV result. Otherwise it rounds the result selected by the
+# preceding workflow steps. The dataset, selected DV, fitted test/model metadata,
+# and effect-size columns are left unchanged.
+# ==============================================================================
+
+phack_rounding <- function(state,
+                           alpha = 0.05,
+                           rounding_margin = 0.001) {
+  if (!inherits(state, "phack_state")) {
+    stop("state must be created by phack_start().")
+  }
+
+  if (is.null(state$current_result)) {
+    baseline <- phack_finish(state, alpha = alpha)
+    baseline$p_hack_sequence <- NULL
+    baseline$n_p_hacks_used <- NULL
+    baseline$used_multiple_p_hacks <- NULL
+    state$current_result <- baseline
+  }
+
+  result <- incorrect_rounding(
+    analysis_result = state$current_result,
+    alpha = alpha,
+    rounding_margin = rounding_margin
+  )
+
+  state$current_result <- result
+
+  state <- .add_decision(
+    state = state,
+    function_name = "phack_rounding",
+    p_hack_type = "incorrect_rounding",
     dv = result$dv[1],
     strategy = result$strategy[1],
     p_value = result$p_value[1],

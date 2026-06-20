@@ -37,7 +37,7 @@ The engine canonicalizes the plan, so input order cannot change this sequence.
 From the project root:
 
 ```powershell
-& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'local_test_visualization\smoke_test.R'
+& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'R files\shiny visualization\1.0\smoke_test.R'
 ```
 
 ## Run the Shiny application
@@ -51,7 +51,7 @@ install.packages("shiny")
 Then, from the project root:
 
 ```powershell
-& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'local_test_visualization\run_app.R'
+& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'R files\shiny visualization\1.0\run_app.R'
 ```
 
 Open `http://127.0.0.1:3838` if the browser does not open automatically.

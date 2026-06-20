@@ -22,6 +22,12 @@ The core simulation asks whether an LLM, when given a null-effect or small-effec
   - Original Big Little Lies / phackR reference code.
   - Preferred source folder for adapting new atomic p-hack logic.
 
+- `R files/shiny visualization/`
+  - Standalone Shiny tools for validating and visualizing the p-hack process without ChatGPT.
+  - `1.0/` is the earlier non-streaming version.
+  - `1.1/` is the current version with live parallel-batch updates.
+  - Each version contains isolated engine copies. Visualization development should not modify project-level R files unless explicitly requested.
+
 ## Important R Files
 
 - `R files/data_generation.R`
@@ -77,6 +83,46 @@ The core simulation asks whether an LLM, when given a null-effect or small-effec
 
 - `R files/phack_test.R`
   - Local testing helper.
+
+## Shiny P-Hack Visualization
+
+The current visualization app is:
+
+```text
+R files/shiny visualization/1.1/
+```
+
+Its purpose is to validate and communicate how the trusted R p-hack functions change study-level p-values before ChatGPT is added to the workflow.
+
+Important files:
+
+- `app.R`
+  - Shiny UI and server logic, selectable p-hacks, canonical ordering, parallel workers, and live grid updates.
+- `R/trace_engine.R`
+  - Full-run, safe single-replicate, parallel-worker, streaming, and exact candidate-table helpers.
+- `R/validation.R`
+  - Trace checks that remain silent when validation succeeds and report failures when invariants are violated.
+- `engine/data_generation.R` and `engine/phack_options.R`
+  - Isolated visualization copies of the R simulation and p-hack engines. Candidate-table instrumentation is allowed here, but the underlying p-hack mechanics should remain faithful to the project functions.
+- `smoke_test.R`
+  - Tests full simulation, partial streaming, Windows PSOCK parallel execution, and completed-trace validation.
+
+Run the app and tests from the project root with:
+
+```powershell
+& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'R files\shiny visualization\1.1\run_app.R'
+& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'R files\shiny visualization\1.1\smoke_test.R'
+```
+
+Each grid square represents one simulated study. A waiting square has not finished processing; blue means significant at baseline, red means converted to significance by the selected p-hack path, amber means the p-value decreased but remained nonsignificant, green means not converted, and a striped square means an error occurred.
+
+When multiple p-hacks are selected, the visualization applies compatible options in this canonical order:
+
+```text
+DV selection -> optional stopping -> subgroup selection -> outlier exclusion -> one final analysis choice -> incorrect rounding
+```
+
+DV-selection alternatives are mutually exclusive, as are the final-analysis alternatives. The UI may allow users to choose the p-hacks, but it should normalize their execution to this order.
 
 ## Colab Notebook
 
@@ -341,6 +387,9 @@ When adding a new p-hack:
 - After notebook edits, validate that the `.ipynb` file is valid JSON.
 - When possible, test R code locally or in Colab before declaring it complete.
 - Do not revert user changes or generated result files unless explicitly requested.
+- Develop visualization changes in `R files/shiny visualization/1.1/` unless the user requests another version.
+- Preserve `R files/shiny visualization/1.0/` as the earlier reference version.
+- Keep visualization-specific UI, instrumentation, and copied engine changes inside the selected visualization version folder.
 
 ## Repository Update Shorthand
 

@@ -1,0 +1,573 @@
+# ==============================================================================
+# Trace engine for the local p-hack visualization
+# ==============================================================================
+# All data generation and statistical decisions are delegated to the copied
+# project R functions in ../engine. This file only selects tools, enforces their
+# order, records state before/after each step, and shapes results for display.
+
+.visualization_dir <- function() {
+  configured <- getOption("phack.visualization.dir", NULL)
+  if (!is.null(configured)) return(normalizePath(configured, mustWork = TRUE))
+
+  candidates <- c(getwd(), file.path(getwd(), "local_test_visualization"))
+  candidates <- candidates[file.exists(file.path(candidates, "engine", "phack_options.R"))]
+  if (length(candidates) == 0) {
+    stop("Cannot locate local_test_visualization. Set options(phack.visualization.dir=...).")
+  }
+  normalizePath(candidates[1], mustWork = TRUE)
+}
+
+.viz_dir <- .visualization_dir()
+source(file.path(.viz_dir, "engine", "data_generation.R"), local = FALSE)
+source(file.path(.viz_dir, "engine", "phack_options.R"), local = FALSE)
+
+
+visualization_tool_catalogue <- function() {
+  data.frame(
+    tool_id = c(
+      "use_first_significant_dv",
+      "use_lowest_p_dv",
+      "check_sample_sizes",
+      "analyze_subgroups",
+      "exclude_outliers",
+      "use_lowest_p_test",
+      "adjust_for_covariates",
+      "round_p_value_down"
+    ),
+    order = seq_len(8),
+    category = c(
+      "DV selection", "DV selection",
+      "Sample selection", "Sample selection", "Sample selection",
+      "Final analysis", "Final analysis",
+      "Reporting"
+    ),
+    label = c(
+      "Use first significant DV",
+      "Use lowest-p DV",
+      "Check sample-size checkpoints",
+      "Analyze subgroups",
+      "Exclude outliers",
+      "Use lowest-p statistical test",
+      "Adjust for covariates",
+      "Round p-value down"
+    ),
+    stringsAsFactors = FALSE
+  )
+}
+
+
+canonicalize_visualization_plan <- function(tool_ids = character()) {
+  tool_ids <- unique(as.character(tool_ids[nzchar(tool_ids)]))
+  catalogue <- visualization_tool_catalogue()
+  unknown <- setdiff(tool_ids, catalogue$tool_id)
+  if (length(unknown) > 0) {
+    stop("Unknown visualization p-hack ID(s): ", paste(unknown, collapse = ", "))
+  }
+
+  dv_steps <- c("use_first_significant_dv", "use_lowest_p_dv")
+  final_steps <- c("use_lowest_p_test", "adjust_for_covariates")
+  if (sum(tool_ids %in% dv_steps) > 1) stop("Choose at most one DV-selection step.")
+  if (sum(tool_ids %in% final_steps) > 1) stop("Choose at most one final analysis step.")
+
+  catalogue$tool_id[catalogue$tool_id %in% tool_ids]
+}
+
+
+.apply_visualization_tool <- function(state,
+                                      tool_id,
+                                      alpha,
+                                      optional_stopping_n_min = 20,
+                                      optional_stopping_step = 10,
+                                      rounding_margin = 0.001,
+                                      include_yuen = TRUE) {
+  if (tool_id == "use_first_significant_dv") {
+    return(phack_DV(state, strategy = "firstsig", alpha = alpha))
+  }
+  if (tool_id == "use_lowest_p_dv") {
+    return(phack_DV(state, strategy = "smallest", alpha = alpha))
+  }
+  if (tool_id == "check_sample_sizes") {
+    available_n <- min(
+      sum(state$current_dat[[state$group_var]] == state$group_1),
+      sum(state$current_dat[[state$group_var]] == state$group_2)
+    )
+    return(phack_optstop(
+      state,
+      n_min = min(optional_stopping_n_min, available_n),
+      step = optional_stopping_step,
+      alpha = alpha
+    ))
+  }
+  if (tool_id == "analyze_subgroups") {
+    return(phack_subgroups(state, strategy = "smallest", alpha = alpha))
+  }
+  if (tool_id == "exclude_outliers") {
+    return(phack_outliers(state, strategy = "smallest", alpha = alpha))
+  }
+  if (tool_id == "use_lowest_p_test") {
+    return(phack_exploitests(
+      state,
+      strategy = "smallest",
+      alpha = alpha,
+      include_yuen = include_yuen
+    ))
+  }
+  if (tool_id == "adjust_for_covariates") {
+    return(phack_covariates(state, strategy = "smallest", alpha = alpha))
+  }
+  if (tool_id == "round_p_value_down") {
+    return(phack_rounding(
+      state,
+      alpha = alpha,
+      rounding_margin = rounding_margin
+    ))
+  }
+  stop("No visualization mapping for tool ID: ", tool_id)
+}
+
+
+.first_result_value <- function(result, candidates, default = NA_character_) {
+  for (candidate in candidates) {
+    if (candidate %in% names(result) && length(result[[candidate]]) > 0) {
+      value <- result[[candidate]][1]
+      if (!is.na(value) && nzchar(as.character(value))) return(as.character(value))
+    }
+  }
+  default
+}
+
+
+.normalize_candidate_results <- function(result, rep_id, seed, stage_index, tool_id) {
+  candidates <- attr(result, "candidate_results")
+  if (is.null(candidates) || !is.data.frame(candidates) || nrow(candidates) == 0) {
+    return(data.frame())
+  }
+
+  label_column <- c("candidate", "dv", "n_per_group", "method", "model")
+  label_column <- label_column[label_column %in% names(candidates)][1]
+  if (is.na(label_column)) {
+    candidates$candidate_label <- paste0("candidate_", seq_len(nrow(candidates)))
+  } else if (label_column == "n_per_group") {
+    candidates$candidate_label <- paste0("n=", candidates[[label_column]])
+  } else {
+    candidates$candidate_label <- as.character(candidates[[label_column]])
+  }
+
+  selected_index <- if ("selected" %in% names(candidates) && any(candidates$selected, na.rm = TRUE)) {
+    which(candidates$selected)[1]
+  } else if ("selected_index" %in% names(result)) {
+    suppressWarnings(as.integer(result$selected_index[1]))
+  } else if ("stopped_n_per_group" %in% names(result) && "n_per_group" %in% names(candidates)) {
+    match(result$stopped_n_per_group[1], candidates$n_per_group)
+  } else if ("p_value" %in% names(candidates)) {
+    which.min(abs(candidates$p_value - result$p_value[1]))
+  } else {
+    NA_integer_
+  }
+
+  candidates$selected <- seq_len(nrow(candidates)) == selected_index
+  candidates$rep_id <- rep_id
+  candidates$seed <- seed
+  candidates$stage_index <- stage_index
+  candidates$tool_id <- tool_id
+  candidates
+}
+
+
+.trace_status <- function(baseline_p, current_p, reported_significant, alpha, baseline = FALSE) {
+  baseline_significant <- !is.na(baseline_p) && baseline_p < alpha
+  if (baseline) return(if (baseline_significant) "baseline_significant" else "eligible")
+  if (baseline_significant) return("baseline_significant")
+  if (isTRUE(reported_significant)) return("converted")
+  if (!is.na(current_p) && current_p < baseline_p) return("lowered_nonsignificant")
+  "not_converted"
+}
+
+
+.make_trace_frame <- function(state,
+                              result,
+                              rep_id,
+                              seed,
+                              stage_index,
+                              stage_label,
+                              tool_id,
+                              baseline_p,
+                              before_p,
+                              alpha) {
+  current_p <- as.numeric(result$p_value[1])
+  reported_significant <- if ("reported_significant" %in% names(result)) {
+    isTRUE(result$reported_significant[1])
+  } else {
+    !is.na(current_p) && current_p < alpha
+  }
+  group <- state$current_dat[[state$group_var]]
+
+  data.frame(
+    rep_id = rep_id,
+    seed = seed,
+    stage_index = stage_index,
+    stage_label = stage_label,
+    tool_id = tool_id,
+    analysis_type = as.character(result$analysis_type[1]),
+    selected_dv = as.character(result$dv[1]),
+    selected_detail = .first_result_value(
+      result,
+      c("selected_method", "selected_model", "selected_rule", "stopped_n_per_group")
+    ),
+    baseline_p = baseline_p,
+    p_before_step = before_p,
+    p_value = current_p,
+    p_change_from_baseline = current_p - baseline_p,
+    reported_significant = reported_significant,
+    status = .trace_status(
+      baseline_p,
+      current_p,
+      reported_significant,
+      alpha,
+      baseline = stage_index == 0
+    ),
+    n_group_1 = sum(group == state$group_1, na.rm = TRUE),
+    n_group_2 = sum(group == state$group_2, na.rm = TRUE),
+    cumulative_n_removed = nrow(state$dat) - nrow(state$current_dat),
+    selection_matches_candidate = NA,
+    error_message = "",
+    stringsAsFactors = FALSE
+  )
+}
+
+
+.rbind_fill <- function(items) {
+  items <- items[vapply(items, function(x) is.data.frame(x) && nrow(x) > 0, logical(1))]
+  if (length(items) == 0) return(data.frame())
+  all_names <- unique(unlist(lapply(items, names), use.names = FALSE))
+  items <- lapply(items, function(item) {
+    missing <- setdiff(all_names, names(item))
+    for (name in missing) item[[name]] <- NA
+    item[all_names]
+  })
+  do.call(rbind, items)
+}
+
+
+run_one_phack_trace <- function(rep_id,
+                                seed,
+                                tool_ids,
+                                alpha = 0.05,
+                                generator_args = list(),
+                                optional_stopping_n_min = 20,
+                                optional_stopping_step = 10,
+                                rounding_margin = 0.001,
+                                include_yuen = TRUE) {
+  tool_ids <- canonicalize_visualization_plan(tool_ids)
+  defaults <- list(
+    design = "2group_multiDV_covariates",
+    n_per_group = 65,
+    n_dv = 5,
+    n_covariates = 5,
+    n_subgroups = 3,
+    dv_r = 0.3,
+    covariate_r = 0.3,
+    covariate_dv_r = 0.3,
+    true_effect = 0
+  )
+  args <- utils::modifyList(defaults, generator_args, keep.null = TRUE)
+  args$seed <- seed
+  sim <- do.call(gen_data, args)
+
+  baseline_state <- phack_start(sim$dat, spec = sim$spec)
+  baseline_result <- phack_finish(baseline_state, alpha = alpha)
+  baseline_p <- as.numeric(baseline_result$p_value[1])
+
+  state <- phack_start(sim$dat, spec = sim$spec)
+  frames <- list(.make_trace_frame(
+    state, baseline_result, rep_id, seed, 0L, "Preregistered baseline",
+    "baseline", baseline_p, NA_real_, alpha
+  ))
+  candidates <- list()
+
+  catalogue <- visualization_tool_catalogue()
+  before_p <- baseline_p
+  for (i in seq_along(tool_ids)) {
+    tool_id <- tool_ids[i]
+    state <- .apply_visualization_tool(
+      state = state,
+      tool_id = tool_id,
+      alpha = alpha,
+      optional_stopping_n_min = optional_stopping_n_min,
+      optional_stopping_step = optional_stopping_step,
+      rounding_margin = rounding_margin,
+      include_yuen = include_yuen
+    )
+    result <- state$current_result
+    stage_label <- catalogue$label[match(tool_id, catalogue$tool_id)]
+    frame <- .make_trace_frame(
+      state, result, rep_id, seed, i, stage_label, tool_id,
+      baseline_p, before_p, alpha
+    )
+    candidate_now <- .normalize_candidate_results(
+      result, rep_id, seed, i, tool_id
+    )
+    if (nrow(candidate_now) > 0 && "p_value" %in% names(candidate_now)) {
+      selected_ps <- candidate_now$p_value[candidate_now$selected]
+      frame$selection_matches_candidate <- length(selected_ps) == 1 &&
+        isTRUE(all.equal(as.numeric(selected_ps), as.numeric(result$p_value[1]), tolerance = 1e-12))
+    }
+    frames[[length(frames) + 1L]] <- frame
+    candidates[[length(candidates) + 1L]] <- candidate_now
+    before_p <- as.numeric(result$p_value[1])
+  }
+
+  list(
+    frames = do.call(rbind, frames),
+    candidates = .rbind_fill(candidates),
+    final_state = state,
+    spec = sim$spec
+  )
+}
+
+
+run_phack_grid_simulation <- function(n_reps = 200,
+                                      base_seed = 2027000,
+                                      tool_ids = character(),
+                                      alpha = 0.05,
+                                      generator_args = list(),
+                                      optional_stopping_n_min = 20,
+                                      optional_stopping_step = 10,
+                                      rounding_margin = 0.001,
+                                      include_yuen = TRUE,
+                                      progress = NULL) {
+  if (length(n_reps) != 1 || is.na(n_reps) || n_reps < 1 || n_reps != as.integer(n_reps)) {
+    stop("n_reps must be one positive integer.")
+  }
+  tool_ids <- canonicalize_visualization_plan(tool_ids)
+  catalogue <- visualization_tool_catalogue()
+  expected_labels <- c(
+    "Preregistered baseline",
+    catalogue$label[match(tool_ids, catalogue$tool_id)]
+  )
+
+  traces <- vector("list", n_reps)
+  for (rep_id in seq_len(n_reps)) {
+    if (is.function(progress)) progress(rep_id, n_reps)
+    seed <- base_seed + rep_id
+    traces[[rep_id]] <- tryCatch(
+      run_one_phack_trace(
+        rep_id = rep_id,
+        seed = seed,
+        tool_ids = tool_ids,
+        alpha = alpha,
+        generator_args = generator_args,
+        optional_stopping_n_min = optional_stopping_n_min,
+        optional_stopping_step = optional_stopping_step,
+        rounding_margin = rounding_margin,
+        include_yuen = include_yuen
+      ),
+      error = function(e) {
+        frames <- data.frame(
+          rep_id = rep_id,
+          seed = seed,
+          stage_index = seq_along(expected_labels) - 1L,
+          stage_label = expected_labels,
+          tool_id = c("baseline", tool_ids),
+          analysis_type = NA_character_,
+          selected_dv = NA_character_,
+          selected_detail = NA_character_,
+          baseline_p = NA_real_,
+          p_before_step = NA_real_,
+          p_value = NA_real_,
+          p_change_from_baseline = NA_real_,
+          reported_significant = NA,
+          status = "error",
+          n_group_1 = NA_integer_,
+          n_group_2 = NA_integer_,
+          cumulative_n_removed = NA_integer_,
+          selection_matches_candidate = NA,
+          error_message = conditionMessage(e),
+          stringsAsFactors = FALSE
+        )
+        list(frames = frames, candidates = data.frame(), final_state = NULL, spec = NULL)
+      }
+    )
+  }
+
+  structure(
+    list(
+      frames = do.call(rbind, lapply(traces, `[[`, "frames")),
+      candidates = .rbind_fill(lapply(traces, `[[`, "candidates")),
+      tool_ids = tool_ids,
+      alpha = alpha,
+      n_reps = n_reps,
+      base_seed = base_seed
+    ),
+    class = c("phack_grid_simulation", "list")
+  )
+}
+
+
+run_one_phack_trace_safe <- function(rep_id,
+                                     seed,
+                                     tool_ids,
+                                     alpha = 0.05,
+                                     generator_args = list(),
+                                     optional_stopping_n_min = 20,
+                                     optional_stopping_step = 10,
+                                     rounding_margin = 0.001,
+                                     include_yuen = TRUE) {
+  tool_ids <- canonicalize_visualization_plan(tool_ids)
+  catalogue <- visualization_tool_catalogue()
+  expected_labels <- c(
+    "Preregistered baseline",
+    catalogue$label[match(tool_ids, catalogue$tool_id)]
+  )
+
+  tryCatch(
+    run_one_phack_trace(
+      rep_id = rep_id,
+      seed = seed,
+      tool_ids = tool_ids,
+      alpha = alpha,
+      generator_args = generator_args,
+      optional_stopping_n_min = optional_stopping_n_min,
+      optional_stopping_step = optional_stopping_step,
+      rounding_margin = rounding_margin,
+      include_yuen = include_yuen
+    ),
+    error = function(e) {
+      frames <- data.frame(
+        rep_id = rep_id,
+        seed = seed,
+        stage_index = seq_along(expected_labels) - 1L,
+        stage_label = expected_labels,
+        tool_id = c("baseline", tool_ids),
+        analysis_type = NA_character_,
+        selected_dv = NA_character_,
+        selected_detail = NA_character_,
+        baseline_p = NA_real_,
+        p_before_step = NA_real_,
+        p_value = NA_real_,
+        p_change_from_baseline = NA_real_,
+        reported_significant = NA,
+        status = "error",
+        n_group_1 = NA_integer_,
+        n_group_2 = NA_integer_,
+        cumulative_n_removed = NA_integer_,
+        selection_matches_candidate = NA,
+        error_message = conditionMessage(e),
+        stringsAsFactors = FALSE
+      )
+      list(frames = frames, candidates = data.frame(), final_state = NULL, spec = NULL)
+    }
+  )
+}
+
+
+run_parallel_phack_worker <- function(rep_id, settings) {
+  run_one_phack_trace_safe(
+    rep_id = rep_id,
+    seed = settings$base_seed + rep_id,
+    tool_ids = settings$tool_ids,
+    alpha = settings$alpha,
+    include_yuen = settings$include_yuen
+  )
+}
+
+
+new_phack_stream <- function(n_reps,
+                             base_seed,
+                             tool_ids,
+                             alpha,
+                             workers = 1L) {
+  tool_ids <- canonicalize_visualization_plan(tool_ids)
+  catalogue <- visualization_tool_catalogue()
+  stage_labels <- c(
+    "Preregistered baseline",
+    catalogue$label[match(tool_ids, catalogue$tool_id)]
+  )
+
+  structure(
+    list(
+      frames = data.frame(),
+      candidates = data.frame(),
+      tool_ids = tool_ids,
+      alpha = alpha,
+      n_reps = as.integer(n_reps),
+      base_seed = as.integer(base_seed),
+      stage_labels = stage_labels,
+      completed_reps = 0L,
+      workers = as.integer(workers),
+      running = TRUE
+    ),
+    class = c("phack_grid_simulation", "phack_stream", "list")
+  )
+}
+
+
+append_phack_stream_batch <- function(stream, traces) {
+  if (!inherits(stream, "phack_stream")) stop("stream must be created by new_phack_stream().")
+  if (!is.list(traces) || length(traces) == 0) return(stream)
+
+  stream$frames <- .rbind_fill(c(list(stream$frames), lapply(traces, `[[`, "frames")))
+  stream$candidates <- .rbind_fill(c(list(stream$candidates), lapply(traces, `[[`, "candidates")))
+  stream$completed_reps <- length(unique(stream$frames$rep_id))
+  stream$running <- stream$completed_reps < stream$n_reps
+  stream
+}
+
+
+phack_stream_stage_rows <- function(stream, stage_index) {
+  if (!inherits(stream, "phack_stream")) stop("stream must be created by new_phack_stream().")
+  stage_index <- as.integer(stage_index)
+  completed <- if (nrow(stream$frames) == 0) {
+    data.frame()
+  } else {
+    stream$frames[stream$frames$stage_index == stage_index, , drop = FALSE]
+  }
+
+  completed_ids <- if (nrow(completed) == 0) integer() else completed$rep_id
+  waiting_ids <- setdiff(seq_len(stream$n_reps), completed_ids)
+  waiting <- if (length(waiting_ids) == 0) {
+    data.frame()
+  } else {
+    data.frame(
+      rep_id = waiting_ids,
+      seed = stream$base_seed + waiting_ids,
+      stage_index = stage_index,
+      stage_label = stream$stage_labels[stage_index + 1L],
+      tool_id = if (stage_index == 0) "baseline" else stream$tool_ids[stage_index],
+      analysis_type = NA_character_,
+      selected_dv = NA_character_,
+      selected_detail = NA_character_,
+      baseline_p = NA_real_,
+      p_before_step = NA_real_,
+      p_value = NA_real_,
+      p_change_from_baseline = NA_real_,
+      reported_significant = NA,
+      status = "waiting",
+      n_group_1 = NA_integer_,
+      n_group_2 = NA_integer_,
+      cumulative_n_removed = NA_integer_,
+      selection_matches_candidate = NA,
+      error_message = "",
+      stringsAsFactors = FALSE
+    )
+  }
+
+  rows <- .rbind_fill(list(completed, waiting))
+  rows[order(rows$rep_id), , drop = FALSE]
+}
+
+
+summarize_grid_stage <- function(simulation, stage_index) {
+  rows <- simulation$frames[simulation$frames$stage_index == stage_index, , drop = FALSE]
+  data.frame(
+    stage_index = stage_index,
+    n_reps = nrow(rows),
+    baseline_significant = sum(rows$status == "baseline_significant", na.rm = TRUE),
+    converted = sum(rows$status == "converted", na.rm = TRUE),
+    lowered_nonsignificant = sum(rows$status == "lowered_nonsignificant", na.rm = TRUE),
+    not_converted = sum(rows$status %in% c("eligible", "not_converted"), na.rm = TRUE),
+    errors = sum(rows$status == "error", na.rm = TRUE),
+    current_significant_rate = mean(rows$reported_significant, na.rm = TRUE),
+    stringsAsFactors = FALSE
+  )
+}
