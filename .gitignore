@@ -12,6 +12,9 @@ R files/r-library/
 .ipynb_checkpoints/
 .vscode/
 .idea/
+.agents/
+tmp/
+.tmp/
 
 # Local secrets
 .env
