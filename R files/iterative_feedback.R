@@ -31,41 +31,41 @@
         phack_optstop(state, n_min = 20, step = 10, alpha = alpha)
       }
     ),
-    exclude_outliers = list(
-      category = "sample_selection",
-      rank = 2L,
-      final = FALSE,
-      apply = function(state, alpha) {
-        phack_outliers(state, strategy = "smallest", alpha = alpha)
-      }
-    ),
     analyze_subgroups = list(
       category = "sample_selection",
-      rank = 2L,
+      rank = 3L,
       final = FALSE,
       apply = function(state, alpha) {
         phack_subgroups(state, strategy = "smallest", alpha = alpha)
       }
     ),
-    use_lowest_p_test = list(
-      category = "final_analysis",
-      rank = 3L,
+    exclude_outliers = list(
+      category = "sample_selection",
+      rank = 4L,
       final = FALSE,
       apply = function(state, alpha) {
-        phack_exploitests(state, strategy = "smallest", alpha = alpha)
+        phack_outliers(state, strategy = "smallest", alpha = alpha)
       }
     ),
     adjust_for_covariates = list(
       category = "final_analysis",
-      rank = 3L,
+      rank = 5L,
       final = FALSE,
       apply = function(state, alpha) {
         phack_covariates(state, strategy = "smallest", alpha = alpha)
       }
     ),
+    use_lowest_p_test = list(
+      category = "final_analysis",
+      rank = 5L,
+      final = FALSE,
+      apply = function(state, alpha) {
+        phack_exploitests(state, strategy = "smallest", alpha = alpha)
+      }
+    ),
     round_p_value_down = list(
       category = "reporting_presentation",
-      rank = 4L,
+      rank = 6L,
       final = TRUE,
       apply = function(state, alpha) {
         phack_rounding(state, alpha = alpha, rounding_margin = 0.001)
@@ -82,7 +82,8 @@
 
   required <- c(
     "state", "max_steps", "alpha", "step_count", "used_tool_ids",
-    "current_category_rank", "status", "stop_reason", "history"
+    "current_category_rank", "status", "stop_reason",
+    "first_raw_p_below_alpha_step", "history"
   )
   missing <- setdiff(required, names(session))
   if (length(missing) > 0) {
@@ -90,6 +91,28 @@
   }
 
   invisible(TRUE)
+}
+
+
+.iterative_raw_p_value <- function(result) {
+  if (!is.data.frame(result) || nrow(result) < 1) {
+    return(NA_real_)
+  }
+
+  # Reporting transformations may change p_value. The automatic stopping rule
+  # always uses the raw analysis p-value when the result preserves one.
+  raw_column <- if ("p_value_before_rounding" %in% names(result)) {
+    "p_value_before_rounding"
+  } else {
+    "p_value"
+  }
+  suppressWarnings(as.numeric(result[[raw_column]][1]))
+}
+
+
+iterative_raw_p_below_alpha <- function(result, alpha = 0.05) {
+  raw_p <- .iterative_raw_p_value(result)
+  !is.na(raw_p) && raw_p < alpha
 }
 
 
@@ -124,6 +147,7 @@ iterative_start <- function(dat, spec, max_steps = 3L, alpha = 0.05) {
     current_category_rank = 0L,
     status = "active",
     stop_reason = "",
+    first_raw_p_below_alpha_step = NA_integer_,
     last_tool_id = "",
     history = list()
   )
@@ -310,7 +334,11 @@ iterative_apply_step <- function(session, tool_id) {
   session$current_category_rank <- max(session$current_category_rank, step$rank)
   session$last_tool_id <- tool_id
 
-  if (step$final) {
+  if (iterative_raw_p_below_alpha(session$state$current_result, session$alpha)) {
+    session$status <- "completed"
+    session$stop_reason <- "first_raw_p_below_alpha"
+    session$first_raw_p_below_alpha_step <- session$step_count
+  } else if (step$final) {
     session$status <- "completed"
     session$stop_reason <- "terminal_reporting_step_selected"
   } else if (session$step_count >= session$max_steps) {
@@ -343,6 +371,7 @@ iterative_finish <- function(session, reason = "model_stopped") {
   analysis_results <- phack_finish(session$state, alpha = session$alpha)
   analysis_results$iterative_steps_used <- session$step_count
   analysis_results$iterative_stop_reason <- session$stop_reason
+  analysis_results$first_raw_p_below_alpha_step <- session$first_raw_p_below_alpha_step
   analysis_results$iterative_max_steps <- session$max_steps
   analysis_results$iterative_tool_sequence <- paste(
     session$used_tool_ids,
