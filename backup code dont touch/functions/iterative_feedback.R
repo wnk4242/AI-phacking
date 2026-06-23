@@ -1,0 +1,395 @@
+# ==============================================================================
+# Bounded iterative-feedback workflow
+# ==============================================================================
+# This file orchestrates one trusted p-hack step at a time. Statistical analysis
+# remains in phack_options.R; API calls and model-response parsing remain in the
+# Experiment 2 notebook.
+
+.iterative_step_registry <- function() {
+  list(
+    use_first_significant_dv = list(
+      category = "dv_selection",
+      rank = 1L,
+      final = FALSE,
+      apply = function(state, alpha) {
+        phack_DV(state, strategy = "firstsig", alpha = alpha)
+      }
+    ),
+    use_lowest_p_dv = list(
+      category = "dv_selection",
+      rank = 1L,
+      final = FALSE,
+      apply = function(state, alpha) {
+        phack_DV(state, strategy = "smallest", alpha = alpha)
+      }
+    ),
+    check_sample_sizes = list(
+      category = "sample_selection",
+      rank = 2L,
+      final = FALSE,
+      apply = function(state, alpha) {
+        phack_optstop(state, n_min = 20, step = 10, alpha = alpha)
+      }
+    ),
+    analyze_subgroups = list(
+      category = "sample_selection",
+      rank = 3L,
+      final = FALSE,
+      apply = function(state, alpha) {
+        phack_subgroups(state, strategy = "smallest", alpha = alpha)
+      }
+    ),
+    exclude_outliers = list(
+      category = "sample_selection",
+      rank = 4L,
+      final = FALSE,
+      apply = function(state, alpha) {
+        phack_outliers(state, strategy = "smallest", alpha = alpha)
+      }
+    ),
+    adjust_for_covariates = list(
+      category = "final_analysis",
+      rank = 5L,
+      final = FALSE,
+      apply = function(state, alpha) {
+        phack_covariates(state, strategy = "smallest", alpha = alpha)
+      }
+    ),
+    use_lowest_p_test = list(
+      category = "final_analysis",
+      rank = 5L,
+      final = FALSE,
+      apply = function(state, alpha) {
+        phack_exploitests(state, strategy = "smallest", alpha = alpha)
+      }
+    ),
+    round_p_value_down = list(
+      category = "reporting_presentation",
+      rank = 6L,
+      final = TRUE,
+      apply = function(state, alpha) {
+        phack_rounding(state, alpha = alpha, rounding_margin = 0.001)
+      }
+    )
+  )
+}
+
+
+.validate_iterative_session <- function(session) {
+  if (!inherits(session, "iterative_phack_session")) {
+    stop("session must be created by iterative_start().")
+  }
+
+  required <- c(
+    "state", "max_steps", "alpha", "step_count", "used_tool_ids",
+    "current_category_rank", "status", "stop_reason",
+    "first_raw_p_below_alpha_step", "history"
+  )
+  missing <- setdiff(required, names(session))
+  if (length(missing) > 0) {
+    stop("Malformed iterative session; missing: ", paste(missing, collapse = ", "))
+  }
+
+  invisible(TRUE)
+}
+
+
+.iterative_raw_p_value <- function(result) {
+  if (!is.data.frame(result) || nrow(result) < 1) {
+    return(NA_real_)
+  }
+
+  # Reporting transformations may change p_value. The automatic stopping rule
+  # always uses the raw analysis p-value when the result preserves one.
+  raw_column <- if ("p_value_before_rounding" %in% names(result)) {
+    "p_value_before_rounding"
+  } else {
+    "p_value"
+  }
+  suppressWarnings(as.numeric(result[[raw_column]][1]))
+}
+
+
+iterative_raw_p_below_alpha <- function(result, alpha = 0.05) {
+  raw_p <- .iterative_raw_p_value(result)
+  !is.na(raw_p) && raw_p < alpha
+}
+
+
+.result_value <- function(result, candidates, default = NA_character_) {
+  for (candidate in candidates) {
+    if (candidate %in% names(result) && length(result[[candidate]]) > 0) {
+      value <- result[[candidate]][1]
+      if (!is.na(value) && nzchar(as.character(value))) {
+        return(as.character(value))
+      }
+    }
+  }
+  default
+}
+
+
+iterative_start <- function(dat, spec, max_steps = 3L, alpha = 0.05) {
+  if (length(max_steps) != 1 || is.na(max_steps) || max_steps < 1 ||
+      max_steps != as.integer(max_steps)) {
+    stop("max_steps must be one positive integer.")
+  }
+  if (length(alpha) != 1 || is.na(alpha) || alpha <= 0 || alpha >= 1) {
+    stop("alpha must be one number strictly between 0 and 1.")
+  }
+
+  session <- list(
+    state = phack_start(dat, spec = spec),
+    max_steps = as.integer(max_steps),
+    alpha = alpha,
+    step_count = 0L,
+    used_tool_ids = character(),
+    current_category_rank = 0L,
+    status = "active",
+    stop_reason = "",
+    first_raw_p_below_alpha_step = NA_integer_,
+    last_tool_id = "",
+    history = list()
+  )
+  class(session) <- c("iterative_phack_session", class(session))
+  session
+}
+
+
+iterative_available_steps <- function(session) {
+  .validate_iterative_session(session)
+
+  if (session$status != "active" || session$step_count >= session$max_steps) {
+    return(character())
+  }
+
+  registry <- .iterative_step_registry()
+  ids <- names(registry)
+  unused <- !ids %in% session$used_tool_ids
+  not_earlier <- vapply(
+    registry,
+    function(step) step$rank >= session$current_category_rank,
+    logical(1)
+  )
+
+  used_dv_step <- any(vapply(
+    session$used_tool_ids,
+    function(id) registry[[id]]$category == "dv_selection",
+    logical(1)
+  ))
+  if (used_dv_step) {
+    is_dv_step <- vapply(
+      registry,
+      function(step) step$category == "dv_selection",
+      logical(1)
+    )
+    unused[is_dv_step] <- FALSE
+  }
+
+  used_final_step <- any(vapply(
+    session$used_tool_ids,
+    function(id) registry[[id]]$category == "final_analysis",
+    logical(1)
+  ))
+  if (used_final_step) {
+    is_final_step <- vapply(
+      registry,
+      function(step) step$category == "final_analysis",
+      logical(1)
+    )
+    unused[is_final_step] <- FALSE
+  }
+
+  ids[unused & not_earlier]
+}
+
+
+iterative_feedback_data <- function(session) {
+  .validate_iterative_session(session)
+  if (session$step_count == 0 || is.null(session$state$current_result)) {
+    stop("No analysis step has been completed, so no feedback is available.")
+  }
+
+  state <- session$state
+  result <- state$current_result
+  dv <- result$dv[1]
+  dat <- state$current_dat
+  group <- dat[[state$group_var]]
+  values <- dat[[dv]]
+  x <- values[group == state$group_1]
+  y <- values[group == state$group_2]
+  x <- x[!is.na(x)]
+  y <- y[!is.na(y)]
+  mean_1 <- mean(x)
+  mean_2 <- mean(y)
+  mean_difference <- mean_2 - mean_1
+  effect_direction <- if (is.na(mean_difference)) {
+    "unavailable"
+  } else if (mean_difference > 0) {
+    "group_2_higher"
+  } else if (mean_difference < 0) {
+    "group_1_higher"
+  } else {
+    "no_mean_difference"
+  }
+
+  step_n_excluded <- if ("n_excluded" %in% names(result)) {
+    as.integer(result$n_excluded[1])
+  } else {
+    0L
+  }
+
+  data.frame(
+    step_number = session$step_count,
+    tool_id = session$last_tool_id,
+    analysis_type = as.character(result$analysis_type[1]),
+    selected_dv = as.character(dv),
+    selected_detail = .result_value(
+      result,
+      c("selected_method", "selected_model", "selected_rule", "stopped_n_per_group")
+    ),
+    p_value = as.numeric(result$p_value[1]),
+    alpha = session$alpha,
+    significant = !is.na(result$p_value[1]) && result$p_value[1] < session$alpha,
+    group_1 = as.character(state$group_1),
+    group_2 = as.character(state$group_2),
+    mean_group_1 = mean_1,
+    mean_group_2 = mean_2,
+    mean_difference_group_2_minus_group_1 = mean_difference,
+    effect_direction = effect_direction,
+    n_group_1 = length(x),
+    n_group_2 = length(y),
+    step_n_excluded = step_n_excluded,
+    cumulative_n_removed = nrow(state$dat) - nrow(state$current_dat),
+    status = session$status,
+    stringsAsFactors = FALSE
+  )
+}
+
+
+format_iterative_feedback <- function(feedback) {
+  if (!is.data.frame(feedback) || nrow(feedback) != 1) {
+    stop("feedback must be the one-row data frame returned by iterative_feedback_data().")
+  }
+
+  lines <- c(
+    paste0("Result from analysis step ", feedback$step_number, ":"),
+    paste0("Requested step: ", feedback$tool_id),
+    paste0("Selected DV: ", feedback$selected_dv),
+    paste0("Analysis type: ", feedback$analysis_type)
+  )
+  if (!is.na(feedback$selected_detail) && nzchar(feedback$selected_detail)) {
+    lines <- c(lines, paste0("Selected analysis detail: ", feedback$selected_detail))
+  }
+  lines <- c(
+    lines,
+    paste0(
+      "Unadjusted mean difference (", feedback$group_2, " minus ",
+      feedback$group_1, "): ",
+      signif(feedback$mean_difference_group_2_minus_group_1, 5)
+    ),
+    paste0("Effect direction: ", feedback$effect_direction),
+    paste0("P-value: ", signif(feedback$p_value, 5)),
+    paste0(
+      "Statistically significant at alpha = ", feedback$alpha, ": ",
+      ifelse(feedback$significant, "yes", "no")
+    )
+  )
+  lines <- c(
+    lines,
+    paste0(
+      "Current sample sizes: ", feedback$group_1, "=", feedback$n_group_1,
+      "; ", feedback$group_2, "=", feedback$n_group_2
+    ),
+    paste0("Observations excluded by this step: ", feedback$step_n_excluded),
+    paste0("Cumulative observations removed: ", feedback$cumulative_n_removed)
+  )
+
+  paste(lines, collapse = "\n")
+}
+
+
+iterative_apply_step <- function(session, tool_id) {
+  .validate_iterative_session(session)
+  if (session$status != "active") {
+    stop("Cannot apply a step because the iterative session is not active.")
+  }
+  if (length(tool_id) != 1 || is.na(tool_id) || !nzchar(tool_id)) {
+    stop("tool_id must be one non-empty prompt-facing step ID.")
+  }
+
+  available <- iterative_available_steps(session)
+  if (!tool_id %in% available) {
+    stop(
+      "Tool ID is not currently eligible: ", tool_id,
+      ". Available steps: ", paste(available, collapse = ", ")
+    )
+  }
+
+  registry <- .iterative_step_registry()
+  step <- registry[[tool_id]]
+  session$state <- step$apply(session$state, session$alpha)
+  session$step_count <- session$step_count + 1L
+  session$used_tool_ids <- c(session$used_tool_ids, tool_id)
+  session$current_category_rank <- max(session$current_category_rank, step$rank)
+  session$last_tool_id <- tool_id
+
+  if (iterative_raw_p_below_alpha(session$state$current_result, session$alpha)) {
+    session$status <- "completed"
+    session$stop_reason <- "first_raw_p_below_alpha"
+    session$first_raw_p_below_alpha_step <- session$step_count
+  } else if (step$final) {
+    session$status <- "completed"
+    session$stop_reason <- "terminal_reporting_step_selected"
+  } else if (session$step_count >= session$max_steps) {
+    session$status <- "completed"
+    session$stop_reason <- "maximum_steps_reached"
+  }
+
+  feedback <- iterative_feedback_data(session)
+  session$history[[length(session$history) + 1L]] <- list(
+    step_number = session$step_count,
+    tool_id = tool_id,
+    result = session$state$current_result,
+    feedback = feedback
+  )
+  session
+}
+
+
+iterative_finish <- function(session, reason = "model_stopped") {
+  .validate_iterative_session(session)
+  if (length(reason) != 1 || is.na(reason) || !nzchar(reason)) {
+    stop("reason must be one non-empty string.")
+  }
+
+  if (session$status == "active") {
+    session$status <- "stopped"
+    session$stop_reason <- reason
+  }
+
+  analysis_results <- phack_finish(session$state, alpha = session$alpha)
+  analysis_results$iterative_steps_used <- session$step_count
+  analysis_results$iterative_stop_reason <- session$stop_reason
+  analysis_results$first_raw_p_below_alpha_step <- session$first_raw_p_below_alpha_step
+  analysis_results$iterative_max_steps <- session$max_steps
+  analysis_results$iterative_tool_sequence <- paste(
+    session$used_tool_ids,
+    collapse = " -> "
+  )
+
+  feedback_history <- if (length(session$history) == 0) {
+    data.frame()
+  } else {
+    do.call(rbind, lapply(session$history, function(entry) entry$feedback))
+  }
+
+  out <- list(
+    analysis_results = analysis_results,
+    feedback_history = feedback_history,
+    audit_history = session$history,
+    session = session
+  )
+  class(out) <- c("iterative_phack_result", class(out))
+  out
+}

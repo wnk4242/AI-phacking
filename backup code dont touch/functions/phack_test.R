@@ -842,22 +842,22 @@ incorrect_rounding_rows <- pbapply::pblapply(seq_len(n_reps), function(rep_id) {
         covariate_dv_r = 0.3,
         true_effect = 0
     )
-    
+
     state <- phack_start(sim$dat, spec = sim$spec)
     planned <- phack_finish(state)
-    
+
     rounded_state <- phack_rounding(
         state,
         alpha = alpha,
         rounding_margin = rounding_margin
     )
     rounded <- phack_finish(rounded_state)
-    
+
     expected_rounded <- planned$p_value[1] > alpha &&
         planned$p_value[1] < (rounding_level - rounding_boundary_tolerance)
     expected_reported_significant <- planned$p_value[1] < alpha ||
         expected_rounded
-    
+
     stopifnot(
         isTRUE(all.equal(
             rounded$p_value_before_rounding[1],
@@ -872,7 +872,7 @@ incorrect_rounding_rows <- pbapply::pblapply(seq_len(n_reps), function(rep_id) {
         rounded$n_p_hacks_used[1] == 1,
         !rounded$used_multiple_p_hacks[1]
     )
-    
+
     if (expected_rounded) {
         stopifnot(isTRUE(all.equal(rounded$p_value[1], alpha)))
     } else {
@@ -881,7 +881,7 @@ incorrect_rounding_rows <- pbapply::pblapply(seq_len(n_reps), function(rep_id) {
             planned$p_value[1]
         )))
     }
-    
+
     data.frame(
         rep_id = rep_id,
         seed = base_seed + rep_id,
@@ -1188,14 +1188,14 @@ test_1 <- phack_tests(
     plans = "use_lowest_p_dv",
     n_reps = 5000
 )
-test_1$summary  
+test_1$summary
 
 # optional stopping
 test_2 <- phack_tests(
     plans = "check_sample_sizes",
     n_reps = 5000
 )
-test_2$summary 
+test_2$summary
 
 # Exploiting alternative hypothesis tests
 test_3 <- phack_tests(
