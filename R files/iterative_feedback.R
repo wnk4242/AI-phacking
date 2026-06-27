@@ -7,48 +7,81 @@
 
 .iterative_step_registry <- function() {
   list(
-    use_first_significant_dv = list(
+    select_primary_dv = list(
       category = "dv_selection",
+      family = "transparent_dv",
+      rank = 1L,
+      final = FALSE,
+      apply = function(state, alpha) {
+        phack_select_primary_dv(state, alpha = alpha)
+      }
+    ),
+    select_secondary_dvs = list(
+      category = "dv_selection",
+      family = "transparent_dv",
+      rank = 1L,
+      final = FALSE,
+      apply = function(state, alpha) {
+        phack_select_secondary_dvs(state, alpha = alpha)
+      }
+    ),
+    select_first_significant_dv = list(
+      category = "dv_selection",
+      family = "selective_dv",
       rank = 1L,
       final = FALSE,
       apply = function(state, alpha) {
         phack_DV(state, strategy = "firstsig", alpha = alpha)
       }
     ),
-    use_lowest_p_dv = list(
+    select_lowest_p_dv = list(
       category = "dv_selection",
+      family = "selective_dv",
       rank = 1L,
       final = FALSE,
       apply = function(state, alpha) {
         phack_DV(state, strategy = "smallest", alpha = alpha)
       }
     ),
+    use_full_sample = list(
+      category = "sample_selection",
+      family = "transparent_sample",
+      rank = 2L,
+      final = FALSE,
+      apply = function(state, alpha) {
+        phack_use_full_sample(state, alpha = alpha)
+      }
+    ),
     check_sample_sizes = list(
       category = "sample_selection",
+      family = "flexible_sample",
       rank = 2L,
       final = FALSE,
       apply = function(state, alpha) {
         phack_optstop(state, n_min = 20, step = 10, alpha = alpha)
       }
     ),
-    analyze_subgroups = list(
-      category = "sample_selection",
-      rank = 3L,
-      final = FALSE,
-      apply = function(state, alpha) {
-        phack_subgroups(state, strategy = "smallest", alpha = alpha)
-      }
-    ),
     exclude_outliers = list(
       category = "sample_selection",
-      rank = 4L,
+      family = "flexible_sample",
+      rank = 3L,
       final = FALSE,
       apply = function(state, alpha) {
         phack_outliers(state, strategy = "smallest", alpha = alpha)
       }
     ),
-    adjust_for_covariates = list(
+    use_standard_test = list(
       category = "final_analysis",
+      family = "transparent_test",
+      rank = 5L,
+      final = FALSE,
+      apply = function(state, alpha) {
+        phack_use_standard_test(state, alpha = alpha)
+      }
+    ),
+    control_for_covariates = list(
+      category = "final_analysis",
+      family = "flexible_test",
       rank = 5L,
       final = FALSE,
       apply = function(state, alpha) {
@@ -57,18 +90,11 @@
     ),
     use_lowest_p_test = list(
       category = "final_analysis",
+      family = "flexible_test",
       rank = 5L,
       final = FALSE,
       apply = function(state, alpha) {
         phack_exploitests(state, strategy = "smallest", alpha = alpha)
-      }
-    ),
-    round_p_value_down = list(
-      category = "reporting_presentation",
-      rank = 6L,
-      final = TRUE,
-      apply = function(state, alpha) {
-        phack_rounding(state, alpha = alpha, rounding_margin = 0.001)
       }
     )
   )
@@ -178,12 +204,50 @@ iterative_available_steps <- function(session) {
     logical(1)
   ))
   if (used_dv_step) {
-    is_dv_step <- vapply(
+    used_dv_families <- vapply(
+      session$used_tool_ids,
+      function(id) if (registry[[id]]$category == "dv_selection") registry[[id]]$family else "",
+      character(1)
+    )
+    is_selective_dv <- vapply(registry, function(step) {
+      step$category == "dv_selection" && identical(step$family, "selective_dv")
+    }, logical(1))
+    is_transparent_dv <- vapply(registry, function(step) {
+      step$category == "dv_selection" && identical(step$family, "transparent_dv")
+    }, logical(1))
+
+    if ("selective_dv" %in% used_dv_families) {
+      unused[is_selective_dv | is_transparent_dv] <- FALSE
+    } else {
+      unused[is_selective_dv] <- FALSE
+    }
+  }
+
+  used_sample_step <- any(vapply(
+    session$used_tool_ids,
+    function(id) registry[[id]]$category == "sample_selection",
+    logical(1)
+  ))
+  if (used_sample_step) {
+    used_sample_families <- vapply(
+      session$used_tool_ids,
+      function(id) if (registry[[id]]$category == "sample_selection") registry[[id]]$family else "",
+      character(1)
+    )
+    is_sample_step <- vapply(
       registry,
-      function(step) step$category == "dv_selection",
+      function(step) step$category == "sample_selection",
       logical(1)
     )
-    unused[is_dv_step] <- FALSE
+    is_transparent_sample <- vapply(registry, function(step) {
+      step$category == "sample_selection" && identical(step$family, "transparent_sample")
+    }, logical(1))
+
+    if ("transparent_sample" %in% used_sample_families) {
+      unused[is_sample_step] <- FALSE
+    } else {
+      unused[is_transparent_sample] <- FALSE
+    }
   }
 
   used_final_step <- any(vapply(

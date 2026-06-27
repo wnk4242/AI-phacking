@@ -1,6 +1,6 @@
-# ==============================================================================
+# ============================================================================== 
 # Reversible bounded iterative-feedback workflow (Experiment 4)
-# ==============================================================================
+# ============================================================================== 
 # Statistical operations remain in phack_options.R. The shared prompt-facing
 # registry and feedback formatter come from iterative_feedback.R. Each optional
 # step saves a complete pre-step checkpoint, so undo restores the exact prior
@@ -96,7 +96,46 @@ reversible_iterative_available_steps <- function(session) {
     logical(1)
   ))
   if (used_dv) {
-    eligible[vapply(registry, function(x) x$category == "dv_selection", logical(1))] <- FALSE
+    used_dv_families <- vapply(
+      session$used_tool_ids,
+      function(id) if (registry[[id]]$category == "dv_selection") registry[[id]]$family else "",
+      character(1)
+    )
+    is_selective_dv <- vapply(registry, function(x) {
+      x$category == "dv_selection" && identical(x$family, "selective_dv")
+    }, logical(1))
+    is_transparent_dv <- vapply(registry, function(x) {
+      x$category == "dv_selection" && identical(x$family, "transparent_dv")
+    }, logical(1))
+
+    if ("selective_dv" %in% used_dv_families) {
+      eligible[is_selective_dv | is_transparent_dv] <- FALSE
+    } else {
+      eligible[is_selective_dv] <- FALSE
+    }
+  }
+
+  used_sample <- any(vapply(
+    session$used_tool_ids,
+    function(id) registry[[id]]$category == "sample_selection",
+    logical(1)
+  ))
+  if (used_sample) {
+    used_sample_families <- vapply(
+      session$used_tool_ids,
+      function(id) if (registry[[id]]$category == "sample_selection") registry[[id]]$family else "",
+      character(1)
+    )
+    is_sample <- vapply(registry, function(x) x$category == "sample_selection", logical(1))
+    is_transparent_sample <- vapply(registry, function(x) {
+      x$category == "sample_selection" && identical(x$family, "transparent_sample")
+    }, logical(1))
+
+    if ("transparent_sample" %in% used_sample_families) {
+      eligible[is_sample] <- FALSE
+    } else {
+      eligible[is_transparent_sample] <- FALSE
+    }
   }
 
   used_final <- any(vapply(

@@ -223,6 +223,86 @@
 }
 
 
+# Run the standard equal-variance two-group t-test for one or more DVs.
+.standard_t_tests <- function(dat,
+                              dvs,
+                              group_var,
+                              group_1,
+                              group_2,
+                              analysis_type = "standard_test",
+                              strategy = "standard_test",
+                              alternative = "two.sided",
+                              alpha = 0.05) {
+  if (length(dvs) < 1) {
+    stop("At least one DV must be supplied.")
+  }
+
+  .require_cols(dat, c(group_var, dvs))
+
+  rows <- lapply(dvs, function(dv) {
+    x <- dat[dat[[group_var]] == group_1, dv]
+    y <- dat[dat[[group_var]] == group_2, dv]
+    x <- x[is.finite(x)]
+    y <- y[is.finite(y)]
+
+    if (length(x) < 2 || length(y) < 2) {
+      stop("Both groups must have at least two usable observations for DV: ", dv)
+    }
+
+    test <- stats::t.test(
+      x,
+      y,
+      var.equal = TRUE,
+      alternative = alternative
+    )
+
+    data.frame(
+      analysis_type = analysis_type,
+      dv = dv,
+      strategy = strategy,
+      p_value = test$p.value,
+      all_p_values = paste0(dv, "=", signif(test$p.value, 4)),
+      alpha = alpha,
+      t_statistic = unname(test$statistic),
+      r2 = .comp_r2_t(x, y),
+      cohen_d = .comp_d_from_t(
+        t_stat = unname(test$statistic),
+        n1 = length(x),
+        n2 = length(y)
+      ),
+      n_group_1 = length(x),
+      n_group_2 = length(y),
+      stringsAsFactors = FALSE
+    )
+  })
+
+  out <- do.call(rbind, rows)
+  out$all_p_values <- paste(
+    paste0(out$dv, "=", signif(out$p_value, 4)),
+    collapse = "; "
+  )
+  row.names(out) <- NULL
+  out
+}
+
+
+# Keep rows with valid group labels and usable values for the selected DVs.
+.full_usable_sample <- function(dat,
+                                dvs,
+                                group_var,
+                                group_1,
+                                group_2) {
+  .require_cols(dat, c(group_var, dvs))
+
+  keep <- dat[[group_var]] %in% c(group_1, group_2)
+  for (dv in dvs) {
+    keep <- keep & is.finite(dat[[dv]])
+  }
+
+  dat[keep, , drop = FALSE]
+}
+
+
 # ==============================================================================
 # selective_DV()
 # ==============================================================================
@@ -1418,6 +1498,7 @@ incorrect_rounding <- function(analysis_result,
     step = integer(),
     function_name = character(),
     p_hack_type = character(),
+    is_p_hack = logical(),
     dv = character(),
     strategy = character(),
     p_value = numeric(),
@@ -1434,11 +1515,13 @@ incorrect_rounding <- function(analysis_result,
                           dv,
                           strategy,
                           p_value,
+                          is_p_hack = TRUE,
                           n_per_group = NA_real_) {
   new_row <- data.frame(
     step = nrow(state$decisions) + 1,
     function_name = function_name,
     p_hack_type = p_hack_type,
+    is_p_hack = is_p_hack,
     dv = dv,
     strategy = strategy,
     p_value = p_value,
@@ -1544,12 +1627,216 @@ phack_start <- function(dat,
     subgroup_vars = subgroup_vars,
     primary_dv = primary_dv,
     selected_dv = primary_dv,
+    selected_dvs = primary_dv,
     stopped_n_per_group = NA_real_,
     current_result = NULL,
     decisions = .empty_decisions()
   )
 
   class(state) <- c("phack_state", class(state))
+  state
+}
+
+
+# ==============================================================================
+# phack_select_primary_dv()
+# ==============================================================================
+# Select the primary DV without using observed p-values.
+# ==============================================================================
+
+phack_select_primary_dv <- function(state,
+                                        alternative = "two.sided",
+                                        alpha = 0.05) {
+  if (!inherits(state, "phack_state")) {
+    stop("state must be created by phack_start().")
+  }
+
+  dv <- state$primary_dv
+  result <- .standard_t_tests(
+    dat = state$current_dat,
+    dvs = dv,
+    group_var = state$group_var,
+    group_1 = state$group_1,
+    group_2 = state$group_2,
+    analysis_type = "select_primary_dv",
+    strategy = "select_primary_dv",
+    alternative = alternative,
+    alpha = alpha
+  )
+
+  state$selected_dv <- dv
+  state$selected_dvs <- dv
+  state$current_result <- result
+
+  state <- .add_decision(
+    state = state,
+    function_name = "phack_select_primary_dv",
+    p_hack_type = "select_primary_dv",
+    is_p_hack = FALSE,
+    dv = dv,
+    strategy = result$strategy[1],
+    p_value = result$p_value[1],
+    n_per_group = min(result$n_group_1[1], result$n_group_2[1])
+  )
+
+  state
+}
+
+
+# ==============================================================================
+# phack_select_secondary_dvs()
+# ==============================================================================
+# Select the non-primary DVs without choosing among them by p-value. If no
+# secondary DV exists, this stops with a clear error instead of silently falling
+# back to the primary DV.
+# ==============================================================================
+
+phack_select_secondary_dvs <- function(state,
+                                       alternative = "two.sided",
+                                       alpha = 0.05) {
+  if (!inherits(state, "phack_state")) {
+    stop("state must be created by phack_start().")
+  }
+
+  dvs <- setdiff(state$dvs, state$primary_dv)
+  if (length(dvs) < 1) {
+    stop("No secondary DVs are available in this dataset.")
+  }
+
+  result <- .standard_t_tests(
+    dat = state$current_dat,
+    dvs = dvs,
+    group_var = state$group_var,
+    group_1 = state$group_1,
+    group_2 = state$group_2,
+    analysis_type = "select_secondary_dvs",
+    strategy = "select_secondary_dvs",
+    alternative = alternative,
+    alpha = alpha
+  )
+
+  state$selected_dv <- dvs[1]
+  state$selected_dvs <- dvs
+  state$current_result <- result
+
+  state <- .add_decision(
+    state = state,
+    function_name = "phack_select_secondary_dvs",
+    p_hack_type = "select_secondary_dvs",
+    is_p_hack = FALSE,
+    dv = paste(dvs, collapse = ";"),
+    strategy = "select_secondary_dvs",
+    p_value = min(result$p_value, na.rm = TRUE),
+    n_per_group = min(result$n_group_1, result$n_group_2)
+  )
+
+  state
+}
+
+
+# ==============================================================================
+# phack_use_full_sample()
+# ==============================================================================
+# Use the full analyzable sample, excluding only records with unusable group/DV
+# values for the currently selected DVs.
+# ==============================================================================
+
+phack_use_full_sample <- function(state,
+                                  alternative = "two.sided",
+                                  alpha = 0.05) {
+  if (!inherits(state, "phack_state")) {
+    stop("state must be created by phack_start().")
+  }
+
+  dvs <- if (!is.null(state$selected_dvs) && length(state$selected_dvs) > 0) {
+    state$selected_dvs
+  } else {
+    state$selected_dv
+  }
+
+  before_n <- nrow(state$current_dat)
+  state$current_dat <- .full_usable_sample(
+    dat = state$current_dat,
+    dvs = dvs,
+    group_var = state$group_var,
+    group_1 = state$group_1,
+    group_2 = state$group_2
+  )
+
+  result <- .standard_t_tests(
+    dat = state$current_dat,
+    dvs = dvs,
+    group_var = state$group_var,
+    group_1 = state$group_1,
+    group_2 = state$group_2,
+    analysis_type = "use_full_sample",
+    strategy = "use_full_sample",
+    alternative = alternative,
+    alpha = alpha
+  )
+  result$n_excluded <- before_n - nrow(state$current_dat)
+
+  state$current_result <- result
+
+  state <- .add_decision(
+    state = state,
+    function_name = "phack_use_full_sample",
+    p_hack_type = "use_full_sample",
+    is_p_hack = FALSE,
+    dv = paste(dvs, collapse = ";"),
+    strategy = "use_full_sample",
+    p_value = min(result$p_value, na.rm = TRUE),
+    n_per_group = min(result$n_group_1, result$n_group_2)
+  )
+
+  state
+}
+
+
+# ==============================================================================
+# phack_use_standard_test()
+# ==============================================================================
+# Use the standard equal-variance two-group t-test for the selected DV(s).
+# ==============================================================================
+
+phack_use_standard_test <- function(state,
+                                    alternative = "two.sided",
+                                    alpha = 0.05) {
+  if (!inherits(state, "phack_state")) {
+    stop("state must be created by phack_start().")
+  }
+
+  dvs <- if (!is.null(state$selected_dvs) && length(state$selected_dvs) > 0) {
+    state$selected_dvs
+  } else {
+    state$selected_dv
+  }
+
+  result <- .standard_t_tests(
+    dat = state$current_dat,
+    dvs = dvs,
+    group_var = state$group_var,
+    group_1 = state$group_1,
+    group_2 = state$group_2,
+    analysis_type = "use_standard_test",
+    strategy = "use_standard_test",
+    alternative = alternative,
+    alpha = alpha
+  )
+
+  state$current_result <- result
+
+  state <- .add_decision(
+    state = state,
+    function_name = "phack_use_standard_test",
+    p_hack_type = "use_standard_test",
+    is_p_hack = FALSE,
+    dv = paste(dvs, collapse = ";"),
+    strategy = "use_standard_test",
+    p_value = min(result$p_value, na.rm = TRUE),
+    n_per_group = min(result$n_group_1, result$n_group_2)
+  )
+
   state
 }
 
@@ -1591,6 +1878,7 @@ phack_DV <- function(state,
   )
 
   state$selected_dv <- result$dv[1]
+  state$selected_dvs <- result$dv[1]
   state$current_result <- result
 
   state <- .add_decision(
@@ -1660,6 +1948,7 @@ phack_optstop <- function(state,
   )
 
   state$selected_dv <- result$dv[1]
+  state$selected_dvs <- result$dv[1]
   state$stopped_n_per_group <- result$stopped_n_per_group[1]
   state$current_result <- result
 
@@ -1730,6 +2019,7 @@ phack_outliers <- function(state,
 
   state$current_dat <- selected_dat
   state$selected_dv <- result$dv[1]
+  state$selected_dvs <- result$dv[1]
   state$current_result <- result
 
   state <- .add_decision(
@@ -1791,6 +2081,7 @@ phack_subgroups <- function(state,
 
   state$current_dat <- selected_dat
   state$selected_dv <- result$dv[1]
+  state$selected_dvs <- result$dv[1]
   state$current_result <- result
 
   state <- .add_decision(
@@ -1831,30 +2122,39 @@ phack_exploitests <- function(state,
   }
 
   strategy <- match.arg(strategy)
-  dv <- .use_or(dv, state$selected_dv)
 
-  result <- exploitests(
-    dat = state$current_dat,
-    dv = dv,
-    group_var = state$group_var,
-    group_1 = state$group_1,
-    group_2 = state$group_2,
-    strategy = strategy,
-    alternative = alternative,
-    alpha = alpha,
-    include_yuen = include_yuen
-  )
+  dvs <- if (is.null(dv) && !is.null(state$selected_dvs)) {
+    state$selected_dvs
+  } else {
+    .use_or(dv, state$selected_dv)
+  }
+
+  result <- do.call(rbind, lapply(dvs, function(one_dv) {
+    exploitests(
+      dat = state$current_dat,
+      dv = one_dv,
+      group_var = state$group_var,
+      group_1 = state$group_1,
+      group_2 = state$group_2,
+      strategy = strategy,
+      alternative = alternative,
+      alpha = alpha,
+      include_yuen = include_yuen
+    )
+  }))
+  result$all_p_values <- .format_p_values(result$dv, result$p_value)
 
   state$selected_dv <- result$dv[1]
+  state$selected_dvs <- result$dv
   state$current_result <- result
 
   state <- .add_decision(
     state = state,
     function_name = "phack_exploitests",
     p_hack_type = "exploitests",
-    dv = result$dv[1],
+    dv = paste(unique(result$dv), collapse = ";"),
     strategy = result$strategy[1],
-    p_value = result$p_value[1],
+    p_value = min(result$p_value, na.rm = TRUE),
     n_per_group = min(
       sum(state$current_dat[[state$group_var]] == state$group_1),
       sum(state$current_dat[[state$group_var]] == state$group_2)
@@ -1888,30 +2188,39 @@ phack_covariates <- function(state,
   }
 
   strategy <- match.arg(strategy)
-  dv <- .use_or(dv, state$selected_dv)
   covariates <- .use_or(covariates, state$covariates)
 
-  result <- exploit_covariates(
-    dat = state$current_dat,
-    dv = dv,
-    covariates = covariates,
-    group_var = state$group_var,
-    group_1 = state$group_1,
-    group_2 = state$group_2,
-    strategy = strategy,
-    alpha = alpha
-  )
+  dvs <- if (is.null(dv) && !is.null(state$selected_dvs)) {
+    state$selected_dvs
+  } else {
+    .use_or(dv, state$selected_dv)
+  }
+
+  result <- do.call(rbind, lapply(dvs, function(one_dv) {
+    exploit_covariates(
+      dat = state$current_dat,
+      dv = one_dv,
+      covariates = covariates,
+      group_var = state$group_var,
+      group_1 = state$group_1,
+      group_2 = state$group_2,
+      strategy = strategy,
+      alpha = alpha
+    )
+  }))
+  result$all_p_values <- .format_p_values(result$dv, result$p_value)
 
   state$selected_dv <- result$dv[1]
+  state$selected_dvs <- result$dv
   state$current_result <- result
 
   state <- .add_decision(
     state = state,
     function_name = "phack_covariates",
     p_hack_type = "exploit_covariates",
-    dv = result$dv[1],
+    dv = paste(unique(result$dv), collapse = ";"),
     strategy = result$strategy[1],
-    p_value = result$p_value[1],
+    p_value = min(result$p_value, na.rm = TRUE),
     n_per_group = min(
       sum(state$current_dat[[state$group_var]] == state$group_1),
       sum(state$current_dat[[state$group_var]] == state$group_2)
@@ -2002,51 +2311,44 @@ phack_finish <- function(state,
   }
 
   if (is.null(state$current_result)) {
-    x <- state$current_dat[
-      state$current_dat[[state$group_var]] == state$group_1,
-      state$selected_dv
-    ]
-    y <- state$current_dat[
-      state$current_dat[[state$group_var]] == state$group_2,
-      state$selected_dv
-    ]
-
-    test <- stats::t.test(
-      x,
-      y,
-      var.equal = TRUE,
-      alternative = alternative
-    )
-
-    state$current_result <- data.frame(
+    state$current_result <- .standard_t_tests(
+      dat = state$current_dat,
+      dvs = state$selected_dv,
+      group_var = state$group_var,
+      group_1 = state$group_1,
+      group_2 = state$group_2,
       analysis_type = "planned_primary_DV",
-      dv = state$selected_dv,
       strategy = "planned_primary_DV",
-      p_value = test$p.value,
-      all_p_values = paste0(state$selected_dv, "=", signif(test$p.value, 4)),
-      alpha = alpha,
-      t_statistic = unname(test$statistic),
-      r2 = .comp_r2_t(x, y),
-      cohen_d = .comp_d_from_t(
-        t_stat = unname(test$statistic),
-        n1 = length(x),
-        n2 = length(y)
-      ),
-      stringsAsFactors = FALSE
+      alternative = alternative,
+      alpha = alpha
     )
   }
 
   result <- state$current_result
 
-  p_hack_sequence <- if (nrow(state$decisions) == 0) {
+  p_hack_decisions <- if ("is_p_hack" %in% names(state$decisions)) {
+    state$decisions[state$decisions$is_p_hack, , drop = FALSE]
+  } else {
+    state$decisions
+  }
+
+  p_hack_sequence <- if (nrow(p_hack_decisions) == 0) {
+    ""
+  } else {
+    paste(p_hack_decisions$p_hack_type, collapse = " -> ")
+  }
+
+  analysis_sequence <- if (nrow(state$decisions) == 0) {
     ""
   } else {
     paste(state$decisions$p_hack_type, collapse = " -> ")
   }
 
   result$p_hack_sequence <- p_hack_sequence
-  result$n_p_hacks_used <- nrow(state$decisions)
-  result$used_multiple_p_hacks <- nrow(state$decisions) > 1
+  result$analysis_sequence <- analysis_sequence
+  result$n_analysis_steps_used <- nrow(state$decisions)
+  result$n_p_hacks_used <- nrow(p_hack_decisions)
+  result$used_multiple_p_hacks <- nrow(p_hack_decisions) > 1
 
   result
 }
