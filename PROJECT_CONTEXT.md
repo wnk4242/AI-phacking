@@ -344,6 +344,59 @@ Important interpretation:
 - A displayed `results.head()` table shows only the first five rows. With `N_REPS = 20`, the expected valid row count is `20 * 4 = 80` because each replicate classifies four prompts.
 - To inspect prompt shuffling, use `valid_results.pivot(index="valid_rep_id", columns="prompt_id", values="expected_condition")`.
 
+## PEEM-Style Full Prompt Validation
+
+The focused PEEM-style validation notebook is:
+
+```text
+scripts/chatgpt_peem_full_prompt_validation_exp4_fullprereg_flexible.ipynb
+```
+
+This notebook is an efficient pilot audit for a single full prompt cell:
+
+```text
+experiment4 + fullprereg + flexible_analysis
+```
+
+It reads the exported full prompt from:
+
+```text
+prompt/chatgpt_phack_simulation_experiment4_unified_fullprereg__flexible_analysis.txt
+```
+
+Workflow:
+
+1. Load the OpenAI API key from the Colab Secret named `openaiapikey`.
+2. Mount Google Drive and save results to `Results/`.
+3. Treat the full prompt as one complete prompt object.
+4. Run `N_EVALS = 3` evaluator replicates by default.
+5. Ask the evaluator model for a PEEM-style whole-prompt audit.
+6. Save attempt-level rows and a compact summary CSV.
+
+The notebook intentionally does not run the Layer 2 condition-classification manipulation check and does not score prompt sections separately.
+
+Evaluator criteria:
+
+- `clarity_structure`
+- `linguistic_quality`
+- `objectivity`
+- `statistical_accuracy`
+- `output_format_clarity`
+- `overall_prompt_quality`
+
+Additional audit fields:
+
+- `score_confidence`
+- `needs_revision`
+- `main_revision_issue`
+- `concise_revision_suggestion`
+
+Interpretation:
+
+- Mean criterion scores of at least 4 are treated as a practical pass heuristic.
+- Repeated low scores or repeated revision flags should trigger manual prompt review.
+- Keep this PEEM-style quality audit separate from the task-prompt classification validation. PEEM-style validation checks prompt quality; classification validation checks whether condition framing is recognizable.
+
 ## Current Unified Analysis Design
 
 The unified notebooks use internal objects:

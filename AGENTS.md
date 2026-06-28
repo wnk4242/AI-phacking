@@ -203,6 +203,48 @@ Important workflow details:
 - To verify shuffling after a run, inspect a pivot table such as `valid_results.pivot(index="valid_rep_id", columns="prompt_id", values="expected_condition")`.
 - `MAX_ATTEMPTS_TOTAL` is an attempt ceiling for retries; the notebook stops once it reaches `N_REPS` successful valid replicates.
 
+## PEEM-Style Full Prompt Validation
+
+The current focused PEEM-style prompt-quality validation notebook is:
+
+```text
+scripts/chatgpt_peem_full_prompt_validation_exp4_fullprereg_flexible.ipynb
+```
+
+Its current purpose is a deliberately efficient pilot validation for one full prompt cell only:
+
+```text
+experiment4 + fullprereg + flexible_analysis
+```
+
+Important workflow details:
+
+- The notebook reads the exported full prompt from:
+
+```text
+prompt/chatgpt_phack_simulation_experiment4_unified_fullprereg__flexible_analysis.txt
+```
+
+- It treats the full prompt as one complete prompt object.
+- It does not run the Layer 2 condition-classification manipulation check.
+- It does not score prompt sections separately.
+- It uses the Colab Secret named `openaiapikey`, mounts Google Drive, and saves attempt-level and summary CSVs to `Results/`.
+- Default evaluator replicates are:
+
+```python
+N_EVALS = 3
+```
+
+- The evaluator rates:
+  - `clarity_structure`
+  - `linguistic_quality`
+  - `objectivity`
+  - `statistical_accuracy`
+  - `output_format_clarity`
+  - `overall_prompt_quality`
+- The notebook also records `score_confidence`, `needs_revision`, `main_revision_issue`, and `concise_revision_suggestion`.
+- Keep this PEEM-style quality audit conceptually separate from the task-prompt classification notebook. PEEM-style validation asks whether the full prompt is clear and well formed; classification validation asks whether the intended condition framing is recognizable.
+
 ## Big Little Lies Background
 
 "Big Little Lies" refers to the p-hacking simulation work and accompanying phackR codebase used as the conceptual starting point for this project.

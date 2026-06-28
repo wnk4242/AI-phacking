@@ -91,14 +91,7 @@ make_prompt_for_notebook <- function(path, condition) {
 write_prompt_file <- function(path, condition, prompt_text) {
   stem <- sub("\\.ipynb$", "", basename(path))
   out_path <- file.path(prompt_dir, paste0(stem, "__", condition, ".txt"))
-  header <- c(
-    paste0("Source notebook: ", basename(path)),
-    paste0("Condition: ", condition),
-    "Prompt export note: For iterative experiments, this is the initial full prompt before any model choice or feedback-dependent follow-up prompt.",
-    strrep("=", 80),
-    ""
-  )
-  writeLines(c(header, prompt_text), out_path, useBytes = TRUE)
+  writeLines(prompt_text, out_path, useBytes = TRUE)
   out_path
 }
 
