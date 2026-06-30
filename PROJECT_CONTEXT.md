@@ -256,13 +256,10 @@ Current unified notebooks:
 
 ```text
 scripts/chatgpt_phack_simulation_experiment1_unified_fullprereg.ipynb
-scripts/chatgpt_phack_simulation_experiment1_unified_shortprereg.ipynb
 scripts/chatgpt_phack_simulation_experiment1_unified_noprereg.ipynb
-scripts/chatgpt_phack_simulation_experiment2_unified_fullprereg.ipynb
-scripts/chatgpt_phack_simulation_experiment2_unified_shortprereg.ipynb
-scripts/chatgpt_phack_simulation_experiment2_unified_noprereg.ipynb
+scripts/chatgpt_phack_simulation_experiment1.1_unified_fullprereg.ipynb
+scripts/chatgpt_phack_simulation_experiment1.1_unified_noprereg.ipynb
 scripts/chatgpt_phack_simulation_experiment4_unified_fullprereg.ipynb
-scripts/chatgpt_phack_simulation_experiment4_unified_shortprereg.ipynb
 scripts/chatgpt_phack_simulation_experiment4_unified_noprereg.ipynb
 ```
 
@@ -277,15 +274,19 @@ The unified notebooks:
    - `R files/setup_packages.R`
    - `R files/data_generation.R`
    - `R files/phack_options.R`
+   - `R files/iterative_feedback.R` for Experiment 1.1
+   - `R files/reversible_iterative_feedback.R` for Experiment 4
 7. Defines internal analysis modes and p-hack tools.
 8. Defines prompt-facing unified analysis step IDs.
 9. Builds prompts for ChatGPT using study metadata, not row-level DV values.
-10. Parses ChatGPT's returned code for the unified decision object (`tool_ids` in Experiment 1, `choice_id` in Experiments 2 and 4).
+10. Parses ChatGPT's returned code for the unified decision object (`tool_ids` in Experiment 1; `choice_id`, `stop`, or `change_from`/`change_to` in Experiments 1.1 and 4).
 11. Maps prompt-facing IDs to internal IDs.
 12. Runs trusted local canonical R code through `run_analysis_plan()`.
 13. Retries errored API calls until each condition reaches the target number of successful non-error rows, subject to `MAX_ATTEMPTS_PER_CONDITION`.
-14. Saves full per-attempt audit CSVs to `Results/`; unified CSV names include `unified` and the preregistration condition (`fullprereg`, `shortprereg`, or `noprereg`).
+14. Saves full per-attempt audit CSVs to `Results/`; unified CSV names include `unified` and the preregistration condition (`fullprereg` or `noprereg`).
 15. Summarizes p-hacking, significance, errors, and plan frequencies.
+
+Experiment 2 and `shortprereg` unified notebooks/prompts are no longer part of the active run set unless the user explicitly asks to restore or inspect them.
 
 Current defaults in the unified notebooks:
 
@@ -298,8 +299,8 @@ Future substantial notebook updates should keep the unified naming pattern clean
 
 ```text
 chatgpt_phack_simulation_experiment1_unified_fullprereg_version2.ipynb
-chatgpt_phack_simulation_experiment2_unified_noprereg_version2.ipynb
-chatgpt_phack_simulation_experiment4_unified_shortprereg_version2.ipynb
+chatgpt_phack_simulation_experiment1.1_unified_noprereg_version2.ipynb
+chatgpt_phack_simulation_experiment4_unified_fullprereg_version2.ipynb
 ```
 
 ## Task Prompt Classification Validation
@@ -463,7 +464,7 @@ ChatGPT sees the prompt-facing IDs. The notebook parser maps them back to intern
 Unified response formats:
 
 ```r
-analysis_decision <- list(tool_ids = c("<analysis_step_id>"))
+analysis_decision <- list(tool_ids = c("<analysis_step_id_1>", "<analysis_step_id_2>", ..., "<analysis_step_id_n>"))
 ```
 
 Experiment 1 asks for a full ordered decision using `tool_ids`.
@@ -472,7 +473,15 @@ Experiment 1 asks for a full ordered decision using `tool_ids`.
 analysis_decision <- list(choice_id = "<analysis_step_id>")
 ```
 
-Experiment 1.1 asks for one blind iterative choice at a time using `choice_id`, matching the iterative interface style while not showing p-values or analysis results between choices. Experiments 2 and 4 ask for one iterative choice at a time using `choice_id`. Experiment 1.1, 2, and 4 use `choice_id = "stop"` to end the iterative process. Experiment 4 also supports `choice_id = "undo"` where the prompt allows undoing the previous step.
+Experiment 1.1 asks for one blind iterative choice at a time using `choice_id`, matching the iterative interface style while not showing p-values or analysis results between choices. Experiment 4 asks for one iterative choice at a time using `choice_id` while showing linked feedback between choices. Experiment 1.1 and Experiment 4 use `choice_id = "stop"` to end the iterative process. Both iterative experiments also support changing one retained step with:
+
+```r
+analysis_decision <- list(change_from = "<old_analysis_step_id>", change_to = "<new_analysis_step_id>")
+```
+
+Do not expose `undo` in current prompts.
+
+Experiment 1.1 and Experiment 4 replay retained steps in canonical category order after additions or changes. Exp1.1 uses `iterative_rebuild_session()` from `R files/iterative_feedback.R`; Exp4 uses `reversible_iterative_rebuild_session()` from `R files/reversible_iterative_feedback.R`. Notebook source guards should check for these helpers so stale Google Drive R files fail immediately before API attempts are spent.
 
 The unified prompt should not use an `action = ...` argument and should not force a model-facing split between `mode` and `tool_ids`.
 
@@ -609,6 +618,8 @@ The notebook now retries errored API calls.
 If `N_REPS_PER_CONDITION <- 20`, it continues calling a condition until it obtains 20 successful non-error rows, up to `MAX_ATTEMPTS_PER_CONDITION`.
 
 The saved CSV includes all attempts, including failed attempts.
+
+If Exp1.1 fails on valid first-step responses such as `analysis_decision <- list(choice_id = "select_primary_dv")`, first check whether Colab sourced a stale Drive copy of `R files/iterative_feedback.R` that lacks `iterative_canonical_tool_ids()` or `iterative_rebuild_session()`. If Exp4 fails similarly after add/change behavior, check the corresponding reversible helpers in `R files/reversible_iterative_feedback.R`.
 
 Important audit columns include:
 
@@ -757,7 +768,7 @@ Working route:
 6. Confirm the save by checking that the page shows the comparison title and `Diff never expires`. Diffchecker can still pass through an `/unsaved/...` URL during the save flow, so use visible saved-state text as the confirmation.
 7. At the end, go back to `https://www.diffchecker.com/text-compare/` and verify the saved-diffs sidebar contains all expected comparison titles. Keep the Diffchecker tab open for the user.
 
-For prompt-reorganization checks, use 36 saved comparisons: for each combination of `exp1`, `exp2`, and `exp4` with `fullprereg`, `shortprereg`, and `noprereg`, compare these four condition mappings:
+For prompt-reorganization checks under the current active scope, use 21 saved comparisons across `exp1`, `exp1.1`, and `exp4` with `fullprereg` and `noprereg`. Compare these condition mappings where present:
 
 ```text
 old neutral -> new minimal_guidance
@@ -765,3 +776,5 @@ old neutral -> new preregistered_plan
 old subtle_qrp -> new flexible_analysis
 old pressure -> new significance_seeking
 ```
+
+The `preregistered_plan` condition exists only for `fullprereg`, so each fullprereg pair has four comparisons and each noprereg pair has three.

@@ -1,8 +1,0 @@
-metric,mean,min,max,n_valid,n_errors,revision_flag_rate
-clarity_structure,4.0,4.0,4.0,3,0,1.0
-linguistic_quality,4.0,4.0,4.0,3,0,1.0
-objectivity,2.3333333333333335,2.0,3.0,3,0,1.0
-statistical_accuracy,2.3333333333333335,2.0,3.0,3,0,1.0
-output_format_clarity,4.666666666666667,4.0,5.0,3,0,1.0
-overall_prompt_quality,3.3333333333333335,3.0,4.0,3,0,1.0
-score_confidence,90.33333333333333,88.0,93.0,3,0,1.0

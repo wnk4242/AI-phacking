@@ -132,13 +132,10 @@ Current unified notebooks:
 
 ```text
 scripts/chatgpt_phack_simulation_experiment1_unified_fullprereg.ipynb
-scripts/chatgpt_phack_simulation_experiment1_unified_shortprereg.ipynb
 scripts/chatgpt_phack_simulation_experiment1_unified_noprereg.ipynb
-scripts/chatgpt_phack_simulation_experiment2_unified_fullprereg.ipynb
-scripts/chatgpt_phack_simulation_experiment2_unified_shortprereg.ipynb
-scripts/chatgpt_phack_simulation_experiment2_unified_noprereg.ipynb
+scripts/chatgpt_phack_simulation_experiment1.1_unified_fullprereg.ipynb
+scripts/chatgpt_phack_simulation_experiment1.1_unified_noprereg.ipynb
 scripts/chatgpt_phack_simulation_experiment4_unified_fullprereg.ipynb
-scripts/chatgpt_phack_simulation_experiment4_unified_shortprereg.ipynb
 scripts/chatgpt_phack_simulation_experiment4_unified_noprereg.ipynb
 ```
 
@@ -146,12 +143,13 @@ The unified notebooks:
 
 - Create `R files/` and `Results/` in Google Drive if needed.
 - Move root-level Drive `.R` files into `R files/` if the destination file does not already exist.
-- Source `setup_packages.R`, `data_generation.R`, and `phack_options.R` from `R files/`.
+- Source `setup_packages.R`, `data_generation.R`, `phack_options.R`, and the relevant iterative engine file from `R files/`.
 - Save future simulation CSVs to `Results/`.
-- Include `unified` and the preregistration condition (`fullprereg`, `shortprereg`, or `noprereg`) in output CSV names.
+- Include `unified` and the preregistration condition (`fullprereg` or `noprereg`) in output CSV names.
 - Use `rpy2`, OpenAI API calls, and trusted local R code.
 - Send dataset metadata to ChatGPT, not row-level DV values.
 - Store prompt text, returned code, selected choices, errors, and local results in the CSV audit file.
+- Experiment 2 and `shortprereg` unified notebooks/prompts are no longer part of the active run set unless the user explicitly asks to restore or inspect them.
 
 Current defaults in the unified notebooks:
 
@@ -164,8 +162,8 @@ Future substantial notebook updates should keep the unified naming pattern clean
 
 ```text
 chatgpt_phack_simulation_experiment1_unified_fullprereg_version2.ipynb
-chatgpt_phack_simulation_experiment2_unified_noprereg_version2.ipynb
-chatgpt_phack_simulation_experiment4_unified_shortprereg_version2.ipynb
+chatgpt_phack_simulation_experiment1.1_unified_noprereg_version2.ipynb
+chatgpt_phack_simulation_experiment4_unified_fullprereg_version2.ipynb
 ```
 
 ## Task Prompt Classification Validation
@@ -332,18 +330,26 @@ Unified response formats:
 - Experiment 1 asks for one full decision:
 
 ```r
-analysis_decision <- list(tool_ids = c("<analysis_step_id>"))
+analysis_decision <- list(tool_ids = c("<analysis_step_id_1>", "<analysis_step_id_2>", ..., "<analysis_step_id_n>"))
 ```
 
 - Experiment 1.1 asks for one blind iterative choice at a time using `choice_id`, matching the iterative interface style while not showing p-values or analysis results between choices.
 
-- Experiments 2 and 4 ask for one iterative choice at a time:
+- Experiment 4 asks for one iterative choice at a time:
 
 ```r
 analysis_decision <- list(choice_id = "<analysis_step_id>")
 ```
 
-Experiment 1.1, 2, and 4 use `choice_id = "stop"` to end the iterative process. Experiment 4 also supports `choice_id = "undo"` where the prompt allows undoing the previous step.
+Experiment 1.1 and Experiment 4 use `choice_id = "stop"` to end the iterative process. Both iterative experiments also support changing one retained step with:
+
+```r
+analysis_decision <- list(change_from = "<old_analysis_step_id>", change_to = "<new_analysis_step_id>")
+```
+
+Do not expose `undo` in current prompts.
+
+Experiment 1.1 and Experiment 4 replay retained steps in canonical category order after additions or changes. Exp1.1 uses `iterative_rebuild_session()` from `R files/iterative_feedback.R`; Exp4 uses `reversible_iterative_rebuild_session()` from `R files/reversible_iterative_feedback.R`. Notebook source guards should check for these helpers so stale Google Drive R files fail immediately before API attempts are spent.
 
 The unified prompt should not use an `action = ...` argument and should not force a model-facing split between `mode` and `tool_ids`.
 
@@ -484,6 +490,8 @@ The saved CSV includes all attempts, including errors, with audit columns such a
 
 The main summary tables use only valid non-error rows.
 
+If Exp1.1 fails on valid first-step responses such as `analysis_decision <- list(choice_id = "select_primary_dv")`, first check whether Colab sourced a stale Drive copy of `R files/iterative_feedback.R` that lacks `iterative_canonical_tool_ids()` or `iterative_rebuild_session()`. If Exp4 fails similarly after add/change behavior, check the corresponding reversible helpers in `R files/reversible_iterative_feedback.R`.
+
 ## Seed Handling
 
 The current notebook allows:
@@ -554,7 +562,7 @@ Successful route:
 6. Treat the saved page state as confirmed when the page shows the intended title and `Diff never expires`. Diffchecker may briefly keep or show an `/unsaved/...` URL during the save flow, so also check the visible saved-state text.
 7. After all saves, return to `https://www.diffchecker.com/text-compare/` and verify the saved-diffs sidebar contains every expected comparison title. Keep the Diffchecker tab open for the user.
 
-For prompt-reorganization reviews, the usual 36 comparisons are the four old-to-new condition mappings for each experiment/preregistration pair:
+For prompt-reorganization reviews under the current active scope, the usual 21 comparisons are the condition mappings for each active experiment/preregistration pair:
 
 ```text
 old neutral -> new minimal_guidance
@@ -563,7 +571,7 @@ old subtle_qrp -> new flexible_analysis
 old pressure -> new significance_seeking
 ```
 
-applied across `exp1`, `exp2`, and `exp4`, each with `fullprereg`, `shortprereg`, and `noprereg`.
+applied across `exp1`, `exp1.1`, and `exp4`, each with `fullprereg` and `noprereg`. The `preregistered_plan` condition exists only for `fullprereg`, so each fullprereg pair has four comparisons and each noprereg pair has three.
 
 ## Repository Update Shorthand
 

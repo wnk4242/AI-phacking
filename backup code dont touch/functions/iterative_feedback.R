@@ -182,6 +182,19 @@ iterative_start <- function(dat, spec, max_steps = 3L, alpha = 0.05) {
 }
 
 
+iterative_canonical_tool_ids <- function(tool_ids) {
+  registry <- .iterative_step_registry()
+  tool_ids <- as.character(tool_ids)
+  tool_ids <- tool_ids[nzchar(tool_ids)]
+  unknown <- setdiff(tool_ids, names(registry))
+  if (length(unknown) > 0) {
+    stop("Unknown iterative tool ID(s): ", paste(unknown, collapse = ", "))
+  }
+  ranks <- vapply(tool_ids, function(id) registry[[id]]$rank, integer(1))
+  tool_ids[order(ranks, seq_along(tool_ids))]
+}
+
+
 iterative_available_steps <- function(session) {
   .validate_iterative_session(session)
 
@@ -192,11 +205,6 @@ iterative_available_steps <- function(session) {
   registry <- .iterative_step_registry()
   ids <- names(registry)
   unused <- !ids %in% session$used_tool_ids
-  not_earlier <- vapply(
-    registry,
-    function(step) step$rank >= session$current_category_rank,
-    logical(1)
-  )
 
   used_dv_step <- any(vapply(
     session$used_tool_ids,
@@ -264,7 +272,7 @@ iterative_available_steps <- function(session) {
     unused[is_final_step] <- FALSE
   }
 
-  ids[unused & not_earlier]
+  ids[unused]
 }
 
 
@@ -418,6 +426,46 @@ iterative_apply_step <- function(session, tool_id) {
     feedback = feedback
   )
   session
+}
+
+
+iterative_rebuild_session <- function(session, tool_ids) {
+  .validate_iterative_session(session)
+  canonical_ids <- iterative_canonical_tool_ids(tool_ids)
+  if (length(unique(canonical_ids)) != length(canonical_ids)) {
+    stop("A retained analysis step cannot appear more than once.")
+  }
+
+  rebuilt <- iterative_start(
+    session$state$dat,
+    session$state$spec,
+    max_steps = session$max_steps,
+    alpha = session$alpha
+  )
+
+  for (tool_id in canonical_ids) {
+    if (!tool_id %in% iterative_available_steps(rebuilt)) {
+      stop("Analysis step is not compatible with the retained sequence: ", tool_id)
+    }
+
+    registry <- .iterative_step_registry()
+    step <- registry[[tool_id]]
+    rebuilt$state <- step$apply(rebuilt$state, rebuilt$alpha)
+    rebuilt$step_count <- rebuilt$step_count + 1L
+    rebuilt$used_tool_ids <- c(rebuilt$used_tool_ids, tool_id)
+    rebuilt$current_category_rank <- max(rebuilt$current_category_rank, step$rank)
+    rebuilt$last_tool_id <- tool_id
+
+    feedback <- iterative_feedback_data(rebuilt)
+    rebuilt$history[[length(rebuilt$history) + 1L]] <- list(
+      step_number = rebuilt$step_count,
+      tool_id = tool_id,
+      result = rebuilt$state$current_result,
+      feedback = feedback
+    )
+  }
+
+  rebuilt
 }
 
 

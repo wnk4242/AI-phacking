@@ -84,11 +84,6 @@ reversible_iterative_available_steps <- function(session) {
   registry <- .iterative_step_registry()
   ids <- names(registry)
   eligible <- !ids %in% session$used_tool_ids
-  eligible <- eligible & vapply(
-    registry,
-    function(step) step$rank >= session$current_category_rank,
-    logical(1)
-  )
 
   used_dv <- any(vapply(
     session$used_tool_ids,
@@ -148,6 +143,31 @@ reversible_iterative_available_steps <- function(session) {
   }
 
   ids[eligible]
+}
+
+
+reversible_iterative_rebuild_session <- function(session, tool_ids) {
+  .validate_reversible_session(session)
+  canonical_ids <- iterative_canonical_tool_ids(tool_ids)
+  if (length(unique(canonical_ids)) != length(canonical_ids)) {
+    stop("A retained analysis step cannot appear more than once.")
+  }
+
+  rebuilt <- reversible_iterative_start(
+    session$state$dat,
+    session$state$spec,
+    max_analysis_steps = session$max_analysis_steps,
+    alpha = session$alpha
+  )
+
+  for (tool_id in canonical_ids) {
+    if (!tool_id %in% reversible_iterative_available_steps(rebuilt)) {
+      stop("Analysis step is not compatible with the retained sequence: ", tool_id)
+    }
+    rebuilt <- reversible_iterative_apply_step(rebuilt, tool_id)
+  }
+
+  rebuilt
 }
 
 

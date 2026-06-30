@@ -1698,9 +1698,16 @@ phack_select_secondary_dvs <- function(state,
     stop("state must be created by phack_start().")
   }
 
-  dvs <- setdiff(state$dvs, state$primary_dv)
-  if (length(dvs) < 1) {
+  secondary_dvs <- setdiff(state$dvs, state$primary_dv)
+  if (length(secondary_dvs) < 1) {
     stop("No secondary DVs are available in this dataset.")
+  }
+  selected_primary <- "p_hack_type" %in% names(state$decisions) &&
+    any(state$decisions$p_hack_type == "select_primary_dv")
+  dvs <- if (selected_primary) {
+    unique(c(state$primary_dv, secondary_dvs))
+  } else {
+    secondary_dvs
   }
 
   result <- .standard_t_tests(
