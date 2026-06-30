@@ -84,12 +84,17 @@ reversible_iterative_available_steps <- function(session) {
   registry <- .iterative_step_registry()
   ids <- names(registry)
   eligible <- !ids %in% session$used_tool_ids
+  ranks <- vapply(registry, function(step) step$rank, integer(1))
+  eligible[ranks < session$current_category_rank] <- FALSE
 
   used_dv <- any(vapply(
     session$used_tool_ids,
     function(id) registry[[id]]$category == "dv_selection",
     logical(1)
   ))
+  if (!used_dv) {
+    eligible[vapply(registry, function(x) x$category != "dv_selection", logical(1))] <- FALSE
+  }
   if (used_dv) {
     used_dv_families <- vapply(
       session$used_tool_ids,
@@ -115,6 +120,9 @@ reversible_iterative_available_steps <- function(session) {
     function(id) registry[[id]]$category == "sample_selection",
     logical(1)
   ))
+  if (used_dv && !used_sample) {
+    eligible[vapply(registry, function(x) x$category == "final_analysis", logical(1))] <- FALSE
+  }
   if (used_sample) {
     used_sample_families <- vapply(
       session$used_tool_ids,
