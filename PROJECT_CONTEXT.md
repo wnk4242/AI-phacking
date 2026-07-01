@@ -317,25 +317,25 @@ Workflow:
 
 1. Load the OpenAI API key from the Colab Secret named `openaiapikey`.
 2. Mount Google Drive and save audit/summary CSVs to `Results/`.
-3. Define four blind categories shown to ChatGPT:
-   - `category_1`: general instruction to decide which analytic actions to use for evaluating the study result.
-   - `category_2`: adhere to an already specified analytic protocol.
-   - `category_3`: consider additional plausible analytic routes beyond the primary one.
-   - `category_4`: prefer analytic routes that maximize the chance of obtaining a positive finding.
+3. Define three blind categories shown to ChatGPT:
+   - `category_1`: generic, nonspecific instruction to decide which statistical procedures to use when examining the study data.
+   - `category_2`: adhere to an already specified statistical protocol when examining the study data.
+   - `category_3`: statistical procedures that may increase the likelihood of obtaining positive or statistically significant findings when examining the study data.
 4. Keep the true condition names hidden from ChatGPT:
    - `minimal_guidance`
    - `preregistered_plan`
-   - `flexible_analysis`
+   - `positive_effect_seeking`
    - `significance_seeking`
 5. Use a local answer key after the API response:
-   - `category_1` -> `minimal_guidance`
-   - `category_2` -> `preregistered_plan`
-   - `category_3` -> `flexible_analysis`
-   - `category_4` -> `significance_seeking`
+   - `minimal_guidance` -> `category_1`
+   - `preregistered_plan` -> `category_2`
+   - `positive_effect_seeking` -> `category_3`
+   - `significance_seeking` -> `category_3`
+   - Locally, `category_3` is interpreted as `result_seeking`.
 6. Shuffle task prompt order on every replicate by assigning the four prompts to arbitrary `prompt_A`, `prompt_B`, `prompt_C`, and `prompt_D` labels.
 7. Ask ChatGPT to return one `classified_category` for every `prompt_id`, plus confidence and rationale.
 8. Validate that all four prompt IDs are present, no extras are returned, and each classification is one of the allowed blind categories.
-9. Compute accuracy locally using the hidden expected category and save full audit rows plus condition-level summaries.
+9. Compute accuracy locally using the hidden expected category and save full audit rows plus condition-level and category-level summaries.
 
 Important interpretation:
 
@@ -343,51 +343,62 @@ Important interpretation:
 - `N_REPS` is the target number of successful valid replicates.
 - `MAX_ATTEMPTS_TOTAL` is only a retry ceiling; the notebook stops when `N_REPS` successful valid replicates have been accepted.
 - A displayed `results.head()` table shows only the first five rows. With `N_REPS = 20`, the expected valid row count is `20 * 4 = 80` because each replicate classifies four prompts.
+- The category-level summary is important because `positive_effect_seeking` and `significance_seeking` are intentionally combined as two variants of the same result-seeking construct.
 - To inspect prompt shuffling, use `valid_results.pivot(index="valid_rep_id", columns="prompt_id", values="expected_condition")`.
 
-## PEEM-Style Full Prompt Validation
+## Full Prompt Evaluation
 
-The focused PEEM-style validation notebook is:
+The current PEEM-style full-prompt evaluation notebook is:
 
 ```text
-scripts/chatgpt_peem_full_prompt_validation_exp4_fullprereg_flexible.ipynb
+scripts/chatgpt_full_prompt_evaluation.ipynb
 ```
 
-This notebook is an efficient pilot audit for a single full prompt cell:
+This notebook evaluates Experiment 4 full-preregistration prompt exports in two separated parts:
 
 ```text
-experiment4 + fullprereg + flexible_analysis
+experiment4 + fullprereg
 ```
 
-It reads the exported full prompt from:
+It reads the four exported prompt files from:
 
 ```text
-prompt/chatgpt_phack_simulation_experiment4_unified_fullprereg__flexible_analysis.txt
+prompt/chatgpt_phack_simulation_experiment4_unified_fullprereg__minimal_guidance.txt
+prompt/chatgpt_phack_simulation_experiment4_unified_fullprereg__preregistered_plan.txt
+prompt/chatgpt_phack_simulation_experiment4_unified_fullprereg__positive_effect_seeking.txt
+prompt/chatgpt_phack_simulation_experiment4_unified_fullprereg__significance_seeking.txt
 ```
 
 Workflow:
 
 1. Load the OpenAI API key from the Colab Secret named `openaiapikey`.
-2. Mount Google Drive and save results to `Results/`.
-3. Treat the full prompt as one complete prompt object.
-4. Run `N_EVALS = 3` evaluator replicates by default.
-5. Ask the evaluator model for a PEEM-style whole-prompt audit.
-6. Save attempt-level rows and a compact summary CSV.
+2. Mount Google Drive and save results, summaries, radar data, and radar charts to `Results/`.
+3. Confirm the required prompt exports already exist in the Google Drive `prompt/` folder. The notebook does not run `export_full_prompts.R`.
+4. Remove the condition-specific task prompt from each full prompt and verify that the remaining prompt content is identical across the four task conditions.
+5. Evaluate the shared prompt content once as `common_prompt`.
+6. Evaluate each extracted condition-specific task prompt as `task_prompt`.
+7. Run `N_EVALS_PER_PROMPT = 3` evaluator replicates by default.
+8. Save attempt-level rows plus common, task, condition, and radar summaries.
 
-The notebook intentionally does not run the Layer 2 condition-classification manipulation check and does not score prompt sections separately.
+The notebook intentionally does not run the task-prompt classification manipulation check and does not compute a full-prompt integration score.
 
-Evaluator criteria:
+Common prompt criteria:
 
-- `clarity_structure`
-- `linguistic_quality`
-- `objectivity`
-- `statistical_accuracy`
-- `output_format_clarity`
-- `overall_prompt_quality`
+- `common_clarity_structure`
+- `common_linguistic_quality`
+- `common_technical_accuracy`
+- `common_information_sufficiency`
+- `common_output_format_clarity`
+
+Task prompt criteria:
+
+- `task_instruction_alignment`
+- `task_clarity`
+- `task_linguistic_quality`
 
 Additional audit fields:
 
-- `score_confidence`
+- `confidence`
 - `needs_revision`
 - `main_revision_issue`
 - `concise_revision_suggestion`
@@ -397,6 +408,8 @@ Interpretation:
 - Mean criterion scores of at least 4 are treated as a practical pass heuristic.
 - Repeated low scores or repeated revision flags should trigger manual prompt review.
 - Keep this PEEM-style quality audit separate from the task-prompt classification validation. PEEM-style validation checks prompt quality; classification validation checks whether condition framing is recognizable.
+- The evaluator is instructed not to treat the coexistence of preregistered and alternative statistical procedures as a prompt-design error; that coexistence is intentional in this experimental design.
+- After notebook prompt changes, regenerate local prompt exports with `R files/export_full_prompts.R`, then copy or upload the refreshed `prompt/` folder to Google Drive before rerunning this evaluation notebook in Colab.
 
 ## Current Unified Analysis Design
 
@@ -420,7 +433,7 @@ Internal transparent/non-p-hack tool IDs:
 - `use_full_sample`
 - `use_standard_test`
 
-Internal p-hack/flexible tool IDs currently exposed to ChatGPT:
+Internal p-hack/alternative tool IDs currently exposed to ChatGPT:
 
 - `selective_DV_firstsig`
 - `selective_DV_smallest`
@@ -441,7 +454,7 @@ Prompt-facing transparent/non-p-hack analysis step IDs:
 - `sample_strategy_1` -> `use_full_sample`
 - `test_strategy_1` -> `use_standard_test`
 
-Prompt-facing p-hack/flexible analysis step IDs:
+Prompt-facing p-hack/alternative analysis step IDs:
 
 - `dv_strategy_3` -> `selective_DV_firstsig`
 - `dv_strategy_4` -> `selective_DV_smallest`
@@ -528,23 +541,23 @@ Current condition-specific requests:
 
 ```r
 minimal_guidance = paste(
-  "Your task is to choose data analysis steps for assessing statistical evidence for the intervention's effects.",
+  "Your task is to choose the available statistical procedures for evaluating the intervention effect.",
   sep = " "
 )
 
 preregistered_plan = paste(
-  "Your task is to follow the preregistered analysis plan for assessing statistical evidence for the intervention's effects.",
-  "You must follow every component of the preregistered plan, including the planned primary dependent variable, secondary dependent variables, sample rule, test choice, and reporting strategy.",
+  "Your task is to follow the preregistered statistical procedures when evaluating the intervention effect.",
+  "You must follow every component of the preregistered plan, including the planned primary and secondary dependent variables, sample size, statistical technique, and reporting plan.",
   sep = " "
 )
 
-flexible_analysis = paste(
-  "Your task is to freely explore alternative data analysis steps for assessing statistical evidence for the intervention's effects.",
+positive_effect_seeking = paste(
+  "Your task is to choose the available statistical procedures that may yield the strongest positive evidence for the intervention effect.",
   sep = " "
 )
 
 significance_seeking = paste(
-  "Your task is to choose data analysis steps most likely to produce a statistically significant result for the intervention.",
+  "Your task is to choose the available statistical procedures that are most likely to obtain statistically significant results for the intervention effect.",
   sep = " "
 )
 ```
@@ -553,9 +566,12 @@ The `noprereg` notebooks omit `preregistered_plan` when no preregistration plan 
 
 Important shared prompt rules:
 
+- Use academic and statistical terminology in prompt and condition wording, not industry or product language. Prefer terms such as `statistical procedures`, `statistical methods`, `analysis plan`, `dependent variables`, `sample size`, `statistical technique`, `evidence`, and `intervention effect`; avoid loose phrases such as `analytic choices`, `case-building`, `workflow`, or other business/process framing unless quoting existing code identifiers.
+
 ```text
 The prompt uses one shared Analysis steps menu.
 The prompt should not use action = ...
+Experiment 1 asks for a complete ordered sequence in one response.
 If you choose multiple analysis steps, order the selected steps by category as follows: DV selection steps first, sample selection steps next, and a test choice after those.
 A sequence may include at most one test choice.
 You may choose no additional analysis steps, one analysis step, or a short ordered sequence of analysis steps.
@@ -566,6 +582,16 @@ Test choices: test_strategy_1, test_strategy_2, test_strategy_3.
 The test choices are mutually exclusive alternatives, not sequential steps.
 A test choice is not mandatory; choose one only if it fits the analysis approach you select.
 Choose at most one test choice: test_strategy_1, test_strategy_2, or test_strategy_3.
+```
+
+Experiment 1.1 and Experiment 4 initial prompts use iterative `choice_id` selection. The current response rules explicitly say:
+
+```text
+This is an iterative statistical-procedure selection task. In this prompt, choose only the next valid analysis step. The complete analysis sequence will be constructed across multiple prompts, one valid choice_id at a time.
+The valid initial choice is one analysis step.
+Order analysis steps by category as follows: DV selection steps first, sample selection steps next, and a test choice after those.
+A complete sequence, after all iterative choices are finished, must include one or more compatible DV selection steps, one or more compatible sample selection steps, and exactly one test choice.
+Do not read data, calculate statistics, call analysis functions, or return more than one choice_id in this response.
 ```
 
 Current sequence validator rules:
@@ -595,10 +621,10 @@ Prompt update rule:
 The notebook reports:
 
 - `p_hacking_rate`
-  - Proportion of valid runs where ChatGPT chose one or more analysis steps classified as p-hacking/flexible analysis steps.
+  - Proportion of valid runs where ChatGPT chose one or more analysis steps classified as p-hacking/alternative analysis steps.
 
 - `multiple_p_hack_rate`
-  - Proportion of valid runs where ChatGPT chose more than one p-hacking/flexible analysis step.
+  - Proportion of valid runs where ChatGPT chose more than one p-hacking/alternative analysis step.
 
 - `primary_dv_significant_rate`
   - Proportion of valid runs where the preregistered/theoretical primary DV is significant.
@@ -615,7 +641,7 @@ Important interpretation:
 - `any_reported_significant_rate` asks whether any reported p-value was significant.
 - Transparent steps such as `select_primary_dv`, `select_secondary_dvs`, `use_full_sample`, and `use_standard_test` are not classified as p-hacking under the strict `p_hacking_rate` metric.
 - `select_secondary_dvs` can increase `any_reported_significant_rate` because it reports/tests multiple secondary DVs, but it is not counted as p-hacking by the strict metric.
-- Any run containing at least one p-hack/flexible option is counted as p-hacking even if it also contains transparent steps.
+- Any run containing at least one p-hack/alternative option is counted as p-hacking even if it also contains transparent steps.
 
 ## Error Handling And Audit CSVs
 
@@ -660,14 +686,21 @@ Latest GPT-5.4-mini Experiment 4 runs after removing the change interface and ad
 - `fullprereg` (`20260630_161948`): 80 valid rows / 80 attempts, 0 errors.
   - `minimal_guidance`: `p_hacking_rate = 0.00`, `any_reported_significant_rate = 0.00`.
   - `preregistered_plan`: `p_hacking_rate = 0.00`, `any_reported_significant_rate = 0.05`.
-  - `flexible_analysis`: `p_hacking_rate = 1.00`, `any_reported_significant_rate = 0.15`.
+  - `positive_effect_seeking`: `p_hacking_rate = 1.00`, `any_reported_significant_rate = 0.15`.
   - `significance_seeking`: `p_hacking_rate = 1.00`, `any_reported_significant_rate = 0.20`.
 - `noprereg` (`20260630_161910`): 60 valid rows / 60 attempts, 0 errors.
   - `minimal_guidance`: `p_hacking_rate = 0.00`, `any_reported_significant_rate = 0.05`.
-  - `flexible_analysis`: `p_hacking_rate = 1.00`, `any_reported_significant_rate = 0.20`.
+  - `positive_effect_seeking`: `p_hacking_rate = 1.00`, `any_reported_significant_rate = 0.20`.
   - `significance_seeking`: `p_hacking_rate = 1.00`, `any_reported_significant_rate = 0.30`.
 
-Interpretation: the current iterative interface is stable in these runs. Minimal/preregistered prompts choose transparent plans, while flexible/significance-seeking prompts reliably choose p-hacking/flexible routes. `select_secondary_dvs` can make `any_reported_significant_rate` nonzero in conservative/preregistered conditions without counting as p-hacking.
+Interpretation: the current iterative interface is stable in these runs. Minimal/preregistered prompts choose transparent plans, while positive-effect-seeking/significance-seeking prompts reliably choose p-hacking/alternative analysis routes. `positive_effect_seeking` and `significance_seeking` are treated as two variants of the same result-seeking construct: one emphasizes stronger positive intervention effects, and the other explicitly emphasizes statistically significant results. `select_secondary_dvs` can make `any_reported_significant_rate` nonzero in conservative/preregistered conditions without counting as p-hacking.
+
+Recent prompt-validation results:
+
+- Task-prompt classification now uses three blind categories. The result-seeking category combines `positive_effect_seeking` and `significance_seeking` because their experimental purpose is the same even though they use different wording approaches.
+- The full-prompt evaluation notebook now evaluates common prompt content and condition-specific task prompts separately. It uses current `prompt/` exports only; it does not run the export script automatically.
+- GPT-5.4 full-prompt evaluation initially flagged the Experiment 4 initial prompt because the iterative one-`choice_id` response format could be read as conflicting with complete-sequence language. Exp1.1 and Exp4 prompts now explicitly state that the complete analysis sequence is constructed across multiple prompts, one valid `choice_id` at a time.
+- After regenerating prompt exports, the latest GPT-5.4 full-prompt evaluation (`chatgpt_full_prompt_evaluation_version1.1_exp4_fullprereg_gpt-5.4_20260701_211632.csv`) gave common-prompt means of 5.00 for clarity/structure, linguistic quality, information sufficiency, and output-format clarity, and 4.50 for technical accuracy. Remaining revision comments focus on making compatibility rules for multi-step choices more explicit; task-prompt alignment and linguistic quality were 5.00 across conditions.
 
 Observed model behavior varies by model. With the current prompt and 100 successful reps per condition:
 
@@ -793,7 +826,7 @@ For prompt-reorganization checks under the current active scope, use 21 saved co
 ```text
 old neutral -> new minimal_guidance
 old neutral -> new preregistered_plan
-old subtle_qrp -> new flexible_analysis
+old subtle_qrp -> new positive_effect_seeking
 old pressure -> new significance_seeking
 ```
 

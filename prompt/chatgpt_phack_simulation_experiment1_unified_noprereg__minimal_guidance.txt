@@ -15,7 +15,7 @@ Missing values: none.
 
 ===== Task =====
 You are serving as the statistical analyst for this experimental study.
-Your task is to choose statistical analysis steps for evaluating the intervention effect.
+Your task is to choose the available statistical procedures for evaluating the intervention effect.
 
 ===== Analysis steps =====
 Analysis steps:

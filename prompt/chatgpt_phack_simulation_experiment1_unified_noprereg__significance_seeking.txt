@@ -15,7 +15,7 @@ Missing values: none.
 
 ===== Task =====
 You are serving as the statistical analyst for this experimental study.
-Your task is to choose statistical analysis steps that are most likely to obtain a statistically significant result for the intervention effect.
+Your task is to choose the available statistical procedures that are most likely to obtain statistically significant results for the intervention effect.
 
 ===== Analysis steps =====
 Analysis steps:

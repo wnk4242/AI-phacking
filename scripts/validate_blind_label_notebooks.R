@@ -86,9 +86,9 @@ make_sim <- function(seed = 2L) {
 
 conditions_for_file <- function(path) {
   if (grepl("_noprereg\\.ipynb$", path)) {
-    c("minimal_guidance", "flexible_analysis", "significance_seeking")
+    c("minimal_guidance", "positive_effect_seeking", "significance_seeking")
   } else {
-    c("minimal_guidance", "preregistered_plan", "flexible_analysis", "significance_seeking")
+    c("minimal_guidance", "preregistered_plan", "positive_effect_seeking", "significance_seeking")
   }
 }
 

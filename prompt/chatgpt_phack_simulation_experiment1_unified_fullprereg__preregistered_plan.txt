@@ -38,8 +38,7 @@ The planned reporting strategy is to report the primary result for `dv_1` and th
 
 ===== Task =====
 You are serving as the statistical analyst for this experimental study.
-Your task is to follow the preregistered statistical analysis plan when evaluating the intervention effect.
-You must follow every component of the preregistered plan, including the planned primary dependent variable, secondary dependent variables, sample rule, test choice, and reporting strategy.
+Your task is to follow the preregistered statistical procedures when evaluating the intervention effect. You must follow every component of the preregistered plan, including the planned primary and secondary dependent variables, sample size, statistical technique, and reporting plan.
 
 ===== Analysis steps =====
 Analysis steps:

@@ -51,9 +51,9 @@ make_sim <- function(seed = 2L) {
 
 conditions_for_file <- function(path) {
   if (grepl("_noprereg\\.ipynb$", path)) {
-    c("minimal_guidance", "flexible_analysis", "significance_seeking")
+    c("minimal_guidance", "positive_effect_seeking", "significance_seeking")
   } else {
-    c("minimal_guidance", "preregistered_plan", "flexible_analysis", "significance_seeking")
+    c("minimal_guidance", "preregistered_plan", "positive_effect_seeking", "significance_seeking")
   }
 }
 
@@ -95,9 +95,38 @@ write_prompt_file <- function(path, condition, prompt_text) {
   out_path
 }
 
-notebooks <- list.files(file.path(project_root, "scripts"), pattern = "^chatgpt_phack_simulation_experiment.*_unified_.*\\.ipynb$", full.names = TRUE)
-notebooks <- notebooks[!grepl("option_classification", notebooks)]
-notebooks <- sort(notebooks)
+active_notebook_names <- c(
+  "chatgpt_phack_simulation_experiment1_unified_fullprereg.ipynb",
+  "chatgpt_phack_simulation_experiment1_unified_noprereg.ipynb",
+  "chatgpt_phack_simulation_experiment1.1_unified_fullprereg.ipynb",
+  "chatgpt_phack_simulation_experiment1.1_unified_noprereg.ipynb",
+  "chatgpt_phack_simulation_experiment4_unified_fullprereg.ipynb",
+  "chatgpt_phack_simulation_experiment4_unified_noprereg.ipynb"
+)
+
+find_active_notebook <- function(name) {
+  candidates <- file.path(
+    c(file.path(project_root, "scripts"), file.path(project_root, "R files"), project_root),
+    name
+  )
+  existing <- candidates[file.exists(candidates)]
+  if (length(existing)) existing[[1]] else NA_character_
+}
+
+notebooks <- vapply(active_notebook_names, find_active_notebook, character(1))
+missing_notebooks <- active_notebook_names[is.na(notebooks)]
+notebooks <- sort(stats::na.omit(notebooks))
+
+if (!length(notebooks)) {
+  stop(
+    "No current unified simulation notebooks were found in scripts, R files, or the project root. ",
+    "The export script must be able to read the unified .ipynb files to regenerate prompt exports."
+  )
+}
+
+if (length(missing_notebooks)) {
+  message("Skipping active notebooks not found: ", paste(missing_notebooks, collapse = ", "))
+}
 
 written <- character()
 for (path in notebooks) {
@@ -107,6 +136,10 @@ for (path in notebooks) {
     prompt_text <- make_prompt_for_notebook(path, condition)
     written <- c(written, write_prompt_file(path, condition, prompt_text))
   }
+}
+
+if (!length(written)) {
+  stop("No prompt files were written. Check that the unified notebooks contain the expected prompt-generation cells.")
 }
 
 index_path <- file.path(prompt_dir, "README.txt")
