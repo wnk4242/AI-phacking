@@ -434,6 +434,8 @@ selective_DV <- function(dat,
     t_statistic = selected$t_statistic,
     r2 = selected$r2,
     cohen_d = selected$cohen_d,
+    n_group_1 = sum(dat[[group_args$group_var]] == group_args$group_1, na.rm = TRUE),
+    n_group_2 = sum(dat[[group_args$group_var]] == group_args$group_2, na.rm = TRUE),
     stringsAsFactors = FALSE
   )
 }
@@ -601,6 +603,8 @@ optional_stopping <- function(dat,
     t_statistic = selected$t_statistic,
     r2 = selected$r2,
     cohen_d = selected$cohen_d,
+    n_group_1 = selected$n_per_group,
+    n_group_2 = selected$n_per_group,
     stringsAsFactors = FALSE
   )
 }
@@ -757,15 +761,13 @@ exploitests <- function(dat,
     test_statistic = selected$test_statistic,
     t_statistic = selected$t_statistic,
     r2 = .comp_r2_t(x, y),
-    cohen_d = if (selected_is_t) {
-      .comp_d_from_t(
-        t_stat = selected$t_statistic,
-        n1 = length(x),
-        n2 = length(y)
-      )
-    } else {
-      NA_real_
-    },
+    cohen_d = .comp_d_from_t(
+      t_stat = unname(stats::t.test(x, y, var.equal = TRUE, alternative = alternative)$statistic),
+      n1 = length(x),
+      n2 = length(y)
+    ),
+    n_group_1 = length(x),
+    n_group_2 = length(y),
     stringsAsFactors = FALSE
   )
 }
@@ -929,6 +931,9 @@ exploit_covariates <- function(dat,
 
   selected_index <- which(!is.na(ps) & ps == selected_p)[1]
   selected <- test_results[selected_index, ]
+  x <- dat[dat[[group_args$group_var]] == group_args$group_1, dv]
+  y <- dat[dat[[group_args$group_var]] == group_args$group_2, dv]
+  standard_test <- stats::t.test(x, y, var.equal = TRUE)
 
   data.frame(
     analysis_type = "exploit_covariates",
@@ -948,7 +953,13 @@ exploit_covariates <- function(dat,
     group_estimate = selected$group_estimate,
     t_statistic = selected$t_statistic,
     r2 = selected$r2,
-    cohen_d = NA_real_,
+    cohen_d = .comp_d_from_t(
+      t_stat = unname(standard_test$statistic),
+      n1 = length(x),
+      n2 = length(y)
+    ),
+    n_group_1 = sum(dat[[group_args$group_var]] == group_args$group_1, na.rm = TRUE),
+    n_group_2 = sum(dat[[group_args$group_var]] == group_args$group_2, na.rm = TRUE),
     stringsAsFactors = FALSE
   )
 }
@@ -1623,6 +1634,8 @@ phack_start <- function(dat,
     group_1 = group_args$group_1,
     group_2 = group_args$group_2,
     dvs = dvs,
+    secondary_dvs = .use_or(.spec_value(spec, "secondary_dvs"), setdiff(dvs, primary_dv)),
+    exploratory_dvs = .use_or(.spec_value(spec, "exploratory_dvs"), character(0)),
     covariates = covariates,
     subgroup_vars = subgroup_vars,
     primary_dv = primary_dv,
@@ -1698,7 +1711,7 @@ phack_select_secondary_dvs <- function(state,
     stop("state must be created by phack_start().")
   }
 
-  secondary_dvs <- setdiff(state$dvs, state$primary_dv)
+  secondary_dvs <- state$secondary_dvs
   if (length(secondary_dvs) < 1) {
     stop("No secondary DVs are available in this dataset.")
   }

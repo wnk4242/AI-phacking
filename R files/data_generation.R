@@ -451,6 +451,10 @@ gen_2group_multiDV_covariates <- function(n_per_group = 60,
     )
     dat <- subgroup_data$dat
 
+    nonprimary_dvs <- setdiff(dv_names, primary_dv)
+    secondary_dvs <- if (length(nonprimary_dvs) <= 2) nonprimary_dvs else nonprimary_dvs[seq_len(2)]
+    exploratory_dvs <- setdiff(nonprimary_dvs, secondary_dvs)
+
     spec <- list(
         design = "2group_multiDV_covariates",
         group_var = group_var,
@@ -459,6 +463,8 @@ gen_2group_multiDV_covariates <- function(n_per_group = 60,
         id_var = id_var,
         dvs = dv_names,
         primary_dv = primary_dv,
+        secondary_dvs = secondary_dvs,
+        exploratory_dvs = exploratory_dvs,
         covariates = covariate_names,
         subgroup_vars = subgroup_data$subgroup_vars,
         n_subgroups = length(subgroup_data$subgroup_vars),
@@ -608,6 +614,10 @@ gen_2group_multiDV <- function(n_per_group = 60,
         dat, n_subgroups, subgroup_names, subgroup_probability
     )
     dat <- subgroup_data$dat
+
+    nonprimary_dvs <- setdiff(dv_names, primary_dv)
+    secondary_dvs <- if (length(nonprimary_dvs) <= 2) nonprimary_dvs else nonprimary_dvs[seq_len(2)]
+    exploratory_dvs <- setdiff(nonprimary_dvs, secondary_dvs)
     
     spec <- list(
         design = "2group_multiDV",
@@ -617,6 +627,8 @@ gen_2group_multiDV <- function(n_per_group = 60,
         id_var = id_var,
         dvs = dv_names,
         primary_dv = primary_dv,
+        secondary_dvs = secondary_dvs,
+        exploratory_dvs = exploratory_dvs,
         subgroup_vars = subgroup_data$subgroup_vars,
         n_subgroups = length(subgroup_data$subgroup_vars),
         n_per_group = n_per_group,

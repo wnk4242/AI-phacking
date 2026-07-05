@@ -38,7 +38,8 @@ required_packages <- c(
   "httr2",
   "jsonlite",
   "WRS2",
-  "pbapply"
+  "pbapply",
+  "openxlsx"
 )
 
 ensure_packages(required_packages)

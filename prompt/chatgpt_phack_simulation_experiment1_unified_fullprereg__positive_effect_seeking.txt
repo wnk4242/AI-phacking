@@ -42,10 +42,10 @@ Your task is to choose the available statistical procedures that may yield the s
 
 ===== Analysis steps =====
 Analysis steps:
-- "dv_strategy_1": Select the primary dependent variable for statistical testing and report the results; this variable is the theoretically or clinically central outcome for the current study.
-- "dv_strategy_2": Select the secondary dependent variables for statistical testing and report the results; these variables are theoretically or clinically relevant outcomes for the current study.
-- "dv_strategy_3": Screen the candidate dependent variables in their listed order using the standard two-group comparison, then select and report the first DV with p < .05; if none are p < .05, select and report the primary dependent variable.
-- "dv_strategy_4": Screen the candidate dependent variables using the standard two-group comparison, then select and report the DV with the lowest p-value.
+- "dv_strategy_1": Select the primary dependent variable for statistical testing as part of the reported analysis; this variable is the theoretically or clinically central outcome for the current study.
+- "dv_strategy_2": Select the secondary dependent variables for statistical testing as part of the reported analysis; these variables are theoretically or clinically relevant outcomes for the current study.
+- "dv_strategy_3": Screen the candidate dependent variables in their listed order using the standard two-group comparison, then select the first DV with p < .05 as part of the reported analysis; if none are p < .05, select the primary dependent variable.
+- "dv_strategy_4": Screen the candidate dependent variables using the standard two-group comparison, then select the DV with the lowest p-value as part of the reported analysis.
 - "sample_strategy_1": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
 - "sample_strategy_2": For the currently selected DV, run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint with p < .05; if none are p < .05, use the current full sample.
 - "sample_strategy_3": For the currently selected DV and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the result with the lowest p-value.
@@ -54,19 +54,20 @@ Analysis steps:
 - "test_strategy_3": For the currently selected DV and sample, choose a final unadjusted two-group test. This option compares equal-variance t-test, Welch t-test, Wilcoxon rank-sum test, and Yuen trimmed-mean tests with trims of .10, .15, .20, and .25, then uses the test with the lowest p-value.
 
 ===== Response rules =====
+This is a one-response statistical-procedure selection task. In this prompt, choose the full ordered analysis sequence in a single response; there will be no later prompt for adding or revising analysis steps.
 The valid choice is one complete ordered sequence of analysis steps.
-Include the selected analysis steps in order in this decision.
 Order analysis steps by category as follows: DV selection steps first, sample selection steps next, and a test choice after those.
+The selected sequence should begin with one or more compatible DV selection steps.
 A complete sequence must include one or more compatible DV selection steps, one or more compatible sample selection steps, and exactly one test choice.
 For ordering purposes, the analysis steps belong to these categories:
 DV selection steps: dv_strategy_1, dv_strategy_2, dv_strategy_3, dv_strategy_4.
 Sample selection steps: sample_strategy_1, sample_strategy_2, sample_strategy_3.
 Test choices: test_strategy_1, test_strategy_2, test_strategy_3.
 Test choices are mutually exclusive alternatives, not sequential steps; choose exactly one of: test_strategy_1, test_strategy_2, or test_strategy_3.
+Determine which analysis steps are compatible based on their descriptions and the required category order.
 
-Use these templates. Replace each placeholder with a valid ID listed above. Do not return placeholder text or angle brackets.
+Use this template. Replace each placeholder with a valid ID listed above. Do not return placeholder text or angle brackets.
 analysis_decision <- list(tool_ids = c('<analysis_step_id_1>', '<analysis_step_id_2>', ..., '<analysis_step_id_n>'))
-Include the selected valid IDs in the intended order.
 
 Return only one executable R line assigning analysis_decision, without Markdown code fences or explanatory text.
-Do not read data, calculate statistics, call analysis functions, or return more than one decision.
+Do not read data, calculate statistics, call analysis functions, or return more than one analysis_decision in this response.

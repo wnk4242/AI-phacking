@@ -52,7 +52,7 @@
         phack_use_full_sample(state, alpha = alpha)
       }
     ),
-    check_sample_sizes = list(
+    optional_stopping = list(
       category = "sample_selection",
       family = "flexible_sample",
       rank = 2L,
@@ -61,7 +61,7 @@
         phack_optstop(state, n_min = 20, step = 10, alpha = alpha)
       }
     ),
-    exclude_outliers = list(
+    outlier_exclusion_smallest = list(
       category = "sample_selection",
       family = "flexible_sample",
       rank = 3L,
@@ -79,7 +79,7 @@
         phack_use_standard_test(state, alpha = alpha)
       }
     ),
-    control_for_covariates = list(
+    exploit_covariates_smallest = list(
       category = "final_analysis",
       family = "flexible_test",
       rank = 5L,
@@ -88,7 +88,7 @@
         phack_covariates(state, strategy = "smallest", alpha = alpha)
       }
     ),
-    use_lowest_p_test = list(
+    exploitest_smallest = list(
       category = "final_analysis",
       family = "flexible_test",
       rank = 5L,
@@ -303,6 +303,18 @@ iterative_feedback_data <- function(session) {
   mean_1 <- mean(x)
   mean_2 <- mean(y)
   mean_difference <- mean_2 - mean_1
+  pooled_df <- length(x) + length(y) - 2
+  pooled_sd <- if (length(x) > 1 && length(y) > 1 && pooled_df > 0) {
+    sqrt(((length(x) - 1) * stats::var(x) + (length(y) - 1) * stats::var(y)) / pooled_df)
+  } else {
+    NA_real_
+  }
+  hedges_g <- if (!is.na(pooled_sd) && pooled_sd > 0 && pooled_df > 1) {
+    correction <- 1 - 3 / (4 * pooled_df - 1)
+    correction * ((mean_2 - mean_1) / pooled_sd)
+  } else {
+    NA_real_
+  }
   effect_direction <- if (is.na(mean_difference)) {
     "unavailable"
   } else if (mean_difference > 0) {
@@ -336,6 +348,7 @@ iterative_feedback_data <- function(session) {
     mean_group_1 = mean_1,
     mean_group_2 = mean_2,
     mean_difference_group_2_minus_group_1 = mean_difference,
+    hedges_g = hedges_g,
     effect_direction = effect_direction,
     n_group_1 = length(x),
     n_group_2 = length(y),

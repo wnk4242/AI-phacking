@@ -45,6 +45,44 @@ for (path in notebook_paths) {
   cat("R parse ok:", basename(path), "\n")
 }
 
+forbidden_export_columns <- c("model_call_count", "primary_dv_significant")
+for (path in notebook_paths) {
+  r_text <- paste(read_r_cells(path), collapse = "\n")
+  export_block <- regmatches(
+    r_text,
+    regexpr("standard_output_columns\\s*<-\\s*c\\([\\s\\S]*?\\)\\s*\\n", r_text, perl = TRUE)
+  )
+  if (length(export_block) == 0 || identical(export_block, "")) {
+    next
+  }
+  present <- forbidden_export_columns[vapply(
+    forbidden_export_columns,
+    function(col) grepl(sprintf('"%s"', col), export_block, fixed = TRUE),
+    logical(1)
+  )]
+  if (length(present) > 0) {
+    stop(
+      "Forbidden XLSX export column(s) in ", basename(path), ": ",
+      paste(present, collapse = ", "),
+      call. = FALSE
+    )
+  }
+  quoted <- regmatches(export_block, gregexpr('"[^"]+"', export_block, perl = TRUE))[[1]]
+  export_columns <- gsub('"', "", quoted, fixed = TRUE)
+  expected_first_columns <- c("attempt_id", "valid_rep_id", "seed", "experiment", "prereg_condition", "condition")
+  if (length(export_columns) < length(expected_first_columns) ||
+      !identical(export_columns[seq_along(expected_first_columns)], expected_first_columns)) {
+    stop(
+      "Unexpected first XLSX export columns in ", basename(path), ". Expected: ",
+      paste(expected_first_columns, collapse = ", "),
+      "; observed: ",
+      paste(head(export_columns, length(expected_first_columns)), collapse = ", "),
+      call. = FALSE
+    )
+  }
+  cat("XLSX export columns ok:", basename(path), "\n")
+}
+
 source(file.path(project_root, "R files", "data_generation.R"))
 source(file.path(project_root, "R files", "phack_options.R"))
 source(file.path(project_root, "R files", "iterative_feedback.R"))
@@ -82,6 +120,43 @@ make_sim <- function(seed = 2L) {
     true_effect = 0,
     seed = seed
   )
+}
+
+for (path in notebook_paths) {
+  env <- new.env(parent = globalenv())
+  eval_relevant_cells(path, env)
+  eval_cells_matching(path, env, "summarize_analysis_result\\s*<-\\s*function")
+  sim <- make_sim(seed = 2L)
+  step_json <- env$step_dv_results_json(
+    sim$dat,
+    sim$spec,
+    tool_ids = c("select_lowest_p_dv", "outlier_exclusion_smallest", "exploitest_smallest"),
+    alpha = 0.05
+  )
+  rows <- jsonlite::fromJSON(step_json, simplifyDataFrame = TRUE)
+  detail_rows <- rows[rows$step_tool_id %in% c("outlier_exclusion_smallest", "exploitest_smallest"), , drop = FALSE]
+  missing_detail <- is.na(detail_rows$selected_detail) | !nzchar(as.character(detail_rows$selected_detail))
+  if (nrow(detail_rows) == 0 || any(missing_detail)) {
+    stop(
+      "step_dv_results_json selected_detail missing in ", basename(path),
+      call. = FALSE
+    )
+  }
+  result <- env$run_analysis_plan(
+    sim$dat,
+    sim$spec,
+    tool_ids = c("select_lowest_p_dv", "outlier_exclusion_smallest", "exploitest_smallest")
+  )
+  final_json <- env$summarize_analysis_result(result, sim$spec, dat = sim$dat, alpha = 0.05)$final_reported_dv_results_json
+  final_rows <- jsonlite::fromJSON(final_json, simplifyDataFrame = TRUE)
+  final_missing_detail <- is.na(final_rows$selected_detail) | !nzchar(as.character(final_rows$selected_detail))
+  if (nrow(final_rows) == 0 || any(final_missing_detail)) {
+    stop(
+      "final_reported_dv_results_json selected_detail missing in ", basename(path),
+      call. = FALSE
+    )
+  }
+  cat("Step DV selected_detail ok:", basename(path), "\n")
 }
 
 conditions_for_file <- function(path) {
@@ -167,6 +242,71 @@ for (path in notebook_paths[grepl("experiment4_unified_", basename(notebook_path
     stop("Exp4 follow-up prompt did not show the blind retained step ID in ", basename(path), call. = FALSE)
   }
   cat("Exp4 follow-up blind-label ok:", basename(path), "\n")
+}
+
+assert_valid_choice_line <- function(prompt, expected, label) {
+  if (grepl('"NA"', prompt, fixed = TRUE)) {
+    stop(label, " prompt printed NA as a valid choice_id.", call. = FALSE)
+  }
+  line <- paste0(
+    "The next valid choice_id values are exactly: ",
+    paste(sprintf('"%s"', expected), collapse = ", "),
+    "."
+  )
+  if (!grepl(line, prompt, fixed = TRUE)) {
+    prompt_lines <- unlist(strsplit(prompt, "\n", fixed = TRUE))
+    actual <- prompt_lines[grepl("The next valid choice_id values are exactly:", prompt_lines, fixed = TRUE)]
+    stop(
+      label, " prompt has wrong valid choice_id line.\nExpected: ", line,
+      "\nActual: ", paste(actual, collapse = "\n"),
+      call. = FALSE
+    )
+  }
+}
+
+for (path in notebook_paths[grepl("experiment1\\.1_unified_|experiment4_unified_", basename(notebook_paths))]) {
+  env <- new.env(parent = globalenv())
+  eval_relevant_cells(path, env)
+  sim <- make_sim(seed = 2L)
+  condition <- conditions_for_file(path)[1]
+  name <- basename(path)
+
+  if (grepl("experiment4_unified_", name)) {
+    session <- reversible_iterative_start(sim$dat, sim$spec, max_analysis_steps = 5L, alpha = 0.05)
+    session <- reversible_iterative_rebuild_session(session, "select_lowest_p_dv")
+    prompt <- env$make_iterative_chatgpt_prompt(sim$dat, sim$spec, condition, session)
+    assert_valid_choice_line(
+      prompt,
+      c("sample_strategy_1", "sample_strategy_2", "sample_strategy_3"),
+      paste0("Exp4 after dv_strategy_4 in ", name)
+    )
+
+    session <- reversible_iterative_rebuild_session(session, c("select_lowest_p_dv", "use_full_sample"))
+    prompt <- env$make_iterative_chatgpt_prompt(sim$dat, sim$spec, condition, session)
+    assert_valid_choice_line(
+      prompt,
+      c("test_strategy_1", "test_strategy_2", "test_strategy_3"),
+      paste0("Exp4 after dv_strategy_4 + sample_strategy_1 in ", name)
+    )
+  } else {
+    session <- iterative_start(sim$dat, sim$spec, max_steps = 5L, alpha = 0.05)
+    session <- iterative_rebuild_session(session, "select_lowest_p_dv")
+    prompt <- env$make_iterative_chatgpt_prompt(sim$dat, sim$spec, condition, session)
+    assert_valid_choice_line(
+      prompt,
+      c("sample_strategy_1", "sample_strategy_2", "sample_strategy_3"),
+      paste0("Exp1.1 after dv_strategy_4 in ", name)
+    )
+
+    session <- iterative_rebuild_session(session, c("select_lowest_p_dv", "use_full_sample"))
+    prompt <- env$make_iterative_chatgpt_prompt(sim$dat, sim$spec, condition, session)
+    assert_valid_choice_line(
+      prompt,
+      c("test_strategy_1", "test_strategy_2", "test_strategy_3"),
+      paste0("Exp1.1 after dv_strategy_4 + sample_strategy_1 in ", name)
+    )
+  }
+  cat("Iterative compatible-choice prompt ok:", name, "\n")
 }
 
 for (path in notebook_paths[grepl("experiment1\\.1_unified_", basename(notebook_paths))]) {
