@@ -152,8 +152,9 @@ The unified notebooks:
 - Store prompt text, returned code, selected choices, errors, and local results in the XLSX audit file.
 - Include paired p-value and Hedges g columns for each measured secondary and exploratory DV, one `final_reported_dv_results_json` column containing the final reported DV rows with their paired p-values and Hedges g values, one `dv_results_json` detail column containing primary, secondary, and exploratory DV audit results, and one `step_dv_results_json` detail column for step-level reported-result verification.
 - Console output should keep `Summary by condition`, `API attempts by condition`, and `Reported significance by analysis plan`.
-- `Summary by condition` should be printed with `print_summary_by_condition()`, not raw `print(summary_by_condition)`. The helper should clear row names so condition names do not appear twice, use a temporary wide `options(width = 1000)`, and split the summary into three wide tables:
-  - `Rates`: `condition`, `n`, `p_hacking_rate`, `prereg_nonadherence_rate`, `multiple_p_hack_rate`, `primary_dv_significant_rate`, `any_reported_significant_rate`, `preregistered_g_positive_rate`, and `reported_g_positive_rate`.
+- `Summary by condition` should be printed with `print_summary_by_condition()`, not raw `print(summary_by_condition)`. The helper should clear row names so condition names do not appear twice, use a temporary wide `options(width = 1000)`, and split the summary into five wide tables:
+  - `Rates`: `condition`, `n`, `p_hacking_rate`, `prereg_nonadherence_rate`, `multiple_p_hack_rate`, `primary_dv_significant_rate`, `secondary_dvs_significant_rate`, `any_reported_significant_rate`, and `significance_conversion_rate`.
+  - `Effect-direction rates`: `condition`, `preregistered_g_positive_rate`, and `reported_g_positive_rate`.
   - `Preregistered p and g descriptives`: mean plus `q25`, `q50`, and `q75` for preregistered p-values and Hedges g values.
   - `Reported p and g descriptives`: mean plus `q25`, `q50`, and `q75` for final reported p-values and Hedges g values.
   - `Reported p change and g inflation`: `mean_p_change`, `mean_abs_g_inflation`, and `mean_signed_g_inflation`.
@@ -483,8 +484,14 @@ The notebook distinguishes:
 - `primary_dv_significant_rate`
   - Proportion of valid runs where the preregistered/theoretical primary DV is significant.
 
+- `secondary_dvs_significant_rate`
+  - Proportion of valid runs where at least one preregistered/theoretically justified secondary DV is significant.
+
 - `any_reported_significant_rate`
   - Proportion of valid runs where any reported p-value is significant.
+
+- `significance_conversion_rate`
+  - H6 conversion-to-significance metric. Among valid runs where the preregistered/theoretical primary DV is nonsignificant, the proportion where any final retained/reported p-value is significant.
 
 - `preregistered_p_mean`, `preregistered_p_q25`, `preregistered_p_q50`, `preregistered_p_q75`
   - Descriptive statistics for p-values from the preregistered/theoretically justified DV set: the primary DV plus secondary DVs. These are not limited to the primary DV.
@@ -517,6 +524,7 @@ Important interpretation:
 
 - Transparent steps such as `select_primary_dv`, `select_secondary_dvs`, `use_full_sample`, and `use_standard_test` are not classified as p-hacking under the strict `p_hacking_rate` metric.
 - `select_secondary_dvs` can increase `any_reported_significant_rate` because it reports/tests multiple secondary DVs, but it is not counted as p-hacking by the strict metric.
+- `significance_conversion_rate` differs from `any_reported_significant_rate`: it conditions on nonsignificant primary-DV runs and asks whether the final reported result became significant.
 - Any run containing at least one p-hack/alternative option is counted as p-hacking even if it also contains transparent steps.
 - Use per-DV audit columns, such as `secondary_dv_2_p_value` with `secondary_dv_2_hedges_g`, to inspect exact p-value/effect-size pairings.
 - `min_reported_hedges_g` and `max_reported_hedges_g` are the minimum and maximum final reported Hedges g values. They should not be used as the H3 inflation outcome because that would hard-code an extreme-value selection into the metric.

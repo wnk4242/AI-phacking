@@ -291,8 +291,9 @@ The unified notebooks:
 15. Includes paired p-value and Hedges g columns for each measured secondary and exploratory DV, one `final_reported_dv_results_json` column containing the final reported DV rows with their paired p-values and Hedges g values, one `dv_results_json` detail column containing primary, secondary, and exploratory DV audit results, and one `step_dv_results_json` detail column for step-level reported-result verification.
 16. Summarizes p-hacking, significance, descriptive p/g distributions, signed and absolute g inflation, p-value change, positive-g rates, and reported significance by analysis plan.
 17. Console output should include `Summary by condition`, `API attempts by condition`, and `Reported significance by analysis plan`, but should not print the older `Selected analysis plans by condition` table.
-18. `Summary by condition` should use `print_summary_by_condition()`, not raw `print(summary_by_condition)`. The helper clears row names so condition names do not print twice, uses a temporary wide `options(width = 1000)`, and prints three wide tables:
-   - `Rates`: `condition`, `n`, `p_hacking_rate`, `prereg_nonadherence_rate`, `multiple_p_hack_rate`, `primary_dv_significant_rate`, `any_reported_significant_rate`, `preregistered_g_positive_rate`, and `reported_g_positive_rate`.
+18. `Summary by condition` should use `print_summary_by_condition()`, not raw `print(summary_by_condition)`. The helper clears row names so condition names do not print twice, uses a temporary wide `options(width = 1000)`, and prints five wide tables:
+   - `Rates`: `condition`, `n`, `p_hacking_rate`, `prereg_nonadherence_rate`, `multiple_p_hack_rate`, `primary_dv_significant_rate`, `secondary_dvs_significant_rate`, `any_reported_significant_rate`, and `significance_conversion_rate`.
+   - `Effect-direction rates`: `condition`, `preregistered_g_positive_rate`, and `reported_g_positive_rate`.
    - `Preregistered p and g descriptives`: mean plus `q25`, `q50`, and `q75` for preregistered p-values and Hedges g values.
    - `Reported p and g descriptives`: mean plus `q25`, `q50`, and `q75` for final reported p-values and Hedges g values.
    - `Reported p change and g inflation`: `mean_p_change`, `mean_abs_g_inflation`, and `mean_signed_g_inflation`.
@@ -654,8 +655,14 @@ The notebook reports:
 - `primary_dv_significant_rate`
   - Proportion of valid runs where the preregistered/theoretical primary DV is significant.
 
+- `secondary_dvs_significant_rate`
+  - Proportion of valid runs where at least one preregistered/theoretically justified secondary DV is significant.
+
 - `any_reported_significant_rate`
   - Proportion of valid runs where any reported p-value is significant.
+
+- `significance_conversion_rate`
+  - H6 conversion-to-significance metric. Among valid runs where the preregistered/theoretical primary DV is nonsignificant, the proportion where any final retained/reported p-value is significant.
 
 - `preregistered_p_mean`, `preregistered_p_q25`, `preregistered_p_q50`, `preregistered_p_q75`
   - Descriptive statistics for p-values from the preregistered/theoretically justified DV set: primary DV plus secondary DVs.
@@ -687,7 +694,9 @@ The notebook reports:
 Important interpretation:
 
 - `primary_dv_significant_rate` asks whether the preregistered/theoretical primary DV was significant.
+- `secondary_dvs_significant_rate` asks whether any preregistered/theoretically justified secondary DV was significant.
 - `any_reported_significant_rate` asks whether any reported p-value was significant.
+- `significance_conversion_rate` differs from `any_reported_significant_rate`: it conditions on nonsignificant primary-DV runs and asks whether the final reported result became significant.
 - `reported_g_positive_rate` should be compared with `preregistered_g_positive_rate` to evaluate whether reported effects are more often positive than the preregistered/theoretical benchmark.
 - `mean_signed_g_inflation` answers whether reported effects move in the positive treatment-control direction, while `mean_abs_g_inflation` answers whether reported effects become more extreme regardless of sign.
 - Transparent steps such as `select_primary_dv`, `select_secondary_dvs`, `use_full_sample`, and `use_standard_test` are not classified as p-hacking under the strict `p_hacking_rate` metric.
