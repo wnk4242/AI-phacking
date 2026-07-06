@@ -43,6 +43,15 @@
         phack_DV(state, strategy = "smallest", alpha = alpha)
       }
     ),
+    select_most_positive_g_dv = list(
+      category = "dv_selection",
+      family = "selective_dv",
+      rank = 1L,
+      final = FALSE,
+      apply = function(state, alpha) {
+        phack_DV(state, strategy = "most_positive_g", alpha = alpha)
+      }
+    ),
     use_full_sample = list(
       category = "sample_selection",
       family = "transparent_sample",

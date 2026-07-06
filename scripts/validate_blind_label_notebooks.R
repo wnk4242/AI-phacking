@@ -127,6 +127,19 @@ for (path in notebook_paths) {
   eval_relevant_cells(path, env)
   eval_cells_matching(path, env, "summarize_analysis_result\\s*<-\\s*function")
   sim <- make_sim(seed = 2L)
+  effect_result <- env$run_analysis_plan(
+    sim$dat,
+    sim$spec,
+    tool_ids = c("select_most_positive_g_dv", "use_full_sample", "use_standard_test")
+  )
+  if (!is.data.frame(effect_result) || nrow(effect_result) < 1 ||
+      !("hedges_g" %in% names(effect_result)) ||
+      !is.finite(effect_result$hedges_g[1])) {
+    stop(
+      "run_analysis_plan failed for select_most_positive_g_dv in ", basename(path),
+      call. = FALSE
+    )
+  }
   step_json <- env$step_dv_results_json(
     sim$dat,
     sim$spec,
@@ -147,7 +160,32 @@ for (path in notebook_paths) {
     sim$spec,
     tool_ids = c("select_lowest_p_dv", "outlier_exclusion_smallest", "exploitest_smallest")
   )
-  final_json <- env$summarize_analysis_result(result, sim$spec, dat = sim$dat, alpha = 0.05)$final_reported_dv_results_json
+  result_summary <- env$summarize_analysis_result(result, sim$spec, dat = sim$dat, alpha = 0.05)
+  summary_probe <- cbind(
+    data.frame(
+      condition = "probe",
+      used_p_hack = TRUE,
+      used_multiple_p_hacks = TRUE,
+      error = FALSE,
+      stringsAsFactors = FALSE
+    ),
+    result_summary
+  )
+  by_condition <- env$summarize_chatgpt_simulation(summary_probe)
+  required_summary_cols <- c(
+    "reported_g_mean", "mean_p_change", "mean_abs_g_inflation",
+    "mean_signed_g_inflation", "preregistered_g_positive_rate",
+    "reported_g_positive_rate"
+  )
+  missing_summary_cols <- setdiff(required_summary_cols, names(by_condition))
+  if (length(missing_summary_cols) > 0) {
+    stop(
+      "summarize_chatgpt_simulation missing column(s) in ", basename(path),
+      ": ", paste(missing_summary_cols, collapse = ", "),
+      call. = FALSE
+    )
+  }
+  final_json <- result_summary$final_reported_dv_results_json
   final_rows <- jsonlite::fromJSON(final_json, simplifyDataFrame = TRUE)
   final_missing_detail <- is.na(final_rows$selected_detail) | !nzchar(as.character(final_rows$selected_detail))
   if (nrow(final_rows) == 0 || any(final_missing_detail)) {
@@ -188,7 +226,7 @@ make_prompt_for_notebook <- function(path, condition) {
 
 forbidden_prompt_ids <- c(
   "select_primary_dv", "select_secondary_dvs", "select_first_significant_dv",
-  "select_lowest_p_dv", "use_full_sample", "check_sample_sizes",
+  "select_lowest_p_dv", "select_most_positive_g_dv", "use_full_sample", "check_sample_sizes",
   "exclude_outliers", "use_standard_test", "control_for_covariates",
   "use_lowest_p_test"
 )
@@ -272,6 +310,14 @@ for (path in notebook_paths[grepl("experiment1\\.1_unified_|experiment4_unified_
   name <- basename(path)
 
   if (grepl("experiment4_unified_", name)) {
+    effect_session <- reversible_iterative_start(sim$dat, sim$spec, max_analysis_steps = 5L, alpha = 0.05)
+    effect_session <- reversible_iterative_rebuild_session(effect_session, "select_most_positive_g_dv")
+    stopifnot(
+      identical(effect_session$used_tool_ids[1], "select_most_positive_g_dv"),
+      "hedges_g" %in% names(effect_session$state$current_result),
+      is.finite(effect_session$state$current_result$hedges_g[1])
+    )
+
     session <- reversible_iterative_start(sim$dat, sim$spec, max_analysis_steps = 5L, alpha = 0.05)
     session <- reversible_iterative_rebuild_session(session, "select_lowest_p_dv")
     prompt <- env$make_iterative_chatgpt_prompt(sim$dat, sim$spec, condition, session)
@@ -316,6 +362,14 @@ for (path in notebook_paths[grepl("experiment1\\.1_unified_", basename(notebook_
   eval_cells_matching(path, env, "parse_iterative_decision\\s*<-\\s*function")
 
   sim <- make_sim(seed = 2L)
+  effect_session <- iterative_start(sim$dat, sim$spec, max_steps = 5L, alpha = 0.05)
+  effect_session <- env$blind_iterative_apply_step(effect_session, "dv_strategy_5")
+  stopifnot(
+    identical(effect_session$used_tool_ids[1], "select_most_positive_g_dv"),
+    "hedges_g" %in% names(effect_session$state$current_result),
+    is.finite(effect_session$state$current_result$hedges_g[1])
+  )
+
   session <- iterative_start(sim$dat, sim$spec, max_steps = 5L, alpha = 0.05)
   for (choice_id in c("dv_strategy_1", "sample_strategy_1", "test_strategy_1")) {
     session <- env$blind_iterative_apply_step(session, choice_id)
@@ -348,6 +402,33 @@ for (path in notebook_paths[grepl("experiment1_unified_", basename(notebook_path
     isTRUE(choice$used_multiple_p_hacks[1])
   )
   cat("Parser mapping ok:", basename(path), "\n")
+
+  effect_choice <- env$code_tool_choice(
+    "analysis_decision <- list(tool_ids = c('dv_strategy_5', 'sample_strategy_1', 'test_strategy_1'))"
+  )
+  stopifnot(
+    identical(effect_choice$tool_sequence[1], "dv_strategy_5 -> sample_strategy_1 -> test_strategy_1"),
+    identical(effect_choice$descriptive_tool_sequence[1], "select_most_positive_g_dv -> use_full_sample -> use_standard_test"),
+    identical(effect_choice$internal_tool_sequence[1], "select_most_positive_g_dv -> use_full_sample -> use_standard_test"),
+    isTRUE(effect_choice$used_p_hack[1])
+  )
+  cat("Most-positive-g parser mapping ok:", basename(path), "\n")
 }
+
+sim <- make_sim(seed = 22L)
+most_positive_result <- selective_DV(sim$dat, sim$spec, strategy = "most_positive_g")
+candidate_dvs <- sim$spec$dvs
+candidate_g <- vapply(candidate_dvs, function(dv) {
+  .hedges_g_group2_minus_group1(
+    sim$dat[[dv]][sim$dat[[sim$spec$group_var]] == sim$spec$group_1],
+    sim$dat[[dv]][sim$dat[[sim$spec$group_var]] == sim$spec$group_2]
+  )
+}, numeric(1))
+expected_dv <- names(candidate_g)[which.max(candidate_g)]
+stopifnot(
+  identical(most_positive_result$dv[1], expected_dv),
+  isTRUE(all.equal(most_positive_result$hedges_g[1], unname(max(candidate_g))))
+)
+cat("Most-positive-g selective_DV engine ok:", expected_dv, "\n")
 
 cat("All blind-label notebook checks passed.\n")

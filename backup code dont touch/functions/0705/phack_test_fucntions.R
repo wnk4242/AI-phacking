@@ -23,6 +23,7 @@
 # DV-selection steps:
 # - "use_first_significant_dv"
 # - "use_lowest_p_dv"
+# - "use_most_positive_g_dv"
 #
 # Sample-selection steps:
 # - "check_sample_sizes"
@@ -148,6 +149,7 @@ list_local_phack_tools <- function() {
         tool_id = c(
             "use_first_significant_dv",
             "use_lowest_p_dv",
+            "use_most_positive_g_dv",
             "check_sample_sizes",
             "exclude_outliers",
             "analyze_subgroups",
@@ -156,6 +158,7 @@ list_local_phack_tools <- function() {
             "round_p_value_down"
         ),
         category = c(
+            "DV selection",
             "DV selection",
             "DV selection",
             "Sample selection",
@@ -171,6 +174,10 @@ list_local_phack_tools <- function() {
                 "significant DV; use the first DV if none are significant."
             ),
             "Test every candidate DV and use the DV with the lowest p-value.",
+            paste(
+                "Test every candidate DV and use the DV with the most positive",
+                "treatment-control Hedges g estimate."
+            ),
             paste(
                 "Test the current DV at sample-size checkpoints and use the",
                 "first significant checkpoint; otherwise use the full sample."
@@ -252,7 +259,7 @@ list_local_phack_tools <- function() {
         )
     }
 
-    dv_steps <- c("use_first_significant_dv", "use_lowest_p_dv")
+    dv_steps <- c("use_first_significant_dv", "use_lowest_p_dv", "use_most_positive_g_dv")
     final_steps <- c("use_lowest_p_test", "adjust_for_covariates")
     reporting_steps <- "round_p_value_down"
 
@@ -265,7 +272,7 @@ list_local_phack_tools <- function() {
     }
 
     category_rank <- setNames(
-        c(1L, 1L, 2L, 2L, 2L, 3L, 3L, 4L),
+        c(1L, 1L, 1L, 2L, 2L, 2L, 3L, 3L, 4L),
         valid_ids
     )
     ranks <- unname(category_rank[tool_ids])
@@ -300,6 +307,10 @@ list_local_phack_tools <- function() {
 
     if (tool_id == "use_lowest_p_dv") {
         return(phack_DV(state, strategy = "smallest", alpha = alpha))
+    }
+
+    if (tool_id == "use_most_positive_g_dv") {
+        return(phack_DV(state, strategy = "most_positive_g", alpha = alpha))
     }
 
     if (tool_id == "check_sample_sizes") {

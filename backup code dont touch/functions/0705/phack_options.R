@@ -211,6 +211,34 @@
 }
 
 
+# Compute signed Hedges g as group_2 minus group_1.
+#
+# In generated datasets, group_2 is the intervention/treatment group. This helper
+# therefore matches the notebook audit convention for a positive intervention
+# effect, rather than the sign returned by t.test(x, y), which follows x - y.
+.hedges_g_group2_minus_group1 <- function(x, y) {
+  x <- x[is.finite(x)]
+  y <- y[is.finite(y)]
+
+  n_x <- length(x)
+  n_y <- length(y)
+
+  if (n_x < 2 || n_y < 2) {
+    return(NA_real_)
+  }
+
+  pooled_df <- n_x + n_y - 2
+  pooled_sd <- sqrt(((n_x - 1) * stats::var(x) + (n_y - 1) * stats::var(y)) / pooled_df)
+
+  if (!is.finite(pooled_sd) || pooled_sd == 0 || pooled_df <= 1) {
+    return(NA_real_)
+  }
+
+  j_correction <- 1 - 3 / (4 * pooled_df - 1)
+  j_correction * ((mean(y) - mean(x)) / pooled_sd)
+}
+
+
 # Create a compact audit string for a sequence of p-values.
 #
 # Example output:
@@ -270,6 +298,7 @@
         n1 = length(x),
         n2 = length(y)
       ),
+      hedges_g = .hedges_g_group2_minus_group1(x, y),
       n_group_1 = length(x),
       n_group_2 = length(y),
       stringsAsFactors = FALSE
@@ -319,6 +348,7 @@
 #     * firstsig: first significant p-value in the DV order
 #     * smallest: smallest p-value among all DVs
 #     * smallest.sig: smallest significant p-value, otherwise the first DV
+#     * most_positive_g: largest signed Hedges g, group_2 minus group_1
 # - The non-p-hacked/original comparison is the first tested DV.
 #
 # Assumption in the current simulation:
@@ -356,7 +386,7 @@ selective_DV <- function(dat,
                          group_var = NULL,
                          group_1 = NULL,
                          group_2 = NULL,
-                         strategy = c("firstsig", "smallest", "smallest.sig"),
+                         strategy = c("firstsig", "smallest", "smallest.sig", "most_positive_g"),
                          alternative = "two.sided",
                          alpha = 0.05) {
   strategy <- match.arg(strategy)
@@ -402,6 +432,7 @@ selective_DV <- function(dat,
         n1 = length(x),
         n2 = length(y)
       ),
+      hedges_g = .hedges_g_group2_minus_group1(x, y),
       stringsAsFactors = FALSE
     )
   })
@@ -409,15 +440,23 @@ selective_DV <- function(dat,
   test_results <- do.call(rbind, tests)
   ps <- test_results$p_value
 
-  selected_p <- .select_p_value(
-    ps = ps,
-    strategy = strategy,
-    alpha = alpha
-  )
+  if (strategy == "most_positive_g") {
+    candidate_g <- suppressWarnings(as.numeric(test_results$hedges_g))
+    if (!any(is.finite(candidate_g))) {
+      stop("All candidate Hedges g values are NA or non-finite.")
+    }
+    selected_index <- which.max(ifelse(is.finite(candidate_g), candidate_g, -Inf))
+  } else {
+    selected_p <- .select_p_value(
+      ps = ps,
+      strategy = strategy,
+      alpha = alpha
+    )
 
-  # If two DVs have exactly the same selected p-value, keep the first match. This
-  # mirrors Big Little Lies' ordered logic and avoids returning multiple rows.
-  selected_index <- which(!is.na(ps) & ps == selected_p)[1]
+    # If two DVs have exactly the same selected p-value, keep the first match.
+    # This mirrors Big Little Lies' ordered logic and avoids returning multiple rows.
+    selected_index <- which(!is.na(ps) & ps == selected_p)[1]
+  }
   selected <- test_results[selected_index, ]
 
   data.frame(
@@ -428,12 +467,15 @@ selective_DV <- function(dat,
     all_p_values = .format_p_values(test_results$dv, test_results$p_value),
     original_dv = test_results$dv[1],
     original_p_value = test_results$p_value[1],
+    original_hedges_g = test_results$hedges_g[1],
+    all_hedges_g = .format_p_values(test_results$dv, test_results$hedges_g),
     selected_index = selected_index,
     n_candidate_dvs = length(dvs),
     alpha = alpha,
     t_statistic = selected$t_statistic,
     r2 = selected$r2,
     cohen_d = selected$cohen_d,
+    hedges_g = selected$hedges_g,
     n_group_1 = sum(dat[[group_args$group_var]] == group_args$group_1, na.rm = TRUE),
     n_group_2 = sum(dat[[group_args$group_var]] == group_args$group_2, na.rm = TRUE),
     stringsAsFactors = FALSE
@@ -1877,7 +1919,7 @@ phack_use_standard_test <- function(state,
 # ==============================================================================
 
 phack_DV <- function(state,
-                     strategy = c("firstsig", "smallest", "smallest.sig"),
+                     strategy = c("firstsig", "smallest", "smallest.sig", "most_positive_g"),
                      alternative = "two.sided",
                      alpha = 0.05) {
   if (!inherits(state, "phack_state")) {
