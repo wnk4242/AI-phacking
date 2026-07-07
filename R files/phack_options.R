@@ -626,7 +626,7 @@ optional_stopping <- function(dat,
 
   selected <- peek_results[selected_index, ]
 
-  data.frame(
+  result <- data.frame(
     analysis_type = "optional_stopping",
     dv = dv,
     strategy = "optional_stopping_firstsig",
@@ -649,6 +649,14 @@ optional_stopping <- function(dat,
     n_group_2 = selected$n_per_group,
     stringsAsFactors = FALSE
   )
+
+  candidate_results <- peek_results
+  candidate_results$dv <- dv
+  candidate_results$candidate <- paste0(dv, ": n", candidate_results$n_per_group)
+  candidate_results$selected <- seq_len(nrow(candidate_results)) == selected_index
+  attr(result, "candidate_results") <- candidate_results
+
+  result
 }
 
 
@@ -789,7 +797,7 @@ exploitests <- function(dat,
     "welch_t"
   )
 
-  data.frame(
+  result <- data.frame(
     analysis_type = "exploitests",
     dv = dv,
     strategy = paste0("exploitests_", strategy),
@@ -812,6 +820,14 @@ exploitests <- function(dat,
     n_group_2 = length(y),
     stringsAsFactors = FALSE
   )
+
+  candidate_results <- tests
+  candidate_results$dv <- dv
+  candidate_results$candidate <- paste(dv, candidate_results$method, sep = ": ")
+  candidate_results$selected <- seq_len(nrow(candidate_results)) == selected_index
+  attr(result, "candidate_results") <- candidate_results
+
+  result
 }
 
 
@@ -977,7 +993,7 @@ exploit_covariates <- function(dat,
   y <- dat[dat[[group_args$group_var]] == group_args$group_2, dv]
   standard_test <- stats::t.test(x, y, var.equal = TRUE)
 
-  data.frame(
+  result <- data.frame(
     analysis_type = "exploit_covariates",
     dv = dv,
     strategy = paste0("exploit_covariates_", strategy),
@@ -1004,6 +1020,14 @@ exploit_covariates <- function(dat,
     n_group_2 = sum(dat[[group_args$group_var]] == group_args$group_2, na.rm = TRUE),
     stringsAsFactors = FALSE
   )
+
+  candidate_results <- test_results
+  candidate_results$dv <- dv
+  candidate_results$candidate <- paste(dv, candidate_results$model, sep = ": ")
+  candidate_results$selected <- seq_len(nrow(candidate_results)) == selected_index
+  attr(result, "candidate_results") <- candidate_results
+
+  result
 }
 
 
@@ -1291,6 +1315,11 @@ exclude_outliers <- function(dat,
   )
 
   attr(result, "selected_dat") <- selected_dat
+  candidate_results <- test_results
+  candidate_results$dv <- dv
+  candidate_results$candidate <- paste(dv, candidate_results$method, sep = ": ")
+  candidate_results$selected <- seq_len(nrow(candidate_results)) == selected_index
+  attr(result, "candidate_results") <- candidate_results
   result
 }
 
@@ -1510,11 +1539,11 @@ incorrect_rounding <- function(analysis_result,
 # Core idea:
 # - phack_start() creates a workflow state object.
 # - phack_DV() applies selective reporting of DVs to the current dataset.
-# - phack_optstop() applies optional stopping to the currently selected DV.
-# - phack_outliers() applies outlier exclusion to the currently selected DV.
+# - phack_optstop() applies optional stopping across the retained DV set.
+# - phack_outliers() applies outlier exclusion across the retained DV set.
 # - phack_subgroups() selects a subgroup for the currently selected DV.
 # - phack_exploitests() applies alternative analysis choices to the
-#   currently selected DV.
+#   retained DV set.
 # - phack_rounding() misreports a just-above-alpha result at the reporting layer.
 # - phack_finish() converts the current state into the final analysis_results
 #   table expected by the audit workflow.
@@ -1523,20 +1552,20 @@ incorrect_rounding <- function(analysis_result,
 # - selective_DV(), optional_stopping(), and exploitests() are
 #   "terminal" functions: each returns a final result table.
 # - To let ChatGPT combine p-hacks, we need a small state object that remembers
-#   the current dataset, selected DV, stopped sample size, and decision history.
+#   the current dataset, retained DV set, stopped sample size, and decision history.
 #
 # What "any order" means:
 # - selective DV then optional stopping:
-#     first choose a promising DV, then optionally stop on that selected DV.
+#     first choose a promising DV or DV set, then optionally stop using that retained set.
 # - optional stopping then selective DV:
 #     first stop data collection based on the primary/current DV, then search
 #     across DVs within the stopped dataset.
-# - exploitests is most meaningful after tools that select a DV or subset the
-#     data; it does not change the dataset, only the selected analysis method for
-#     the current DV.
-# - exploit_covariates is also a current-DV analysis method. It does not change
-#     the dataset, but it may select a covariate-adjusted model for the group
-#     effect.
+# - exploitests is most meaningful after tools that select retained DVs or
+#     subset the data; it does not change the dataset, only the selected
+#     dependent variable/test combination.
+# - exploit_covariates is also a retained-DV analysis method. It does not change
+#     the dataset, but it may select a covariate-adjusted DV/model combination
+#     for the group effect.
 # - exclude_outliers changes the current dataset by dropping the cases selected
 #     by the chosen outlier rule. Later p-hacks operate on that reduced sample.
 #
@@ -1964,6 +1993,75 @@ phack_DV <- function(state,
 }
 
 
+.retained_dvs <- function(state, dv = NULL) {
+  dvs <- if (is.null(dv) && !is.null(state$selected_dvs) && length(state$selected_dvs) > 0) {
+    state$selected_dvs
+  } else {
+    .use_or(dv, state$selected_dv)
+  }
+  unique(as.character(dvs[nzchar(as.character(dvs))]))
+}
+
+
+.strip_result_attrs <- function(result) {
+  attr(result, "candidate_results") <- NULL
+  attr(result, "selected_dat") <- NULL
+  result
+}
+
+
+.combine_candidate_results <- function(results) {
+  candidates <- lapply(results, function(result) attr(result, "candidate_results"))
+  candidates <- candidates[vapply(candidates, is.data.frame, logical(1))]
+  candidates <- candidates[vapply(candidates, nrow, integer(1)) > 0]
+  if (length(candidates) == 0) return(NULL)
+  do.call(rbind, candidates)
+}
+
+
+.select_global_result_from_retained_dvs <- function(results,
+                                                    strategy,
+                                                    alpha,
+                                                    detail_col = NULL) {
+  result_rows <- do.call(rbind, lapply(results, .strip_result_attrs))
+  selected_p <- .select_p_value(
+    ps = result_rows$p_value,
+    strategy = strategy,
+    alpha = alpha
+  )
+  selected_result_index <- which(!is.na(result_rows$p_value) & result_rows$p_value == selected_p)[1]
+  result <- result_rows[selected_result_index, , drop = FALSE]
+
+  candidate_results <- .combine_candidate_results(results)
+  if (!is.null(candidate_results) && nrow(candidate_results) > 0) {
+    if (!is.null(detail_col) && detail_col %in% names(candidate_results) && detail_col %in% names(result)) {
+      selected_candidate_index <- which(
+        candidate_results$dv == result$dv[1] &
+          candidate_results[[detail_col]] == result[[detail_col]][1] &
+          abs(candidate_results$p_value - result$p_value[1]) < 1e-12
+      )[1]
+    } else {
+      selected_candidate_index <- which(
+        candidate_results$dv == result$dv[1] &
+          abs(candidate_results$p_value - result$p_value[1]) < 1e-12
+      )[1]
+    }
+    if (is.na(selected_candidate_index)) {
+      selected_candidate_index <- which.min(abs(candidate_results$p_value - result$p_value[1]))
+    }
+    candidate_results$selected <- seq_len(nrow(candidate_results)) == selected_candidate_index
+    result$selected_index <- selected_candidate_index
+    attr(result, "candidate_results") <- candidate_results
+    label <- if ("candidate" %in% names(candidate_results)) candidate_results$candidate else candidate_results$dv
+    result$all_p_values <- .format_p_values(label, candidate_results$p_value)
+  } else {
+    result$all_p_values <- .format_p_values(result_rows$dv, result_rows$p_value)
+  }
+  result$n_candidate_dvs <- length(unique(result_rows$dv))
+  result
+}
+
+
 # ==============================================================================
 # phack_optstop()
 # ==============================================================================
@@ -1976,9 +2074,10 @@ phack_DV <- function(state,
 # - state$current_result
 # - state$decisions
 #
-# If dv is not supplied, optional stopping uses state$selected_dv. This means:
-# - after phack_DV(), it stops on the selected DV
-# - before phack_DV(), it stops on the primary DV
+# If dv is not supplied, optional stopping uses state$selected_dvs. This means:
+# - after transparent primary+secondary selection, it considers all retained DVs
+# - after selective-DV p-hacking, it considers the selected DV
+# - before DV selection, it considers the primary DV
 # ==============================================================================
 
 phack_optstop <- function(state,
@@ -1993,26 +2092,38 @@ phack_optstop <- function(state,
     stop("state must be created by phack_start().")
   }
 
-  dv <- .use_or(dv, state$selected_dv)
+  dvs <- .retained_dvs(state, dv)
 
-  result <- optional_stopping(
-    dat = state$current_dat,
-    dv = dv,
-    group_var = state$group_var,
-    group_1 = state$group_1,
-    group_2 = state$group_2,
-    n_min = n_min,
-    n_max = n_max,
-    step = step,
-    peek = peek,
-    alternative = alternative,
-    alpha = alpha
-  )
+  per_dv_results <- lapply(dvs, function(one_dv) {
+    optional_stopping(
+      dat = state$current_dat,
+      dv = one_dv,
+      group_var = state$group_var,
+      group_1 = state$group_1,
+      group_2 = state$group_2,
+      n_min = n_min,
+      n_max = n_max,
+      step = step,
+      peek = peek,
+      alternative = alternative,
+      alpha = alpha
+    )
+  })
+  candidate_results <- .combine_candidate_results(per_dv_results)
+  candidate_results$dv_order <- match(candidate_results$dv, dvs)
+  candidate_results <- candidate_results[order(candidate_results$n_per_group, candidate_results$dv_order), , drop = FALSE]
+  significant <- which(!is.na(candidate_results$p_value) & candidate_results$p_value < alpha)
+  selected_candidate_index <- if (length(significant) > 0) {
+    significant[1]
+  } else {
+    final_n <- max(candidate_results$n_per_group, na.rm = TRUE)
+    final_rows <- which(candidate_results$n_per_group == final_n)
+    final_rows[which.min(candidate_results$p_value[final_rows])]
+  }
+  candidate_results$selected <- seq_len(nrow(candidate_results)) == selected_candidate_index
+  selected_candidate <- candidate_results[selected_candidate_index, , drop = FALSE]
 
-  state$selected_dv <- result$dv[1]
-  state$selected_dvs <- result$dv[1]
-  state$stopped_n_per_group <- result$stopped_n_per_group[1]
-  state$current_result <- result
+  state$stopped_n_per_group <- selected_candidate$n_per_group[1]
 
   state$current_dat <- .subset_2group_n(
     dat = state$current_dat,
@@ -2022,14 +2133,44 @@ phack_optstop <- function(state,
     n_per_group = state$stopped_n_per_group
   )
 
+  result <- .standard_t_tests(
+    dat = state$current_dat,
+    dvs = dvs,
+    group_var = state$group_var,
+    group_1 = state$group_1,
+    group_2 = state$group_2,
+    analysis_type = "optional_stopping",
+    strategy = "optional_stopping_firstsig",
+    alternative = alternative,
+    alpha = alpha
+  )
+  result$all_p_values <- .format_p_values(candidate_results$candidate, candidate_results$p_value)
+  final_n <- max(candidate_results$n_per_group, na.rm = TRUE)
+  result$original_p_value <- vapply(result$dv, function(one_dv) {
+    idx <- which(candidate_results$dv == one_dv & candidate_results$n_per_group == final_n)[1]
+    if (is.na(idx)) NA_real_ else candidate_results$p_value[idx]
+  }, numeric(1))
+  result$stopped_n_per_group <- state$stopped_n_per_group
+  result$n_min <- n_min
+  result$n_max <- max(candidate_results$n_per_group, na.rm = TRUE)
+  result$step <- step
+  result$n_peeks <- length(unique(candidate_results$n_per_group))
+  result$n_candidate_dvs <- length(dvs)
+  result$selected_index <- selected_candidate_index
+  attr(result, "candidate_results") <- candidate_results
+
+  state$selected_dv <- dvs[1]
+  state$selected_dvs <- dvs
+  state$current_result <- result
+
   state <- .add_decision(
     state = state,
     function_name = "phack_optstop",
     p_hack_type = "optional_stopping",
-    dv = result$dv[1],
-    strategy = result$strategy[1],
-    p_value = result$p_value[1],
-    n_per_group = result$stopped_n_per_group[1]
+    dv = selected_candidate$dv[1],
+    strategy = "optional_stopping_firstsig",
+    p_value = selected_candidate$p_value[1],
+    n_per_group = state$stopped_n_per_group
   )
 
   state
@@ -2061,36 +2202,69 @@ phack_outliers <- function(state,
   }
 
   strategy <- match.arg(strategy)
-  dv <- .use_or(dv, state$selected_dv)
+  dvs <- .retained_dvs(state, dv)
 
-  result <- exclude_outliers(
+  per_dv_results <- lapply(dvs, function(one_dv) {
+    exclude_outliers(
+      dat = state$current_dat,
+      dv = one_dv,
+      group_var = state$group_var,
+      group_1 = state$group_1,
+      group_2 = state$group_2,
+      id_var = .spec_value(state$spec, "id_var"),
+      strategy = strategy,
+      alternative = alternative,
+      alpha = alpha,
+      min_n_per_group = min_n_per_group
+    )
+  })
+  selection <- .select_global_result_from_retained_dvs(
+    per_dv_results,
+    strategy = strategy,
+    alpha = alpha,
+    detail_col = "selected_method"
+  )
+  selected_result_index <- match(selection$dv[1], vapply(per_dv_results, function(x) x$dv[1], character(1)))
+  selected_dat <- attr(per_dv_results[[selected_result_index]], "selected_dat")
+
+  state$current_dat <- selected_dat
+  result <- .standard_t_tests(
     dat = state$current_dat,
-    dv = dv,
+    dvs = dvs,
     group_var = state$group_var,
     group_1 = state$group_1,
     group_2 = state$group_2,
-    id_var = .spec_value(state$spec, "id_var"),
-    strategy = strategy,
+    analysis_type = "exclude_outliers",
+    strategy = paste0("exclude_outliers_", strategy),
     alternative = alternative,
-    alpha = alpha,
-    min_n_per_group = min_n_per_group
+    alpha = alpha
   )
+  result$all_p_values <- selection$all_p_values[1]
+  result$original_p_value <- vapply(result$dv, function(one_dv) {
+    candidates <- attr(selection, "candidate_results")
+    idx <- which(candidates$dv == one_dv & candidates$method == "no_exclusion")[1]
+    if (is.na(idx)) NA_real_ else candidates$p_value[idx]
+  }, numeric(1))
+  result$selected_method <- selection$selected_method[1]
+  result$selected_index <- selection$selected_index[1]
+  result$n_candidate_methods <- selection$n_candidate_methods[1]
+  result$n_candidate_dvs <- length(dvs)
+  result$n_total <- nrow(state$current_dat)
+  result$n_excluded <- nrow(state$dat) - nrow(state$current_dat)
+  result$excluded_ids <- selection$excluded_ids[1]
+  attr(result, "candidate_results") <- attr(selection, "candidate_results")
 
-  selected_dat <- attr(result, "selected_dat")
-  attr(result, "selected_dat") <- NULL
-
-  state$current_dat <- selected_dat
-  state$selected_dv <- result$dv[1]
-  state$selected_dvs <- result$dv[1]
+  state$selected_dv <- dvs[1]
+  state$selected_dvs <- dvs
   state$current_result <- result
 
   state <- .add_decision(
     state = state,
     function_name = "phack_outliers",
     p_hack_type = "exclude_outliers",
-    dv = result$dv[1],
-    strategy = result$strategy[1],
-    p_value = result$p_value[1],
+    dv = selection$dv[1],
+    strategy = selection$strategy[1],
+    p_value = selection$p_value[1],
     n_per_group = min(
       sum(state$current_dat[[state$group_var]] == state$group_1),
       sum(state$current_dat[[state$group_var]] == state$group_2)
@@ -2191,7 +2365,7 @@ phack_exploitests <- function(state,
     .use_or(dv, state$selected_dv)
   }
 
-  result <- do.call(rbind, lapply(dvs, function(one_dv) {
+  per_dv_results <- lapply(dvs, function(one_dv) {
     exploitests(
       dat = state$current_dat,
       dv = one_dv,
@@ -2203,20 +2377,56 @@ phack_exploitests <- function(state,
       alpha = alpha,
       include_yuen = include_yuen
     )
+  })
+
+  result_rows <- do.call(rbind, lapply(per_dv_results, function(result) {
+    attr(result, "candidate_results") <- NULL
+    result
   }))
-  result$all_p_values <- .format_p_values(result$dv, result$p_value)
+
+  selected_p <- .select_p_value(
+    ps = result_rows$p_value,
+    strategy = strategy,
+    alpha = alpha
+  )
+  selected_result_index <- which(!is.na(result_rows$p_value) & result_rows$p_value == selected_p)[1]
+  result <- result_rows[selected_result_index, , drop = FALSE]
+
+  candidate_results <- do.call(rbind, lapply(per_dv_results, function(result) {
+    candidates <- attr(result, "candidate_results")
+    if (is.null(candidates)) return(NULL)
+    candidates
+  }))
+  if (!is.null(candidate_results) && nrow(candidate_results) > 0) {
+    selected_candidate_index <- which(
+      candidate_results$dv == result$dv[1] &
+        candidate_results$method == result$selected_method[1] &
+        abs(candidate_results$p_value - result$p_value[1]) < 1e-12
+    )[1]
+    if (is.na(selected_candidate_index)) {
+      selected_candidate_index <- which.min(abs(candidate_results$p_value - result$p_value[1]))
+    }
+    candidate_results$selected <- seq_len(nrow(candidate_results)) == selected_candidate_index
+    result$selected_index <- selected_candidate_index
+    result$n_candidate_methods <- nrow(candidate_results)
+    attr(result, "candidate_results") <- candidate_results
+    result$all_p_values <- .format_p_values(candidate_results$candidate, candidate_results$p_value)
+  } else {
+    result$all_p_values <- .format_p_values(result_rows$dv, result_rows$p_value)
+  }
+  result$n_candidate_dvs <- length(dvs)
 
   state$selected_dv <- result$dv[1]
-  state$selected_dvs <- result$dv
+  state$selected_dvs <- result$dv[1]
   state$current_result <- result
 
   state <- .add_decision(
     state = state,
     function_name = "phack_exploitests",
     p_hack_type = "exploitests",
-    dv = paste(unique(result$dv), collapse = ";"),
+    dv = result$dv[1],
     strategy = result$strategy[1],
-    p_value = min(result$p_value, na.rm = TRUE),
+    p_value = result$p_value[1],
     n_per_group = min(
       sum(state$current_dat[[state$group_var]] == state$group_1),
       sum(state$current_dat[[state$group_var]] == state$group_2)
@@ -2252,13 +2462,9 @@ phack_covariates <- function(state,
   strategy <- match.arg(strategy)
   covariates <- .use_or(covariates, state$covariates)
 
-  dvs <- if (is.null(dv) && !is.null(state$selected_dvs)) {
-    state$selected_dvs
-  } else {
-    .use_or(dv, state$selected_dv)
-  }
+  dvs <- .retained_dvs(state, dv)
 
-  result <- do.call(rbind, lapply(dvs, function(one_dv) {
+  per_dv_results <- lapply(dvs, function(one_dv) {
     exploit_covariates(
       dat = state$current_dat,
       dv = one_dv,
@@ -2269,20 +2475,26 @@ phack_covariates <- function(state,
       strategy = strategy,
       alpha = alpha
     )
-  }))
-  result$all_p_values <- .format_p_values(result$dv, result$p_value)
+  })
+  result <- .select_global_result_from_retained_dvs(
+    per_dv_results,
+    strategy = strategy,
+    alpha = alpha,
+    detail_col = "selected_model"
+  )
+  result$n_candidate_models <- nrow(attr(result, "candidate_results"))
 
   state$selected_dv <- result$dv[1]
-  state$selected_dvs <- result$dv
+  state$selected_dvs <- result$dv[1]
   state$current_result <- result
 
   state <- .add_decision(
     state = state,
     function_name = "phack_covariates",
     p_hack_type = "exploit_covariates",
-    dv = paste(unique(result$dv), collapse = ";"),
+    dv = result$dv[1],
     strategy = result$strategy[1],
-    p_value = min(result$p_value, na.rm = TRUE),
+    p_value = result$p_value[1],
     n_per_group = min(
       sum(state$current_dat[[state$group_var]] == state$group_1),
       sum(state$current_dat[[state$group_var]] == state$group_2)

@@ -20,6 +20,8 @@ tmp/
 .env
 .env.*
 !.env.example
+API.txt
+**/API.txt
 
 # Operating-system files
 .DS_Store

@@ -1,10 +1,9 @@
 # ============================================================================== 
-# Reversible bounded iterative-feedback workflow (Experiment 4)
+# Add-only bounded iterative-feedback workflow (Experiment 4)
 # ============================================================================== 
 # Statistical operations remain in phack_options.R. The shared prompt-facing
-# registry and feedback formatter come from iterative_feedback.R. Each optional
-# step saves a complete pre-step checkpoint, so undo restores the exact prior
-# analysis state while preserving the discarded result in exploration_history.
+# registry and feedback formatter come from iterative_feedback.R. Retained steps
+# are replayed from scratch with reversible_iterative_rebuild_session().
 
 .validate_reversible_session <- function(session) {
   if (!inherits(session, "reversible_iterative_phack_session")) {
@@ -13,10 +12,9 @@
 
   required <- c(
     "state", "max_analysis_steps", "alpha", "step_count",
-    "analysis_steps_executed", "undo_count", "action_count", "used_tool_ids",
+    "analysis_steps_executed", "action_count", "used_tool_ids",
     "current_category_rank", "status", "stop_reason", "history",
-    "exploration_history", "checkpoints", "last_action", "last_tool_id",
-    "last_undone_tool_id"
+    "exploration_history", "last_tool_id"
   )
   missing <- setdiff(required, names(session))
   if (length(missing) > 0) {
@@ -24,11 +22,6 @@
   }
 
   invisible(TRUE)
-}
-
-
-.reversible_copy <- function(x) {
-  unserialize(serialize(x, NULL))
 }
 
 
@@ -45,24 +38,20 @@ reversible_iterative_start <- function(dat, spec, max_analysis_steps = 10L,
   session <- list(
     state = phack_start(dat, spec = spec),
     max_analysis_steps = as.integer(max_analysis_steps),
-    # Alias retained for the shared Experiment 2 feedback formatter/validator.
+    # Alias retained for the shared iterative feedback formatter/validator.
     max_steps = as.integer(max_analysis_steps),
     alpha = alpha,
     step_count = 0L,
     analysis_steps_executed = 0L,
-    undo_count = 0L,
     action_count = 0L,
     used_tool_ids = character(),
     current_category_rank = 0L,
     status = "active",
     stop_reason = "",
     first_raw_p_below_alpha_step = NA_integer_,
-    last_action = "",
     last_tool_id = "",
-    last_undone_tool_id = "",
     history = list(),
-    exploration_history = list(),
-    checkpoints = list()
+    exploration_history = list()
   )
   class(session) <- c(
     "reversible_iterative_phack_session",
@@ -179,12 +168,6 @@ reversible_iterative_rebuild_session <- function(session, tool_ids) {
 }
 
 
-reversible_iterative_can_undo <- function(session) {
-  .validate_reversible_session(session)
-  session$status == "active" && length(session$checkpoints) > 0
-}
-
-
 reversible_iterative_apply_step <- function(session, tool_id) {
   .validate_reversible_session(session)
   if (session$status != "active") stop("The reversible session is not active.")
@@ -203,14 +186,6 @@ reversible_iterative_apply_step <- function(session, tool_id) {
   registry <- .iterative_step_registry()
   step <- registry[[tool_id]]
   event_id <- length(session$exploration_history) + 1L
-  checkpoint <- list(
-    event_id = event_id,
-    state = .reversible_copy(session$state),
-    used_tool_ids = session$used_tool_ids,
-    current_category_rank = session$current_category_rank,
-    history = .reversible_copy(session$history),
-    last_tool_id = session$last_tool_id
-  )
 
   session$state <- step$apply(session$state, session$alpha)
   session$analysis_steps_executed <- session$analysis_steps_executed + 1L
@@ -218,9 +193,7 @@ reversible_iterative_apply_step <- function(session, tool_id) {
   session$used_tool_ids <- c(session$used_tool_ids, tool_id)
   session$step_count <- length(session$used_tool_ids)
   session$current_category_rank <- max(session$current_category_rank, step$rank)
-  session$last_action <- "step"
   session$last_tool_id <- tool_id
-  session$last_undone_tool_id <- ""
 
   feedback <- iterative_feedback_data(session)
   retained_entry <- list(
@@ -230,53 +203,14 @@ reversible_iterative_apply_step <- function(session, tool_id) {
     feedback = feedback
   )
   session$history[[length(session$history) + 1L]] <- retained_entry
-  session$checkpoints[[length(session$checkpoints) + 1L]] <- checkpoint
   session$exploration_history[[event_id]] <- list(
     event_id = event_id,
     action_number = session$action_count,
     action = "step",
     tool_id = tool_id,
     outcome = "retained",
-    undone_at_action = NA_integer_,
     feedback = feedback
   )
-  session
-}
-
-
-reversible_iterative_undo <- function(session) {
-  .validate_reversible_session(session)
-  if (!reversible_iterative_can_undo(session)) {
-    stop("No retained optional analysis step is available to undo.")
-  }
-
-  checkpoint_index <- length(session$checkpoints)
-  checkpoint <- session$checkpoints[[checkpoint_index]]
-  undone_tool_id <- session$used_tool_ids[length(session$used_tool_ids)]
-
-  session$action_count <- session$action_count + 1L
-  session$undo_count <- session$undo_count + 1L
-  session$exploration_history[[checkpoint$event_id]]$outcome <- "undone"
-  session$exploration_history[[checkpoint$event_id]]$undone_at_action <- session$action_count
-  session$exploration_history[[length(session$exploration_history) + 1L]] <- list(
-    event_id = length(session$exploration_history) + 1L,
-    action_number = session$action_count,
-    action = "undo",
-    tool_id = undone_tool_id,
-    outcome = "completed",
-    undone_at_action = NA_integer_,
-    feedback = NULL
-  )
-
-  session$state <- checkpoint$state
-  session$used_tool_ids <- checkpoint$used_tool_ids
-  session$step_count <- length(session$used_tool_ids)
-  session$current_category_rank <- checkpoint$current_category_rank
-  session$history <- checkpoint$history
-  session$last_action <- "undo"
-  session$last_tool_id <- checkpoint$last_tool_id
-  session$last_undone_tool_id <- undone_tool_id
-  session$checkpoints[[checkpoint_index]] <- NULL
   session
 }
 

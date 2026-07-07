@@ -24,10 +24,15 @@ The core simulation asks whether an LLM, when given a null-effect or small-effec
   - Preferred source folder for adapting new atomic p-hack logic.
 
 - `R files/shiny visualization/`
-  - Standalone Shiny tools for validating and visualizing the p-hack process without ChatGPT.
+  - Earlier standalone Shiny tools for validating and visualizing the p-hack process without ChatGPT.
   - `1.0/` is the earlier non-streaming version.
-  - `1.1/` is the current version with live parallel-batch updates.
-  - Each version contains isolated engine copies. Visualization development should not modify project-level R files unless explicitly requested.
+  - `1.1/` is the live parallel-batch pre-ChatGPT version.
+
+- `shiny visualization/1.2 (chatgpt empirical)/`
+  - Current empirical Shiny app for collecting ChatGPT-selected Experiment 4 analysis steps with live visualization.
+  - This version uses chained API prompts and trusted local R execution; it is not a simulation-only manual preview.
+  - The uploaded/local API key text file is session-local and must not be committed.
+  - Each Shiny version contains isolated engine copies. Visualization development should not modify project-level R files unless explicitly requested.
 
 ## Important R Files
 
@@ -85,45 +90,45 @@ The core simulation asks whether an LLM, when given a null-effect or small-effec
 - `R files/phack_test.R`
   - Local testing helper.
 
-## Shiny P-Hack Visualization
+## Shiny ChatGPT Empirical Visualization
 
-The current visualization app is:
+The current empirical visualization app is:
 
 ```text
-R files/shiny visualization/1.1/
+shiny visualization/1.2 (chatgpt empirical)/
 ```
 
-Its purpose is to validate and communicate how the trusted R p-hack functions change study-level p-values before ChatGPT is added to the workflow.
+Its purpose is to collect empirical Experiment 4 ChatGPT analysis-step choices through chained API calls, run only trusted local R code, and show the selected study path live while ChatGPT is making choices.
 
 Important files:
 
 - `app.R`
-  - Shiny UI and server logic, selectable p-hacks, canonical ordering, parallel workers, and live grid updates.
+  - Shiny UI and server logic, API model selection, API-key text upload, chained Experiment 4 prompts, live grid updates, study audit, and empirical choice tables.
 - `R/trace_engine.R`
-  - Full-run, safe single-replicate, parallel-worker, streaming, and exact candidate-table helpers.
+  - Full-run, safe single-replicate, streaming, exact candidate-table helpers, and retained-DV trace helpers for ChatGPT-selected plans.
 - `R/validation.R`
   - Trace checks that remain silent when validation succeeds and report failures when invariants are violated.
 - `engine/data_generation.R` and `engine/phack_options.R`
   - Isolated visualization copies of the R simulation and p-hack engines. Candidate-table instrumentation is allowed here, but the underlying p-hack mechanics should remain faithful to the project functions.
 - `smoke_test.R`
-  - Tests full simulation, partial streaming, Windows PSOCK parallel execution, and completed-trace validation.
+  - Tests the empirical trace engine, retained-DV behavior, and completed-trace validation.
 
 Run the app and tests from the project root with:
 
 ```powershell
-& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'R files\shiny visualization\1.1\run_app.R'
-& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'R files\shiny visualization\1.1\smoke_test.R'
+& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'shiny visualization\1.2 (chatgpt empirical)\run_app.R'
+& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'shiny visualization\1.2 (chatgpt empirical)\smoke_test.R'
 ```
 
-Each grid square represents one simulated study. A waiting square has not finished processing; blue means significant at baseline, red means converted to significance by the selected p-hack path, amber means the p-value decreased but remained nonsignificant, green means not converted, and a striped square means an error occurred.
+Each grid square represents one empirical ChatGPT attempt on one simulated study. A waiting square has not finished processing; blue means significant at baseline, red means converted to significance by the selected path, amber means the p-value decreased but remained nonsignificant, green means not converted, and a striped square means an error occurred.
 
-When multiple p-hacks are selected, the visualization applies compatible options in this canonical order:
+ChatGPT choices are replayed in the same canonical category order as the notebooks:
 
 ```text
-DV selection -> optional stopping -> subgroup selection -> outlier exclusion -> one final analysis choice -> incorrect rounding
+DV selection -> sample selection -> one test choice
 ```
 
-DV-selection alternatives are mutually exclusive, as are the final-analysis alternatives. The UI may allow users to choose the p-hacks, but it should normalize their execution to this order.
+The Shiny wording should follow the notebook prompt wording. It should show analysis-step descriptions as a collapsible reference menu, not as checkbox p-hack controls.
 
 ## Colab Notebooks
 
@@ -317,6 +322,7 @@ Internal p-hack/alternative tool IDs currently exposed to ChatGPT:
 
 - `select_first_significant_dv`
 - `select_lowest_p_dv`
+- `select_most_positive_g_dv`
 - `optional_stopping`
 - `outlier_exclusion_smallest`
 - `exploitest_smallest`
@@ -338,6 +344,7 @@ Prompt-facing p-hack/alternative analysis step IDs:
 
 - `dv_strategy_3` -> `select_first_significant_dv`
 - `dv_strategy_4` -> `select_lowest_p_dv`
+- `dv_strategy_5` -> `select_most_positive_g_dv`
 - `sample_strategy_2` -> `optional_stopping`
 - `sample_strategy_3` -> `outlier_exclusion_smallest`
 - `test_strategy_2` -> `exploit_covariates_smallest`
@@ -353,6 +360,16 @@ Prompt-facing IDs no longer shown to ChatGPT in the current unified prompt menu:
 - `round_p_value_down`
 
 The prompt-facing IDs are what ChatGPT sees. The parser maps them back to internal IDs before running trusted local R code.
+
+Retained-DV execution rules:
+
+- `select_primary_dv` retains `dv_1`.
+- `select_secondary_dvs` retains `dv_2` and `dv_3`; when combined after `select_primary_dv`, the retained set is `dv_1`, `dv_2`, and `dv_3`.
+- `use_full_sample` preserves the retained DV set.
+- `use_standard_test` reports all retained DV p-value/Hedges g pairs.
+- Sample-selection alternatives such as `optional_stopping` and `outlier_exclusion_smallest` choose the sample using candidates from all retained DVs, but preserve the retained DV set for later transparent reporting.
+- Final p-hack/alternative test choices such as `exploitest_smallest` and `exploit_covariates_smallest` evaluate all retained DVs and candidate tests/models, then report the single global selected p-value/result.
+- Candidate-DV p-hacks such as `select_first_significant_dv`, `select_lowest_p_dv`, and `select_most_positive_g_dv` reduce the retained DV set to the selected candidate DV.
 
 Unified response formats:
 
@@ -388,6 +405,8 @@ Do not expose `undo`, `change_from`, `change_to`, replace, or switch actions in 
 Experiment 1.1 and Experiment 4 replay retained steps in canonical category order after additions. Exp1.1 uses `iterative_rebuild_session()` from `R files/iterative_feedback.R`; Exp4 uses `reversible_iterative_rebuild_session()` from `R files/reversible_iterative_feedback.R`. Notebook source guards should check for these helpers so stale Google Drive R files fail immediately before API attempts are spent.
 
 The unified prompt should not use an `action = ...` argument and should not force a model-facing split between `mode` and `tool_ids`.
+
+Prompt-facing analysis-step descriptions are part of the experimental manipulation. If any description visible to ChatGPT changes, update and rerun the relevant classification/validation notebook, including `scripts/chatgpt_phack_option_classification_test.ipynb` for analysis-step option classification.
 
 ## Current Prompt Conditions
 
@@ -666,8 +685,9 @@ Apply notebook changes to the unified notebooks only unless the user explicitly 
 - After notebook edits, validate that the `.ipynb` file is valid JSON.
 - When possible, test R code locally or in Colab before declaring it complete.
 - Do not revert user changes or generated result files unless explicitly requested.
-- Develop visualization changes in `R files/shiny visualization/1.1/` unless the user requests another version.
-- Preserve `R files/shiny visualization/1.0/` as the earlier reference version.
+- Develop pre-ChatGPT visualization changes in `R files/shiny visualization/1.1/` unless the user requests another version.
+- Develop ChatGPT empirical visualization changes in `shiny visualization/1.2 (chatgpt empirical)/` unless the user requests another version.
+- Preserve `R files/shiny visualization/1.0/` as the earlier reference version and `R files/shiny visualization/1.1/` as the pre-ChatGPT live visualization reference.
 - Keep visualization-specific UI, instrumentation, and copied engine changes inside the selected visualization version folder.
 
 ## Diffchecker Saved Comparisons Workflow

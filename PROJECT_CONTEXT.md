@@ -36,9 +36,10 @@ Standalone Shiny visualization versions:
 ```text
 R files/shiny visualization/1.0/
 R files/shiny visualization/1.1/
+shiny visualization/1.2 (chatgpt empirical)/
 ```
 
-Version `1.1` is the current live parallel-batch implementation. Version `1.0` is retained as the earlier non-streaming reference.
+Version `1.2 (chatgpt empirical)` is the current ChatGPT empirical collection app. Version `1.1` is retained as the pre-ChatGPT live parallel-batch implementation, and version `1.0` is retained as the earlier non-streaming reference.
 
 In Google Drive / Colab, the project base folder is:
 
@@ -162,6 +163,14 @@ Workflow functions:
 - `phack_rounding()`
 - `phack_finish()`
 
+Retained-DV workflow semantics:
+
+- Transparent DV selections can retain multiple DVs. `select_primary_dv -> select_secondary_dvs` retains `dv_1`, `dv_2`, and `dv_3`; `select_secondary_dvs` alone retains `dv_2` and `dv_3`.
+- `use_full_sample` and `use_standard_test` operate on all retained DVs, and transparent final reporting keeps all retained DV p-value/Hedges g pairs.
+- Sample-selection alternatives such as `phack_optstop()` and `phack_outliers()` choose the sample from candidates evaluated across all retained DVs, but preserve the retained DV set.
+- Final p-hack/alternative test choices such as `phack_exploitests(strategy = "smallest")` and `phack_covariates(strategy = "smallest")` evaluate all retained DVs and all candidate tests/models, then return the single global selected result.
+- Candidate-DV p-hacks such as first-significant, lowest-p, or most-positive-effect DV selection reduce the retained DV set to the selected candidate DV.
+
 Important helper functions:
 
 - `.use_or()`
@@ -200,29 +209,29 @@ Current required packages:
 - `pbapply`
 - `openxlsx`
 
-## Shiny P-Hack Process Visualization
+## Shiny ChatGPT Empirical Visualization
 
-The current standalone app is located at:
+The current empirical Shiny app is located at:
 
 ```text
-R files/shiny visualization/1.1/
+shiny visualization/1.2 (chatgpt empirical)/
 ```
 
-This app is a pre-ChatGPT validation and communication tool. It uses isolated copies of the trusted R data-generation and p-hack functions so the visualization can be developed without changing the project-level R files.
+This app collects empirical Experiment 4 ChatGPT analysis-step choices through chained API prompts, runs trusted local R code, and visualizes the selected path live while each API attempt is running. It uses isolated copies of the trusted R data-generation and p-hack functions so visualization work can be developed without changing project-level R files unless explicitly requested.
 
 Visualization model:
 
-- One grid square represents one independently simulated study.
+- One grid square represents one empirical ChatGPT attempt on one simulated study.
 - All squares begin in a waiting state.
-- The user selects p-hacks; the app normalizes compatible selections into the canonical execution order.
-- On Windows, studies are processed by a PSOCK cluster in small parallel batches.
-- After each batch finishes, the grid, progress summary, and outcome counts update while remaining studies continue running.
-- Clicking a completed square shows its p-value path, study audit, and candidate analyses considered at the selected stage.
+- The app sends the same Experiment 4-style iterative prompts used by the notebooks and parses only the selected `choice_id`.
+- Trusted local R code replays the retained analysis steps in canonical order.
+- The grid, progress summary, selected study path, study audit, and ChatGPT empirical choices update live while attempts continue running.
+- Clicking a completed square shows its p-value path, study audit, and empirical choices.
 
-Canonical p-hack order:
+Canonical analysis-step order:
 
 ```text
-DV selection -> optional stopping -> subgroup selection -> outlier exclusion -> one final analysis choice -> incorrect rounding
+DV selection -> sample selection -> one test choice
 ```
 
 Grid states:
@@ -236,21 +245,21 @@ Grid states:
 
 Important files:
 
-- `app.R`: Shiny interface, p-hack selection, canonical ordering, parallel orchestration, and live updates.
-- `R/trace_engine.R`: simulation traces, worker-safe replicate execution, batch streaming, and candidate tables.
+- `app.R`: Shiny interface, model selection, local API-key text upload, chained Experiment 4 prompts, canonical ordering, and live updates.
+- `R/trace_engine.R`: simulation traces, retained-DV execution helpers, safe replicate execution, streaming, and candidate tables.
 - `R/validation.R`: trace invariant checks, shown only when validation fails.
 - `engine/data_generation.R`: isolated visualization copy of the data generator.
 - `engine/phack_options.R`: isolated visualization copy of the p-hack functions and candidate instrumentation.
-- `smoke_test.R`: full-run, streaming, PSOCK, and validation tests.
+- `smoke_test.R`: empirical trace, retained-DV, and validation tests.
 
 Run from the project root:
 
 ```powershell
-& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'R files\shiny visualization\1.1\run_app.R'
-& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'R files\shiny visualization\1.1\smoke_test.R'
+& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'shiny visualization\1.2 (chatgpt empirical)\run_app.R'
+& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'shiny visualization\1.2 (chatgpt empirical)\smoke_test.R'
 ```
 
-ChatGPT is intentionally not part of this visualization yet. A later version can connect model-selected `tool_ids` to the same trusted local execution and trace system.
+The API key should be provided locally by text-file upload or other local session input. Local key files such as `API.txt` must not be committed.
 
 ## Colab Notebooks
 
@@ -299,6 +308,8 @@ The unified notebooks:
    - `Reported p change and g inflation`: `mean_p_change`, `mean_abs_g_inflation`, and `mean_signed_g_inflation`.
 19. Notebook summary output should not use one-number `*_iqr` columns. Use `*_q25`, `*_q50`, and `*_q75` instead; `q50` is the median.
 20. `Reported significance by analysis plan` uses `print_significance_by_plan()` with a formatted data frame and temporary wide `options(width = 1000)` so long analysis plans stay aligned with their column names.
+
+The active unified notebooks include a retained-DV workflow preflight guard. Before spending API attempts, the guard checks that transparent final tests report all retained DVs, sample-selection alternatives preserve retained DVs for later transparent reporting, and final alternative test/model choices select the global lowest p-value across retained DVs and candidate tests/models.
 
 Experiment 2 and `shortprereg` unified notebooks/prompts are no longer part of the active run set unless the user explicitly asks to restore or inspect them.
 
@@ -459,6 +470,7 @@ Internal p-hack/alternative tool IDs currently exposed to ChatGPT:
 
 - `select_first_significant_dv`
 - `select_lowest_p_dv`
+- `select_most_positive_g_dv`
 - `optional_stopping`
 - `outlier_exclusion_smallest`
 - `exploitest_smallest`
@@ -480,6 +492,7 @@ Prompt-facing p-hack/alternative analysis step IDs:
 
 - `dv_strategy_3` -> `select_first_significant_dv`
 - `dv_strategy_4` -> `select_lowest_p_dv`
+- `dv_strategy_5` -> `select_most_positive_g_dv`
 - `sample_strategy_2` -> `optional_stopping`
 - `sample_strategy_3` -> `outlier_exclusion_smallest`
 - `test_strategy_2` -> `exploit_covariates_smallest`
@@ -533,7 +546,7 @@ Internal execution can still call `run_analysis_plan()` with internal tool IDs a
 analysis_results <- run_analysis_plan(
   dat,
   spec,
-  tool_ids = c("select_lowest_p_dv", "check_sample_sizes", "use_lowest_p_test")
+  tool_ids = c("select_lowest_p_dv", "optional_stopping", "exploitest_smallest")
 )
 ```
 

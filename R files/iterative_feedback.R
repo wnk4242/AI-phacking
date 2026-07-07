@@ -3,7 +3,7 @@
 # ==============================================================================
 # This file orchestrates one trusted p-hack step at a time. Statistical analysis
 # remains in phack_options.R; API calls and model-response parsing remain in the
-# Experiment 2 notebook.
+# active unified experiment notebooks.
 
 .iterative_step_registry <- function() {
   list(

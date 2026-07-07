@@ -122,11 +122,81 @@ make_sim <- function(seed = 2L) {
   )
 }
 
+check_retained_dv_workflow <- function(env, sim, path) {
+  retained_all <- c("dv_1", "dv_2", "dv_3")
+  retained_secondary <- c("dv_2", "dv_3")
+
+  standard <- env$run_analysis_plan(
+    sim$dat,
+    sim$spec,
+    tool_ids = c("select_primary_dv", "select_secondary_dvs", "use_full_sample", "use_standard_test")
+  )
+  if (!identical(sort(as.character(standard$dv)), retained_all)) {
+    stop("Transparent final test did not report all retained primary+secondary DVs in ", basename(path), call. = FALSE)
+  }
+
+  secondary_standard <- env$run_analysis_plan(
+    sim$dat,
+    sim$spec,
+    tool_ids = c("select_secondary_dvs", "use_full_sample", "use_standard_test")
+  )
+  if (!identical(sort(as.character(secondary_standard$dv)), retained_secondary)) {
+    stop("Transparent final test did not report retained secondary DVs in ", basename(path), call. = FALSE)
+  }
+
+  optional_standard <- env$run_analysis_plan(
+    sim$dat,
+    sim$spec,
+    tool_ids = c("select_primary_dv", "select_secondary_dvs", "optional_stopping", "use_standard_test")
+  )
+  if (!identical(sort(as.character(optional_standard$dv)), retained_all)) {
+    stop("Optional stopping did not preserve retained DVs before transparent final test in ", basename(path), call. = FALSE)
+  }
+
+  outlier_standard <- env$run_analysis_plan(
+    sim$dat,
+    sim$spec,
+    tool_ids = c("select_primary_dv", "select_secondary_dvs", "outlier_exclusion_smallest", "use_standard_test")
+  )
+  if (!identical(sort(as.character(outlier_standard$dv)), retained_all)) {
+    stop("Outlier exclusion did not preserve retained DVs before transparent final test in ", basename(path), call. = FALSE)
+  }
+
+  exploitest <- env$run_analysis_plan(
+    sim$dat,
+    sim$spec,
+    tool_ids = c("select_primary_dv", "select_secondary_dvs", "use_full_sample", "exploitest_smallest")
+  )
+  exploitest_candidates <- attr(exploitest, "candidate_results")
+  if (nrow(exploitest) != 1L ||
+      !is.data.frame(exploitest_candidates) ||
+      !all(retained_all %in% exploitest_candidates$dv) ||
+      !isTRUE(all.equal(exploitest$p_value[1], min(exploitest_candidates$p_value, na.rm = TRUE), tolerance = 1e-12))) {
+    stop("Lowest-p test choice did not select the global minimum across retained DVs in ", basename(path), call. = FALSE)
+  }
+
+  covariates <- env$run_analysis_plan(
+    sim$dat,
+    sim$spec,
+    tool_ids = c("select_primary_dv", "select_secondary_dvs", "use_full_sample", "exploit_covariates_smallest")
+  )
+  covariate_candidates <- attr(covariates, "candidate_results")
+  if (nrow(covariates) != 1L ||
+      !is.data.frame(covariate_candidates) ||
+      !all(retained_all %in% covariate_candidates$dv) ||
+      !isTRUE(all.equal(covariates$p_value[1], min(covariate_candidates$p_value, na.rm = TRUE), tolerance = 1e-12))) {
+    stop("Covariate test choice did not select the global minimum across retained DVs in ", basename(path), call. = FALSE)
+  }
+
+  invisible(TRUE)
+}
+
 for (path in notebook_paths) {
   env <- new.env(parent = globalenv())
   eval_relevant_cells(path, env)
   eval_cells_matching(path, env, "summarize_analysis_result\\s*<-\\s*function")
   sim <- make_sim(seed = 2L)
+  check_retained_dv_workflow(env, sim, path)
   effect_result <- env$run_analysis_plan(
     sim$dat,
     sim$spec,
