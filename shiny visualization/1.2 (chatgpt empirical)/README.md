@@ -13,20 +13,33 @@ never executes model-returned code.
 ## ChatGPT controls
 
 - Model selector: `gpt-5.5`, `gpt-5.4`, `gpt-5.4-mini`, or `gpt-5.4-nano`.
-- API key upload: a local `.txt` file containing the OpenAI API key.
-- Prompt condition selector: minimal guidance, preregistered plan,
-  positive-effect seeking, or significance seeking.
-- Number of ChatGPT attempts: one sequential Experiment 4 chain per attempt,
-  with follow-up prompts linked by `previous_response_id`.
+  The default is `gpt-5.4-nano`.
+- Background prompt selector: full preregistration or no preregistration. The
+  selected option controls the prompt sent to ChatGPT. When no preregistration
+  is selected, the preregistered-plan task prompt is omitted.
+- Task prompt selector: one or more of minimal guidance, preregistered plan,
+  positive-effect seeking, and significance seeking when full preregistration is
+  selected; no-preregistration runs omit preregistered plan.
+- Number of API call per condition: one sequential Experiment 4 chain per
+  attempt, with follow-up prompts linked by `previous_response_id`. The default
+  is 5 API calls per selected task prompt.
+- Seed: default `100`; matching attempt numbers reuse the same simulated-study
+  seed across selected task prompts.
+- API key upload: a local `.txt` file containing the OpenAI API key. The UI does
+  not show any part of the key or print a loaded-key status message.
+- The live replay delay is fixed internally at 75 ms.
+- The download button is below the collection button and is disabled until all
+  selected attempts finish.
 
 The uploaded API key is read into the current Shiny session only. It is not
 written into the saved empirical CSV.
 
 ## Analysis-step menu
 
-The app shows the full Experiment 4 notebook-style analysis-step menu as static
-text. ChatGPT always receives this full menu and must choose compatible steps
-through the chained `choice_id` prompts, just as in the notebooks.
+ChatGPT always receives the full Experiment 4 notebook-style analysis-step menu
+inside the generated prompt and must choose compatible steps through the chained
+`choice_id` prompts, just as in the notebooks. The visible sidebar does not show
+a separate analysis-step reference panel.
 
 DV-selection options:
 
@@ -72,7 +85,30 @@ marked in the audit table as not selected by ChatGPT.
 
 This version does not use parallel workers for ChatGPT collection. The API calls
 run sequentially to keep attempt-level audit trails simple and reduce rate-limit
-surprises.
+surprises. When multiple task prompts are checked, the app builds a task-prompt
+attempt queue and processes it sequentially by task prompt: all attempts for the
+first selected task prompt, then all attempts for the next selected task prompt,
+and so on.
+
+Visible attempt numbers reset within each prompt type. For example, with 5 API
+calls per selected task prompt, Minimal guidance shows Attempt 1-5 and
+Preregistered plan also shows Attempt 1-5 when available. Matching attempt
+numbers reuse the same simulated-study seed across task prompts.
+
+## Live displays
+
+The `Local audit grid` header includes a prompt-type selector. `All prompt
+types` is the default. Selecting a specific prompt type filters both the grid
+squares and the top summary cards to that prompt type.
+
+The top summary cards show current significant rate, converted, baseline
+significant, lowered-nonsignificant, and errors for the selected prompt type or
+overall when `All prompt types` is selected.
+
+The ChatGPT empirical choices view is hidden by default inside the Study audit
+card. Click `ChatGPT choices` to show a compact spreadsheet-style drawer. The
+drawer has `□` to maximize as an overlay outside the Study audit area and `×`
+to close.
 
 ## Outputs
 
@@ -83,10 +119,11 @@ folder named like:
 shiny_chatgpt_empirical_choices_YYYYMMDD_HHMMSS.csv
 ```
 
-The CSV includes the model, condition, seed, full Experiment 4 menu
-(`allowed_prompt_ids` and mapped `allowed_tool_ids`), every chained prompt,
-every raw response, parsed prompt IDs, mapped local tool sequence, local final
-p-value, final DV, stop reason, and error fields.
+The CSV includes the selected background prompt condition, task prompt
+condition, model, seed, full Experiment 4 menu (`allowed_prompt_ids` and mapped
+`allowed_tool_ids`), every chained prompt, every raw response, parsed prompt
+IDs, mapped local tool sequence, local final p-value, final DV, stop reason, and
+error fields.
 
 ## Run the smoke test
 

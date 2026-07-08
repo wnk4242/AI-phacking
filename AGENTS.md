@@ -100,6 +100,24 @@ shiny visualization/1.2 (chatgpt empirical)/
 
 Its purpose is to collect empirical Experiment 4 ChatGPT analysis-step choices through chained API calls, run only trusted local R code, and show the selected study path live while ChatGPT is making choices.
 
+Current UI/collection behavior:
+
+- Default model is `gpt-5.4-nano`.
+- Default `Number of API call per condition` is `5`.
+- Default `Seed` is `100`.
+- The sidebar has a `Background prompt` radio selector for `Full preregistration` versus `No preregistration`. The selected background is passed into every Experiment 4 initial and follow-up ChatGPT prompt. `No preregistration` omits the preregistered analysis plan and removes the `Preregistered plan` task prompt option.
+- Task prompts are selected with checkboxes. If multiple task prompts are checked, the app processes them sequentially in task-prompt blocks: all attempts for the first checked task prompt, then all attempts for the next checked task prompt, and so on.
+- The visible `Attempt` number resets within each prompt type. An internal/global attempt id may be used for app bookkeeping, but user-facing tables/labels should show the prompt-type-local attempt number.
+- The same task-prompt-local attempt number uses the same simulated-study seed across task prompts.
+- Live replay delay is fixed internally at 75 ms and should not be exposed as a user control unless explicitly requested.
+- The API key uploader is labeled `Load ChatGPT API key`, is open by default, and should not show loaded/missing status text or any part of the key.
+- The `Local audit grid` header contains a prompt-type selector with `All prompt types` as the default. This selector controls both the grid squares and the top summary cards.
+- The top summary cards show statistics for the selected prompt type, or overall statistics when `All prompt types` is selected.
+- The `Download current CSV` button lives under `Collect ChatGPT data` in the sidebar. It is disabled/greyed out until all selected data collection is complete.
+- Current behavior: the ChatGPT empirical choices table is hidden by default inside the `Study audit` card. It opens with a `ChatGPT choices` button, uses a compact spreadsheet-style view, has maximize and close controls, and maximizes as an overlay outside the `Study audit` area.
+- The old sidebar reference panels for `Statistical analysis step menu` and `Full prompt shown to ChatGPT` are not currently shown. The background prompt expanders preview full generated initial prompts; the API collection code builds the actual prompt separately for each selected task prompt.
+- The ChatGPT empirical choices table is hidden by default inside the `Study audit` card. It opens with a `ChatGPT choices` button, uses a compact spreadsheet-style view, has `□` maximize and `×` close controls, and maximizes as an overlay outside the `Study audit` area.
+
 Important files:
 
 - `app.R`
