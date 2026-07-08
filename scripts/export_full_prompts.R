@@ -38,7 +38,7 @@ make_sim <- function(seed = 2L) {
   gen_data(
     design = "2group_multiDV_covariates",
     n_per_group = 65,
-    n_dv = 3,
+    n_dv = 5,
     n_covariates = 2,
     n_subgroups = 2,
     dv_r = 0.3,

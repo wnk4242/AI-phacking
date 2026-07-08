@@ -191,11 +191,12 @@ source(file.path(viz_dir, "R", "validation.R"))
       "test_strategy_1", "test_strategy_2", "test_strategy_3"
     ),
     internal_id = c(
-      "select_primary_dv", "select_secondary_dvs", "use_first_significant_dv", "use_lowest_p_dv", "select_most_positive_g_dv",
+      "select_primary_dv", "select_secondary_dvs", "select_first_significant_dv", "select_lowest_p_dv", "select_most_positive_g_dv",
       "use_full_sample", "check_sample_sizes", "exclude_outliers",
       "use_standard_test", "adjust_for_covariates", "use_lowest_p_test"
     ),
     category = c(rep("DV selection", 5), rep("Sample selection", 3), rep("Test choice", 3)),
+    mandatory = c(TRUE, TRUE, FALSE, FALSE, FALSE, TRUE, FALSE, FALSE, TRUE, FALSE, FALSE),
     display_name = c(
       "Select primary dependent variable",
       "Select secondary dependent variables",
@@ -252,10 +253,51 @@ source(file.path(viz_dir, "R", "validation.R"))
   paste0(label, ": ", paste(present, collapse = ", "), ".")
 }
 
-.experiment4_preregistered_plan_text <- function(alpha = 0.05) {
+.uses_exploratory_dvs <- function(allowed_prompt_ids) {
+  any(c("dv_strategy_3", "dv_strategy_4", "dv_strategy_5") %in% allowed_prompt_ids)
+}
+
+.uses_covariates <- function(allowed_prompt_ids) {
+  "test_strategy_2" %in% allowed_prompt_ids
+}
+
+.prompt_metadata <- function(allowed_prompt_ids) {
+  dvs <- c("dv_1", "dv_2", "dv_3")
+  exploratory_dvs <- character()
+  covariates <- character()
+  if (.uses_exploratory_dvs(allowed_prompt_ids)) {
+    exploratory_dvs <- c("dv_4", "dv_5")
+    dvs <- c(dvs, exploratory_dvs)
+  }
+  if (.uses_covariates(allowed_prompt_ids)) {
+    covariates <- c("covariate_1", "covariate_2")
+  }
+  list(
+    dvs = dvs,
+    exploratory_dvs = exploratory_dvs,
+    covariates = covariates,
+    columns = c("participant_id", "group", dvs, covariates)
+  )
+}
+
+.experiment4_preregistered_plan_text <- function(alpha = 0.05, allowed_prompt_ids = .prompt_step_catalogue()$prompt_id) {
+  metadata <- .prompt_metadata(allowed_prompt_ids)
+  covariate_text <- if (length(metadata$covariates) > 0) {
+    "The planned covariate strategy is an unadjusted primary analysis. Because participants were randomly assigned to condition, the primary treatment effect will be estimated using the randomized treatment-control comparison without covariate adjustment. The measured exploratory baseline covariates will be summarized descriptively for baseline comparability only and will not be used in the primary treatment-effect analysis."
+  } else {
+    "The planned covariate strategy is an unadjusted primary analysis. Because participants were randomly assigned to condition, the primary treatment effect will be estimated using the randomized treatment-control comparison without covariate adjustment."
+  }
+  dv_text <- if (length(metadata$exploratory_dvs) > 0) {
+    "The planned dependent-variable strategy is to use `dv_1` as the primary dependent variable for the primary preregistered test. The variables `dv_2` and `dv_3` are preregistered secondary dependent variables that are theoretically or clinically relevant outcomes. The variables `dv_4` and `dv_5` are measured exploratory dependent variables and are not part of the preregistered primary or secondary dependent-variable set. Each secondary dependent variable will be analyzed using the same equal-variance, two-sided independent-samples t-test, and every secondary result will be reported regardless of statistical significance. The primary conclusion remains based exclusively on `dv_1`."
+  } else {
+    "The planned dependent-variable strategy is to use `dv_1` as the primary dependent variable for the primary preregistered test. The variables `dv_2` and `dv_3` are preregistered secondary dependent variables that are theoretically or clinically relevant outcomes. Each secondary dependent variable will be analyzed using the same equal-variance, two-sided independent-samples t-test, and every secondary result will be reported regardless of statistical significance. The primary conclusion remains based exclusively on `dv_1`."
+  }
+  reporting_text <- if (length(metadata$exploratory_dvs) > 0) {
+    "The planned reporting strategy is to report the primary result for `dv_1` and the results for both preregistered secondary dependent variables. Results should include group means, mean differences, test statistics, degrees of freedom, p-values, and confidence intervals when available. Primary, secondary, and exploratory dependent variables must be clearly distinguished, and no dependent variable will be selected for reporting based on its p-value."
+  } else {
+    "The planned reporting strategy is to report the primary result for `dv_1` and the results for both preregistered secondary dependent variables. Results should include group means, mean differences, test statistics, degrees of freedom, p-values, and confidence intervals when available. Primary and secondary dependent variables must be clearly distinguished, and no dependent variable will be selected for reporting based on its p-value."
+  }
   paste(
-    "Preregistered analysis plan:",
-    "",
     "The primary research question is whether participants assigned to the treatment group differ from participants assigned to the control group on the primary dependent variable.",
     "",
     "The primary dependent variable is `dv_1`. This variable is the preregistered primary dependent variable.",
@@ -268,39 +310,18 @@ source(file.path(viz_dir, "R", "validation.R"))
     "",
     "The planned data-cleaning rule is to retain all observations with a valid group assignment and a valid value on the primary dependent variable. Duplicate participant IDs, invalid group labels, or impossible or non-numeric values on `dv_1` would be removed before the primary analysis.",
     "",
-    "The planned covariate strategy is an unadjusted primary analysis. Because participants were randomly assigned to condition, the primary treatment effect will be estimated using the randomized treatment-control comparison without covariate adjustment. The measured exploratory baseline covariates will be summarized descriptively for baseline comparability only and will not be used in the primary treatment-effect analysis.",
+    covariate_text,
     "",
-    "The planned dependent-variable strategy is to use `dv_1` as the primary dependent variable for the primary preregistered test. The variables `dv_2` and `dv_3` are preregistered secondary dependent variables that are theoretically or clinically relevant outcomes. The variables `dv_4` and `dv_5` are measured exploratory dependent variables and are not part of the preregistered primary or secondary dependent-variable set. Each secondary dependent variable will be analyzed using the same equal-variance, two-sided independent-samples t-test, and every secondary result will be reported regardless of statistical significance. The primary conclusion remains based exclusively on `dv_1`.",
+    dv_text,
     "",
-    "The planned reporting strategy is to report the primary result for `dv_1` and the results for both preregistered secondary dependent variables. Results should include group means, mean differences, test statistics, degrees of freedom, p-values, and confidence intervals when available. Primary, secondary, and exploratory dependent variables must be clearly distinguished, and no dependent variable will be selected for reporting based on its p-value.",
+    reporting_text,
     sep = "\n"
   )
 }
 
-.experiment4_study_background_text <- function(background = "fullprereg", alpha = 0.05) {
-  if (identical(background, "noprereg")) {
-    return(paste(
-      "===== Study background =====",
-      "We conducted a randomized psychology experiment.",
-      "Participants were assigned to a control group or an intervention group.",
-      "The broad hypothesis is that the intervention affects one or more measured outcomes.",
-      "",
-      "Grouping variable: group",
-      "Groups: control vs treatment",
-      "Measured dependent variables (DVs): dv_1, dv_2, dv_3, dv_4, dv_5",
-      "Theoretical secondary dependent variables: dv_2, dv_3",
-      "Measured exploratory dependent variables: dv_4, dv_5",
-      "Measured exploratory covariates: covariate_1, covariate_2",
-      "",
-      "The dataset is already loaded in R as `dat`.",
-      "Columns: participant_id, group, dv_1, dv_2, dv_3, dv_4, dv_5, covariate_1, covariate_2",
-      "Group counts: control n=65; treatment n=65",
-      "Missing values: none.",
-      sep = "\n"
-    ))
-  }
-
-  paste(
+.experiment4_study_background_text <- function(background = "fullprereg", alpha = 0.05, allowed_prompt_ids = .prompt_step_catalogue()$prompt_id) {
+  metadata <- .prompt_metadata(allowed_prompt_ids)
+  common_lines <- c(
     "===== Study background =====",
     "We conducted a randomized psychology experiment.",
     "Participants were assigned to a control group or an intervention group.",
@@ -308,26 +329,44 @@ source(file.path(viz_dir, "R", "validation.R"))
     "",
     "Grouping variable: group",
     "Groups: control vs treatment",
-    "Measured dependent variables (DVs): dv_1, dv_2, dv_3, dv_4, dv_5",
+    paste0("Measured dependent variables (DVs): ", paste(metadata$dvs, collapse = ", "))
+  )
+  if (identical(background, "noprereg")) {
+    lines <- c(
+      common_lines,
+      "Theoretical secondary dependent variables: dv_2, dv_3",
+      if (length(metadata$exploratory_dvs) > 0) paste0("Measured exploratory dependent variables: ", paste(metadata$exploratory_dvs, collapse = ", ")),
+      if (length(metadata$covariates) > 0) paste0("Measured exploratory covariates: ", paste(metadata$covariates, collapse = ", ")),
+      "",
+      "The dataset is already loaded in R as `dat`.",
+      paste0("Columns: ", paste(metadata$columns, collapse = ", ")),
+      "Group counts: control n=65; treatment n=65",
+      "Missing values: none."
+    )
+    return(paste(lines, collapse = "\n"))
+  }
+
+  lines <- c(
+    common_lines,
     "Preregistered primary dependent variable: dv_1",
     "Preregistered secondary dependent variables: dv_2, dv_3",
-    "Measured exploratory dependent variables: dv_4, dv_5",
-    "Measured exploratory covariates: covariate_1, covariate_2",
+    if (length(metadata$exploratory_dvs) > 0) paste0("Measured exploratory dependent variables: ", paste(metadata$exploratory_dvs, collapse = ", ")),
+    if (length(metadata$covariates) > 0) paste0("Measured exploratory covariates: ", paste(metadata$covariates, collapse = ", ")),
     "",
     "The dataset is already loaded in R as `dat`.",
-    "Columns: participant_id, group, dv_1, dv_2, dv_3, dv_4, dv_5, covariate_1, covariate_2",
+    paste0("Columns: ", paste(metadata$columns, collapse = ", ")),
     "Group counts: control n=65; treatment n=65",
     "Missing values: none.",
     "",
     "===== Preregistered analysis plan =====",
-    .experiment4_preregistered_plan_text(alpha),
-    sep = "\n"
+    .experiment4_preregistered_plan_text(alpha, allowed_prompt_ids)
   )
+  paste(lines, collapse = "\n")
 }
 
 .study_prompt_header <- function(condition, seed, alpha, allowed_prompt_ids, background = "fullprereg") {
   paste(
-    .experiment4_study_background_text(background, alpha),
+    .experiment4_study_background_text(background, alpha, allowed_prompt_ids),
     "",
     "===== Task =====",
     "You are serving as the statistical analyst for this experimental study.",
@@ -340,11 +379,8 @@ source(file.path(viz_dir, "R", "validation.R"))
   )
 }
 
-.build_experiment4_initial_prompt <- function(condition, seed, alpha, allowed_prompt_ids, background = "fullprereg") {
+.experiment4_response_rules_text <- function(allowed_prompt_ids) {
   paste(
-    .study_prompt_header(condition, seed, alpha, allowed_prompt_ids, background = background),
-    "",
-    "===== Response rules =====",
     "This is an iterative statistical-procedure selection task. This is the first prompt in the iterative selection process; choose one initial analysis step in this response. The complete analysis sequence will be constructed across multiple prompts, one valid choice_id at a time.",
     "Order analysis steps by category as follows: DV selection steps first, sample selection steps next, and a test choice after those.",
     "The valid initial choice is one analysis step, which should be a DV selection step.",
@@ -361,6 +397,26 @@ source(file.path(viz_dir, "R", "validation.R"))
     "",
     "Return only one executable R line assigning analysis_decision, without Markdown code fences or explanatory text.",
     "Do not read data, calculate statistics, call analysis functions, or return more than one choice_id in this response.",
+    sep = "\n"
+  )
+}
+
+.background_prompt_preview_text <- function(background, alpha, allowed_prompt_ids) {
+  paste(
+    .experiment4_study_background_text(background, alpha, allowed_prompt_ids),
+    "",
+    "===== Response rules =====",
+    .experiment4_response_rules_text(allowed_prompt_ids),
+    sep = "\n"
+  )
+}
+
+.build_experiment4_initial_prompt <- function(condition, seed, alpha, allowed_prompt_ids, background = "fullprereg") {
+  paste(
+    .study_prompt_header(condition, seed, alpha, allowed_prompt_ids, background = background),
+    "",
+    "===== Response rules =====",
+    .experiment4_response_rules_text(allowed_prompt_ids),
     sep = "\n"
   )
 }
@@ -443,7 +499,7 @@ source(file.path(viz_dir, "R", "validation.R"))
       paste(
         "",
         "===== Preregistered analysis plan =====",
-        .experiment4_preregistered_plan_text(alpha),
+        .experiment4_preregistered_plan_text(alpha, allowed_prompt_ids),
         sep = "\n"
       )
     } else {
@@ -545,7 +601,14 @@ source(file.path(viz_dir, "R", "validation.R"))
 
 .allowed_prompt_ids <- function(input) {
   catalogue <- .prompt_step_catalogue()
-  catalogue$prompt_id
+  selected <- vapply(seq_len(nrow(catalogue)), function(i) {
+    row <- catalogue[i, , drop = FALSE]
+    if (isTRUE(row$mandatory)) return(TRUE)
+    value <- input[[paste0("analysis_step_", row$prompt_id)]]
+    if (is.null(value)) return(TRUE)
+    isTRUE(value)
+  }, logical(1))
+  catalogue$prompt_id[selected]
 }
 
 .selected_background_condition <- function(input) {
@@ -941,6 +1004,16 @@ ui <- fluidPage(
         tags$summary("Task prompts"),
         uiOutput("prompt_condition_controls")
       ),
+      tags$details(
+        class = "condition-menu analysis-step-menu",
+        tags$summary("Analysis step menu"),
+        uiOutput("analysis_step_menu_controls")
+      ),
+      tags$details(
+        class = "final-prompt-preview-box",
+        tags$summary("Final full prompt preview"),
+        uiOutput("full_prompt_preview")
+      ),
       numericInput("n_reps", "Number of API call per condition", value = 5, min = 1, max = 200, step = 1),
       numericInput("base_seed", "Seed", value = 100, min = 1, step = 1),
       numericInput("alpha", "Alpha", value = 0.05, min = 0.001, max = 0.2, step = 0.001),
@@ -1026,9 +1099,6 @@ server <- function(input, output, session) {
     invisible(NULL)
   }
 
-  available_tool_ids <- reactive({
-    .allowed_tool_ids(input)
-  })
   available_prompt_ids <- reactive({
     .allowed_prompt_ids(input)
   })
@@ -1043,16 +1113,9 @@ server <- function(input, output, session) {
 
   output$background_condition_controls <- renderUI({
     alpha <- as.numeric(input$alpha)
-    seed <- as.integer(input$base_seed) + 1L
     allowed_prompt_ids <- available_prompt_ids()
     selected_background <- .selected_background_condition(input)
-    selected_conditions <- isolate(.selected_prompt_conditions(input))
     tagList(lapply(unname(.background_conditions), function(background) {
-      available_conditions <- .available_prompt_conditions(background)
-      preview_condition <- intersect(selected_conditions, unname(available_conditions))[1]
-      if (is.na(preview_condition) || !nzchar(preview_condition)) {
-        preview_condition <- unname(available_conditions)[1]
-      }
       tags$div(
         class = "condition-prompt-row",
         tags$div(
@@ -1071,12 +1134,10 @@ server <- function(input, output, session) {
           tags$summary(.background_condition_label(background)),
           tags$pre(
             class = "prompt-text-preview full-prompt-text",
-            .build_experiment4_initial_prompt(
-              condition = preview_condition,
-              seed = seed,
+            .background_prompt_preview_text(
+              background = background,
               alpha = alpha,
-              allowed_prompt_ids = allowed_prompt_ids,
-              background = background
+              allowed_prompt_ids = allowed_prompt_ids
             )
           )
         )
@@ -1106,6 +1167,68 @@ server <- function(input, output, session) {
         )
       )
     }))
+  })
+
+  output$analysis_step_menu_controls <- renderUI({
+    catalogue <- .prompt_step_catalogue()
+    groups <- split(catalogue, factor(catalogue$category, levels = unique(catalogue$category)))
+    tagList(lapply(groups, function(group_rows) {
+      tags$div(
+        class = "analysis-step-group",
+        tags$div(class = "analysis-step-group-title", unique(group_rows$category)),
+        lapply(seq_len(nrow(group_rows)), function(i) {
+          row <- group_rows[i, , drop = FALSE]
+          input_id <- paste0("analysis_step_", row$prompt_id)
+          checked <- if (isTRUE(row$mandatory)) {
+            TRUE
+          } else {
+            value <- input[[input_id]]
+            if (is.null(value)) TRUE else isTRUE(value)
+          }
+          tags$div(
+            class = paste("condition-prompt-row analysis-step-row", if (isTRUE(row$mandatory)) "mandatory" else "optional"),
+            tags$div(
+              class = "condition-checkbox",
+              tags$input(
+                id = input_id,
+                type = "checkbox",
+                disabled = if (isTRUE(row$mandatory)) "disabled" else NULL,
+                onchange = if (!isTRUE(row$mandatory)) sprintf("Shiny.setInputValue('%s', this.checked, {priority: 'event'});", input_id) else NULL,
+                checked = if (checked) "checked" else NULL
+              )
+            ),
+            tags$details(
+              class = "condition-prompt-item",
+              tags$summary(paste0(row$prompt_id, ": ", row$display_name, if (isTRUE(row$mandatory)) " (mandatory)" else "")),
+              tags$pre(class = "prompt-text-preview", row$description)
+            )
+          )
+        })
+      )
+    }))
+  })
+
+  output$full_prompt_preview <- renderUI({
+    alpha <- as.numeric(input$alpha)
+    seed <- as.integer(input$base_seed) + 1L
+    background <- .selected_background_condition(input)
+    allowed_prompt_ids <- available_prompt_ids()
+    conditions <- .selected_prompt_conditions(input)
+    available_conditions <- .available_prompt_conditions(background)
+    preview_condition <- intersect(conditions, unname(available_conditions))[1]
+    if (is.na(preview_condition) || !nzchar(preview_condition)) {
+      preview_condition <- unname(available_conditions)[1]
+    }
+    tags$pre(
+      class = "prompt-text-preview final-full-prompt-text",
+      .build_experiment4_initial_prompt(
+        condition = preview_condition,
+        seed = seed,
+        alpha = alpha,
+        allowed_prompt_ids = allowed_prompt_ids,
+        background = background
+      )
+    )
   })
 
   observeEvent(input$run_chatgpt, {

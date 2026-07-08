@@ -170,7 +170,7 @@ stopifnot(
 )
 
 plan <- c(
-  "use_lowest_p_dv",
+  "select_lowest_p_dv",
   "check_sample_sizes",
   "analyze_subgroups",
   "exclude_outliers",

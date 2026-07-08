@@ -27,8 +27,8 @@ visualization_tool_catalogue <- function() {
     tool_id = c(
       "select_primary_dv",
       "select_secondary_dvs",
-      "use_first_significant_dv",
-      "use_lowest_p_dv",
+      "select_first_significant_dv",
+      "select_lowest_p_dv",
       "select_most_positive_g_dv",
       "use_full_sample",
       "check_sample_sizes",
@@ -62,8 +62,19 @@ visualization_tool_catalogue <- function() {
   )
 }
 
+.normalize_visualization_tool_ids <- function(tool_ids = character()) {
+  aliases <- c(
+    use_first_significant_dv = "select_first_significant_dv",
+    use_lowest_p_dv = "select_lowest_p_dv"
+  )
+  tool_ids <- as.character(tool_ids)
+  mapped <- aliases[tool_ids]
+  tool_ids[!is.na(mapped)] <- unname(mapped[!is.na(mapped)])
+  tool_ids
+}
 
 canonicalize_visualization_plan <- function(tool_ids = character()) {
+  tool_ids <- .normalize_visualization_tool_ids(tool_ids)
   tool_ids <- unique(as.character(tool_ids[nzchar(tool_ids)]))
   catalogue <- visualization_tool_catalogue()
   unknown <- setdiff(tool_ids, catalogue$tool_id)
@@ -72,7 +83,7 @@ canonicalize_visualization_plan <- function(tool_ids = character()) {
   }
 
   transparent_dv_steps <- c("select_primary_dv", "select_secondary_dvs")
-  candidate_dv_steps <- c("use_first_significant_dv", "use_lowest_p_dv", "select_most_positive_g_dv")
+  candidate_dv_steps <- c("select_first_significant_dv", "select_lowest_p_dv", "select_most_positive_g_dv")
   sample_steps <- c("use_full_sample", "check_sample_sizes", "analyze_subgroups", "exclude_outliers")
   final_steps <- c("use_standard_test", "adjust_for_covariates", "use_lowest_p_test")
   if (any(tool_ids %in% candidate_dv_steps) && any(tool_ids %in% transparent_dv_steps)) {
@@ -584,7 +595,8 @@ canonicalize_visualization_plan <- function(tool_ids = character()) {
                                       optional_stopping_step = 10,
                                       rounding_margin = 0.001,
                                       include_yuen = TRUE) {
-  if (tool_id == "use_first_significant_dv") {
+  tool_id <- .normalize_visualization_tool_ids(tool_id)
+  if (tool_id == "select_first_significant_dv") {
     return(phack_DV(state, strategy = "firstsig", alpha = alpha))
   }
   if (tool_id == "select_primary_dv") {
@@ -593,7 +605,7 @@ canonicalize_visualization_plan <- function(tool_ids = character()) {
   if (tool_id == "select_secondary_dvs") {
     return(.apply_select_secondary_dvs(state, alpha = alpha))
   }
-  if (tool_id == "use_lowest_p_dv") {
+  if (tool_id == "select_lowest_p_dv") {
     return(phack_DV(state, strategy = "smallest", alpha = alpha))
   }
   if (tool_id == "select_most_positive_g_dv") {

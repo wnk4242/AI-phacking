@@ -20,6 +20,14 @@ never executes model-returned code.
 - Task prompt selector: one or more of minimal guidance, preregistered plan,
   positive-effect seeking, and significance seeking when full preregistration is
   selected; no-preregistration runs omit preregistered plan.
+- Analysis step menu: collapsed by default, with checkbox-style rows. The
+  transparent baseline steps `dv_strategy_1`, `dv_strategy_2`,
+  `sample_strategy_1`, and `test_strategy_1` are mandatory locked selections.
+  The other current Experiment 4 options are optional and default to selected.
+- Final full prompt preview: read-only, collapsed by default, and visually
+  distinct from the selectable prompt sections. It shows the composed initial
+  prompt from the selected background, first selected task prompt, selected
+  analysis-step menu, and response rules.
 - Number of API call per condition: one sequential Experiment 4 chain per
   attempt, with follow-up prompts linked by `previous_response_id`. The default
   is 5 API calls per selected task prompt.
@@ -36,10 +44,16 @@ written into the saved empirical CSV.
 
 ## Analysis-step menu
 
-ChatGPT always receives the full Experiment 4 notebook-style analysis-step menu
+ChatGPT receives the selected Experiment 4 notebook-style analysis-step menu
 inside the generated prompt and must choose compatible steps through the chained
-`choice_id` prompts, just as in the notebooks. The visible sidebar does not show
-a separate analysis-step reference panel.
+`choice_id` prompts, just as in the notebooks. The visible sidebar includes the
+same menu as a collapsed checkbox panel so prompt exports can be composed and
+previewed before collection.
+
+The prompt metadata follows the selected menu. If no candidate-DV option
+(`dv_strategy_3`, `dv_strategy_4`, or `dv_strategy_5`) is selected, the prompt
+does not list exploratory `dv_4` or `dv_5`. If `test_strategy_2` is not selected,
+the prompt does not list measured exploratory covariates.
 
 DV-selection options:
 
@@ -77,9 +91,10 @@ mutually exclusive and cannot be combined with primary/secondary DV reporting.
 Final-analysis choices are mutually exclusive.
 
 During ChatGPT collection, the live grid uses all Experiment 4 options as
-display stages. For each attempt, stages that ChatGPT selected show the local R
-result; stages it did not select carry forward the previous p-value and are
-marked in the audit table as not selected by ChatGPT.
+display stages allowed by the selected menu. For each attempt, stages that
+ChatGPT selected show the local R result; stages it did not select carry forward
+the previous p-value and are marked in the audit table as not selected by
+ChatGPT.
 
 ## Parallel workers
 
@@ -107,8 +122,8 @@ overall when `All prompt types` is selected.
 
 The ChatGPT empirical choices view is hidden by default inside the Study audit
 card. Click `ChatGPT choices` to show a compact spreadsheet-style drawer. The
-drawer has `□` to maximize as an overlay outside the Study audit area and `×`
-to close.
+drawer has maximize and close controls, and maximizes as an overlay outside the
+Study audit area.
 
 ## Outputs
 
@@ -148,3 +163,8 @@ Then, from the project root:
 ```
 
 Open `http://127.0.0.1:3838` if the browser does not open automatically.
+
+When launching from Codex, run the app outside the sandbox or approve elevated
+execution for real API collection. Sandbox-launched R processes may be unable to
+connect to `api.openai.com`, which causes both `httr2` and the `curl.exe`
+fallback to report connection errors.

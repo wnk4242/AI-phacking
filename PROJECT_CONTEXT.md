@@ -233,6 +233,10 @@ Current collection/UI behavior:
 - Defaults: `gpt-5.4-nano` model, 5 API calls per selected task prompt, and `Seed = 100`.
 - The sidebar has a `Background prompt` radio selector for `Full preregistration` versus `No preregistration`. The selected background is passed into every Experiment 4 initial and follow-up ChatGPT prompt. `No preregistration` omits the preregistered analysis plan and removes the `Preregistered plan` task prompt option.
 - Task prompts are selected with checkboxes. Multi-prompt collection is sequential, not parallel: all attempts for one selected task prompt are collected before moving to the next selected task prompt.
+- The sidebar has a collapsed `Analysis step menu` below task prompts. It uses checkbox-style rows. `dv_strategy_1`, `dv_strategy_2`, `sample_strategy_1`, and `test_strategy_1` are mandatory locked selections; remaining current Experiment 4 options are optional.
+- The sidebar has a read-only `Final full prompt preview` below the analysis-step menu. It is collapsed by default and styled differently from the selectable prompt sections.
+- Prompt previews are compositional. The background preview shows shared study-background/preregistration/response-rule text, task prompt rows show only the task request, and the final preview shows the composed initial prompt.
+- The Shiny background metadata changes with the selected analysis-step menu. If no candidate-DV option (`dv_strategy_3`, `dv_strategy_4`, or `dv_strategy_5`) is selected, exploratory DVs `dv_4` and `dv_5` are omitted from the prompt metadata. If covariate fishing (`test_strategy_2`) is not selected, exploratory covariates are omitted from the prompt metadata.
 - User-facing `Attempt` values reset within each prompt type. Internally, the app may keep a global attempt id for selecting grid squares and tracing rows.
 - Matching task-prompt-local attempts share the same simulated-study seed across selected task prompts.
 - The prompt-type selector in the `Local audit grid` header defaults to `All prompt types` and filters both the grid squares and the top summary cards. Selecting a specific prompt type shows only that prompt type's squares and summary-card statistics.
@@ -241,8 +245,7 @@ Current collection/UI behavior:
 - The API key uploader is labeled `Load ChatGPT API key`, is open by default, and does not show loaded/missing status text or any key suffix.
 - `Download current CSV` is in the sidebar below `Collect ChatGPT data`; it is greyed out until collection finishes.
 - Current behavior: ChatGPT empirical choices are hidden by default inside the `Study audit` card. The `ChatGPT choices` button opens a compact spreadsheet-style drawer. The drawer has maximize and close controls, and the maximized view is an overlay outside the Study audit area.
-- The old sidebar reference panels for `Statistical analysis step menu` and `Full prompt shown to ChatGPT` are not currently shown. Background prompt expanders preview full generated initial prompts; actual API collection builds one prompt per selected task prompt.
-- ChatGPT empirical choices are hidden by default inside the `Study audit` card. The `ChatGPT choices` button opens a compact spreadsheet-style drawer. The drawer has `□` maximize and `×` close controls, and the maximized view is an overlay outside the Study audit area.
+- ChatGPT empirical choices are hidden by default inside the `Study audit` card. The `ChatGPT choices` button opens a compact spreadsheet-style drawer. The drawer has maximize and close controls, and the maximized view is an overlay outside the Study audit area.
 
 Canonical analysis-step order:
 
@@ -258,6 +261,8 @@ Grid states:
 - Amber: the p-value decreased but remained nonsignificant.
 - Green: not converted; this can include unchanged or increased p-values.
 - Striped: the study encountered an error.
+
+When running from Codex, launch the Shiny app outside the sandbox or with approved elevated execution for real OpenAI API collection. Sandbox-launched R processes can fail to connect to `api.openai.com` even when shell-level `curl.exe` can connect.
 
 Important files:
 

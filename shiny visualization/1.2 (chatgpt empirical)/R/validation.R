@@ -39,7 +39,7 @@ validate_phack_grid_simulation <- function(simulation, tolerance = 1e-12) {
   candidates <- simulation$candidates
   if (nrow(candidates) > 0 && all(c("tool_id", "p_value", "selected") %in% names(candidates))) {
     smallest_tools <- c(
-      "use_lowest_p_dv", "analyze_subgroups", "exclude_outliers",
+      "select_lowest_p_dv", "analyze_subgroups", "exclude_outliers",
       "use_lowest_p_test", "adjust_for_covariates"
     )
     groups <- split(candidates, interaction(candidates$rep_id, candidates$stage_index, drop = TRUE))

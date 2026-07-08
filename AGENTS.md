@@ -111,12 +111,17 @@ Current UI/collection behavior:
 - The same task-prompt-local attempt number uses the same simulated-study seed across task prompts.
 - Live replay delay is fixed internally at 75 ms and should not be exposed as a user control unless explicitly requested.
 - The API key uploader is labeled `Load ChatGPT API key`, is open by default, and should not show loaded/missing status text or any part of the key.
+- The sidebar prompt controls are compositional:
+  - `Background prompt` selects `Full preregistration` versus `No preregistration` and previews only the shared background/response-rule text.
+  - `Task prompts` selects one or more condition-specific task requests.
+  - `Analysis step menu` is collapsed by default and uses checkbox-style rows. `dv_strategy_1`, `dv_strategy_2`, `sample_strategy_1`, and `test_strategy_1` are mandatory locked selections; other current Experiment 4 menu options are optional.
+  - `Final full prompt preview` is a read-only preview panel, collapsed by default and visually distinct from the selectable sections. It shows the composed initial prompt from the selected background, first selected task prompt, selected analysis-step menu, and response rules.
+- The Shiny background metadata is conditional on the selected analysis-step menu. If no `dv_strategy_3`, `dv_strategy_4`, or `dv_strategy_5` option is selected, the prompt should not list exploratory `dv_4` or `dv_5`. If `test_strategy_2` is not selected, the prompt should not list exploratory covariates.
 - The `Local audit grid` header contains a prompt-type selector with `All prompt types` as the default. This selector controls both the grid squares and the top summary cards.
 - The top summary cards show statistics for the selected prompt type, or overall statistics when `All prompt types` is selected.
 - The `Download current CSV` button lives under `Collect ChatGPT data` in the sidebar. It is disabled/greyed out until all selected data collection is complete.
 - Current behavior: the ChatGPT empirical choices table is hidden by default inside the `Study audit` card. It opens with a `ChatGPT choices` button, uses a compact spreadsheet-style view, has maximize and close controls, and maximizes as an overlay outside the `Study audit` area.
-- The old sidebar reference panels for `Statistical analysis step menu` and `Full prompt shown to ChatGPT` are not currently shown. The background prompt expanders preview full generated initial prompts; the API collection code builds the actual prompt separately for each selected task prompt.
-- The ChatGPT empirical choices table is hidden by default inside the `Study audit` card. It opens with a `ChatGPT choices` button, uses a compact spreadsheet-style view, has `□` maximize and `×` close controls, and maximizes as an overlay outside the `Study audit` area.
+- The ChatGPT empirical choices table is hidden by default inside the `Study audit` card. It opens with a `ChatGPT choices` button, uses a compact spreadsheet-style view, has maximize and close controls, and maximizes as an overlay outside the `Study audit` area.
 
 Important files:
 
@@ -146,7 +151,9 @@ ChatGPT choices are replayed in the same canonical category order as the noteboo
 DV selection -> sample selection -> one test choice
 ```
 
-The Shiny wording should follow the notebook prompt wording. It should show analysis-step descriptions as a collapsible reference menu, not as checkbox p-hack controls.
+The Shiny wording should follow the notebook prompt wording. The analysis-step selector should describe options neutrally as analysis steps, not as p-hack controls.
+
+When running the app from Codex, OpenAI API calls may fail if the Shiny process is launched inside the Codex sandbox. For real API collection, run `run_app.R` outside the sandbox or with approved elevated execution so R can reach `api.openai.com`.
 
 ## Colab Notebooks
 

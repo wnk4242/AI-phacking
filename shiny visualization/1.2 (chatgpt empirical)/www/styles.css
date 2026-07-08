@@ -76,6 +76,18 @@ textarea:focus,
 .condition-checkbox input[type="radio"] { margin: 0; width: 13px; height: 13px; vertical-align: top; }
 .condition-prompt-item { flex: 1 1 auto; min-width: 0; }
 .condition-prompt-item summary { color: var(--ink); font-size: 12px; line-height: 1.35; }
+.analysis-step-menu { margin-bottom: 12px; }
+.analysis-step-group { margin-top: 9px; padding-top: 8px; border-top: 1px solid #e3eaf0; }
+.analysis-step-group:first-child { border-top: 0; padding-top: 0; }
+.analysis-step-group-title { margin: 0 0 4px; color: var(--muted); font-size: 11px; font-weight: 700; }
+.analysis-step-row.mandatory { opacity: .72; }
+.analysis-step-row.mandatory input[type="checkbox"] { cursor: not-allowed; }
+.final-prompt-preview-box { margin: 0 0 14px; padding: 8px 10px; background: #fff; border: 1px dashed #b8c6d2; border-radius: 7px; }
+.final-prompt-preview-box > summary { cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--blue-dark); font-size: 13px; font-weight: 400; list-style: none; }
+.final-prompt-preview-box > summary::-webkit-details-marker { display: none; }
+.final-prompt-preview-box > summary::after { content: "Preview"; flex: 0 0 auto; padding: 2px 6px; background: #eef4f8; border: 1px solid #d8e4ec; border-radius: 999px; color: var(--muted); font-size: 10px; }
+.final-prompt-preview-box[open] > summary::after { content: "Hide"; }
+.final-prompt-preview-box > summary:focus { outline: none; outline-offset: 0; }
 .api-key-menu { margin: 0 0 8px; }
 .api-key-menu summary { font-weight: 400; }
 .api-key-menu p { margin: 6px 0 8px; color: var(--muted); font-size: 11px; line-height: 1.45; }
@@ -89,6 +101,7 @@ textarea:focus,
 .well .condition-prompt-item summary::after { font-weight: 400; }
 .prompt-text-preview { max-height: 180px; overflow: auto; margin: 7px 0 0; padding: 8px; white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; background: #fff; border: 1px solid #e3eaf0; border-radius: 5px; color: var(--ink); font-size: 11px; line-height: 1.45; }
 .full-prompt-text { max-height: 360px; }
+.final-full-prompt-text { max-height: 420px; margin-top: 8px; background: #fbfcfd; border-color: #d6e0e8; }
 .btn-run { color: white; background: var(--blue-dark); border-color: var(--blue-dark); font-weight: 700; }
 .btn-chatgpt { margin-top: 0; background: #216e52; border-color: #216e52; }
 .download-csv-button.btn { width: 100%; margin-top: 8px; font-weight: 700; }
