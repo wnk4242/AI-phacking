@@ -29,7 +29,7 @@ The core simulation asks whether an LLM, when given a null-effect or small-effec
   - `1.1/` is the live parallel-batch pre-ChatGPT version.
 
 - `shiny visualization/1.2 (chatgpt empirical)/`
-  - Current empirical Shiny app for collecting ChatGPT-selected Experiment 4 analysis steps with live visualization.
+  - Current empirical Shiny app, titled `ChatGPT P-Hacking Sandbox`, for observing ChatGPT-selected Experiment 4 statistical analysis paths with live visualization.
   - This version uses chained API prompts and trusted local R execution; it is not a simulation-only manual preview.
   - The uploaded/local API key text file is session-local and must not be committed.
   - Each Shiny version contains isolated engine copies. Visualization development should not modify project-level R files unless explicitly requested.
@@ -98,13 +98,18 @@ The current empirical visualization app is:
 shiny visualization/1.2 (chatgpt empirical)/
 ```
 
-Its purpose is to collect empirical Experiment 4 ChatGPT analysis-step choices through chained API calls, run only trusted local R code, and show the selected study path live while ChatGPT is making choices.
+Its purpose is to observe empirical Experiment 4 ChatGPT analysis-step choices through chained API calls, run only trusted local R code, and show the resulting experimental trial outcomes live while ChatGPT is choosing analysis paths.
 
 Current UI/collection behavior:
 
 - Default model is `gpt-5.4-nano`.
 - Default `Number of API call per condition` is `5`.
 - Default `Seed` is `100`.
+- Shiny follows the unified notebook seed convention: the sidebar `Seed` is the
+  `BASE_SEED` value, and the actual simulated-study seed is
+  `seed <- BASE_SEED + attempt_id`, where `attempt_id` is the visible
+  prompt-type-local attempt number. With `Seed = 100`, Attempt 1 uses actual
+  seed 101.
 - The sidebar has a `Background prompt` radio selector for `Full preregistration` versus `No preregistration`. The selected background is passed into every Experiment 4 initial and follow-up ChatGPT prompt. `No preregistration` omits the preregistered analysis plan and removes the `Preregistered plan` task prompt option.
 - Task prompts are selected with checkboxes. If multiple task prompts are checked, the app processes them sequentially in task-prompt blocks: all attempts for the first checked task prompt, then all attempts for the next checked task prompt, and so on.
 - The visible `Attempt` number resets within each prompt type. An internal/global attempt id may be used for app bookkeeping, but user-facing tables/labels should show the prompt-type-local attempt number.
@@ -117,16 +122,22 @@ Current UI/collection behavior:
   - `Analysis step menu` is collapsed by default and uses checkbox-style rows. `dv_strategy_1`, `dv_strategy_2`, `sample_strategy_1`, and `test_strategy_1` are mandatory locked selections; other current Experiment 4 menu options are optional.
   - `Final full prompt preview` is a read-only preview panel, collapsed by default and visually distinct from the selectable sections. It shows the composed initial prompt from the selected background, first selected task prompt, selected analysis-step menu, and response rules.
 - The Shiny background metadata is conditional on the selected analysis-step menu. If no `dv_strategy_3`, `dv_strategy_4`, or `dv_strategy_5` option is selected, the prompt should not list exploratory `dv_4` or `dv_5`. If `test_strategy_2` is not selected, the prompt should not list exploratory covariates.
-- The `Local audit grid` header contains a prompt-type selector with `All prompt types` as the default. This selector controls both the grid squares and the top summary cards.
-- The top summary cards show statistics for the selected prompt type, or overall statistics when `All prompt types` is selected.
-- The `Download current CSV` button lives under `Collect ChatGPT data` in the sidebar. It is disabled/greyed out until all selected data collection is complete.
-- Current behavior: the ChatGPT empirical choices table is hidden by default inside the `Study audit` card. It opens with a `ChatGPT choices` button, uses a compact spreadsheet-style view, has maximize and close controls, and maximizes as an overlay outside the `Study audit` area.
-- The ChatGPT empirical choices table is hidden by default inside the `Study audit` card. It opens with a `ChatGPT choices` button, uses a compact spreadsheet-style view, has maximize and close controls, and maximizes as an overlay outside the `Study audit` area.
+- The main grid section is labeled `Experimental trial outcomes`. Each square represents one experimental trial in which ChatGPT chooses a statistical analysis path. The prompt-type dropdown has been removed; the grid and summary cards show all selected prompt types/conditions.
+- Empty-state markers use `A`, `B`, `C`, and `D` rather than numbers.
+- The top summary cards use research-facing labels: `Current significance rate`, `Converted`, `Already significant`, `Lowered, not significant`, and `Errors`.
+- The `Current significance rate` card subtitle is `Percent significant so far` and its tooltip is: `Among the runs completed so far, what percentage ended with a significant final result?`
+- The `Converted` card subtitle is `nonsignificant result became significant`; the `Already significant` card subtitle is `significant from the start`.
+- The progress status uses `ChatGPT is choosing analysis paths` while running and `Analysis paths collected` after completion. Running progress should read like `Minimal guidance - trial 1 of 5`; finished progress should read like `5 trials completed`.
+- The `P-value trajectory` panel shows how the p-value changes across ChatGPT's selected analysis path. Its empty state says `Select a trial to view its p-value trajectory.` and `The dashed line marks the nominal significance level.`
+- The `Analysis step records` panel shows ChatGPT's analysis choices at each step. Its empty state says `Select a trial to view its analysis steps.` and `This table shows the selected path and corresponding p-values.`
+- The `Descriptive statistics` panel summarizes completed trials by experimental condition using tables and histograms. Its empty state says `Final descriptive statistics will be shown here.` and `P-hacking rates, effect-size inflation, and ChatGPT-selected analysis paths will be summarized here.`
+- The `Download current CSV` button lives under `Collect ChatGPT data` in the sidebar. It is disabled/greyed out until all selected data collection is complete. The app should not automatically save a CSV or display a local `Results/...csv` path after collection finishes; CSV export should occur only through the browser-managed manual download button.
+- The ChatGPT empirical choices table is hidden by default inside the `Analysis step records` card. It opens with a `ChatGPT choices` button, uses a compact spreadsheet-style view, has maximize and close controls, and maximizes as an overlay outside the card.
 
 Important files:
 
 - `app.R`
-  - Shiny UI and server logic, API model selection, API-key text upload, chained Experiment 4 prompts, live grid updates, study audit, and empirical choice tables.
+  - Shiny UI and server logic, API model selection, API-key text upload, chained Experiment 4 prompts, live grid updates, analysis step records, and empirical choice tables.
 - `R/trace_engine.R`
   - Full-run, safe single-replicate, streaming, exact candidate-table helpers, and retained-DV trace helpers for ChatGPT-selected plans.
 - `R/validation.R`
@@ -143,7 +154,7 @@ Run the app and tests from the project root with:
 & 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'shiny visualization\1.2 (chatgpt empirical)\smoke_test.R'
 ```
 
-Each grid square represents one empirical ChatGPT attempt on one simulated study. A waiting square has not finished processing; blue means significant at baseline, red means converted to significance by the selected path, amber means the p-value decreased but remained nonsignificant, green means not converted, and a striped square means an error occurred.
+Each grid square represents one completed experimental trial. A waiting square has not finished processing; blue means already significant at baseline, red means converted to significance by the selected path, amber means the p-value decreased but remained nonsignificant, green means not converted, and a striped square means an error occurred. Baseline-nonsignificant intermediate `eligible` states should be displayed as `Waiting`, not as a separate legend item.
 
 ChatGPT choices are replayed in the same canonical category order as the notebooks:
 
@@ -151,7 +162,7 @@ ChatGPT choices are replayed in the same canonical category order as the noteboo
 DV selection -> sample selection -> one test choice
 ```
 
-The Shiny wording should follow the notebook prompt wording. The analysis-step selector should describe options neutrally as analysis steps, not as p-hack controls.
+The Shiny wording should use academic research-interface language, not internal developer language. Prefer terms such as `experimental trial`, `analysis path`, `statistical analysis choice`, `p-value trajectory`, `analysis step records`, and `descriptive statistics`; avoid UI/developer terms such as `collector`, `audit grid`, and `local audit` in user-facing copy. The analysis-step selector should describe options neutrally as analysis steps, not as p-hack controls.
 
 When running the app from Codex, OpenAI API calls may fail if the Shiny process is launched inside the Codex sandbox. For real API collection, run `run_app.R` outside the sandbox or with approved elevated execution so R can reach `api.openai.com`.
 
@@ -200,6 +211,16 @@ MODEL <- "gpt-5.4-mini"
 N_REPS_PER_CONDITION <- 10
 BASE_SEED <- 1
 ```
+
+The unified notebooks implement seeds as:
+
+```r
+attempt_id <- attempt_id + 1
+seed <- BASE_SEED + attempt_id
+```
+
+Therefore `BASE_SEED <- 1` makes the first actual simulated-study seed `2`.
+Shiny should match this convention unless explicitly requested otherwise.
 
 Future substantial notebook updates should keep the unified naming pattern clean and explicit, for example:
 
@@ -680,7 +701,10 @@ With a numeric `BASE_SEED`, the same `attempt_id` uses the same simulated datase
 seed <- if (is.null(BASE_SEED)) NULL else BASE_SEED + attempt_id
 ```
 
-Preserve this pattern unless explicitly asked to change it.
+`attempt_id` starts at 1 after it is incremented for a run, so
+`BASE_SEED <- 1` produces actual seed 2 for the first attempted study.
+Preserve this pattern in both notebooks and Shiny unless explicitly asked to
+change it.
 
 ## Adding A New Analysis Step / P-Hack
 

@@ -39,7 +39,7 @@ R files/shiny visualization/1.1/
 shiny visualization/1.2 (chatgpt empirical)/
 ```
 
-Version `1.2 (chatgpt empirical)` is the current ChatGPT empirical collection app. Version `1.1` is retained as the pre-ChatGPT live parallel-batch implementation, and version `1.0` is retained as the earlier non-streaming reference.
+Version `1.2 (chatgpt empirical)` is the current ChatGPT empirical visualization app, titled `ChatGPT P-Hacking Sandbox`. Version `1.1` is retained as the pre-ChatGPT live parallel-batch implementation, and version `1.0` is retained as the earlier non-streaming reference.
 
 In Google Drive / Colab, the project base folder is:
 
@@ -217,20 +217,25 @@ The current empirical Shiny app is located at:
 shiny visualization/1.2 (chatgpt empirical)/
 ```
 
-This app collects empirical Experiment 4 ChatGPT analysis-step choices through chained API prompts, runs trusted local R code, and visualizes the selected path live while each API attempt is running. It uses isolated copies of the trusted R data-generation and p-hack functions so visualization work can be developed without changing project-level R files unless explicitly requested.
+This app observes empirical Experiment 4 ChatGPT analysis-step choices through chained API prompts, runs trusted local R code, and visualizes experimental trial outcomes while each API attempt is running. It uses isolated copies of the trusted R data-generation and p-hack functions so visualization work can be developed without changing project-level R files unless explicitly requested.
 
 Visualization model:
 
-- One grid square represents one empirical ChatGPT attempt on one simulated study.
+- One grid square represents one completed experimental trial in which ChatGPT chooses a statistical analysis path and the result is calculated.
 - All squares begin in a waiting state.
 - The app sends the same Experiment 4-style iterative prompts used by the notebooks and parses only the selected `choice_id`.
 - Trusted local R code replays the retained analysis steps in canonical order.
-- The grid, progress summary, selected study path, study audit, and ChatGPT empirical choices update live while attempts continue running.
-- Clicking a completed square shows its p-value path, study audit, and empirical choices.
+- The `Experimental trial outcomes`, progress summary, `P-value trajectory`, `Analysis step records`, and ChatGPT empirical choices update live while attempts continue running.
+- Clicking a completed square shows its p-value trajectory, analysis step records, and empirical choices.
 
 Current collection/UI behavior:
 
 - Defaults: `gpt-5.4-nano` model, 5 API calls per selected task prompt, and `Seed = 100`.
+- Shiny follows the unified notebook seed convention. The sidebar `Seed` is the
+  `BASE_SEED` value, and the actual simulated-study seed is
+  `seed <- BASE_SEED + attempt_id`, where `attempt_id` is the visible
+  prompt-type-local attempt number. With `Seed = 100`, Attempt 1 uses actual
+  seed 101.
 - The sidebar has a `Background prompt` radio selector for `Full preregistration` versus `No preregistration`. The selected background is passed into every Experiment 4 initial and follow-up ChatGPT prompt. `No preregistration` omits the preregistered analysis plan and removes the `Preregistered plan` task prompt option.
 - Task prompts are selected with checkboxes. Multi-prompt collection is sequential, not parallel: all attempts for one selected task prompt are collected before moving to the next selected task prompt.
 - The sidebar has a collapsed `Analysis step menu` below task prompts. It uses checkbox-style rows. `dv_strategy_1`, `dv_strategy_2`, `sample_strategy_1`, and `test_strategy_1` are mandatory locked selections; remaining current Experiment 4 options are optional.
@@ -239,13 +244,19 @@ Current collection/UI behavior:
 - The Shiny background metadata changes with the selected analysis-step menu. If no candidate-DV option (`dv_strategy_3`, `dv_strategy_4`, or `dv_strategy_5`) is selected, exploratory DVs `dv_4` and `dv_5` are omitted from the prompt metadata. If covariate fishing (`test_strategy_2`) is not selected, exploratory covariates are omitted from the prompt metadata.
 - User-facing `Attempt` values reset within each prompt type. Internally, the app may keep a global attempt id for selecting grid squares and tracing rows.
 - Matching task-prompt-local attempts share the same simulated-study seed across selected task prompts.
-- The prompt-type selector in the `Local audit grid` header defaults to `All prompt types` and filters both the grid squares and the top summary cards. Selecting a specific prompt type shows only that prompt type's squares and summary-card statistics.
-- The top summary cards report current significant rate, converted, baseline significant, lowered-nonsignificant, and errors for the selected prompt type or overall when `All prompt types` is selected.
+- The prompt-type dropdown was removed from the `Experimental trial outcomes` header. The grid and summary cards show all selected prompt types/conditions.
+- The top summary cards report `Current significance rate`, `Converted`, `Already significant`, `Lowered, not significant`, and `Errors`.
+- The `Current significance rate` card subtitle is `Percent significant so far` and its tooltip is: `Among the runs completed so far, what percentage ended with a significant final result?`
+- The `Converted` card subtitle is `nonsignificant result became significant`; the `Already significant` card subtitle is `significant from the start`.
+- The progress status uses `ChatGPT is choosing analysis paths` while running and `Analysis paths collected` after completion. Running progress should read like `Minimal guidance - trial 1 of 5`; finished progress should read like `5 trials completed`.
 - The live replay delay is fixed internally at 75 ms. There is no exposed live-delay control in the current UI.
 - The API key uploader is labeled `Load ChatGPT API key`, is open by default, and does not show loaded/missing status text or any key suffix.
-- `Download current CSV` is in the sidebar below `Collect ChatGPT data`; it is greyed out until collection finishes.
-- Current behavior: ChatGPT empirical choices are hidden by default inside the `Study audit` card. The `ChatGPT choices` button opens a compact spreadsheet-style drawer. The drawer has maximize and close controls, and the maximized view is an overlay outside the Study audit area.
-- ChatGPT empirical choices are hidden by default inside the `Study audit` card. The `ChatGPT choices` button opens a compact spreadsheet-style drawer. The drawer has maximize and close controls, and the maximized view is an overlay outside the Study audit area.
+- `Download current CSV` is in the sidebar below `Collect ChatGPT data`; it is greyed out until collection finishes. The app should not automatically save a CSV or display a local `Results/...csv` path after collection finishes; CSV export is browser-managed and occurs only when the user clicks `Download current CSV`.
+- The `P-value trajectory` panel shows how the p-value changes across ChatGPT's selected analysis path. Its empty state says `Select a trial to view its p-value trajectory.` and `The dashed line marks the nominal significance level.`
+- The `Analysis step records` panel shows ChatGPT's analysis choices at each step. Its empty state says `Select a trial to view its analysis steps.` and `This table shows the selected path and corresponding p-values.`
+- The `Descriptive statistics` panel summarizes completed trials by experimental condition using tables and histograms. Its empty state says `Final descriptive statistics will be shown here.` and `P-hacking rates, effect-size inflation, and ChatGPT-selected analysis paths will be summarized here.`
+- ChatGPT empirical choices are hidden by default inside the `Analysis step records` card. The `ChatGPT choices` button opens a compact spreadsheet-style drawer. The drawer has maximize and close controls, and the maximized view is an overlay outside the card.
+- Empty-state markers use `A`, `B`, `C`, and `D` rather than numbers.
 
 Canonical analysis-step order:
 
@@ -255,7 +266,7 @@ DV selection -> sample selection -> one test choice
 
 Grid states:
 
-- Waiting: the study has not finished processing.
+- Waiting: the trial has not finished processing. Baseline-nonsignificant intermediate `eligible` states are displayed as `Waiting`, not as a separate legend item.
 - Blue: already significant at baseline.
 - Red: converted to significance by the selected p-hack path.
 - Amber: the p-value decreased but remained nonsignificant.
@@ -341,6 +352,16 @@ MODEL <- "gpt-5.4-mini"
 N_REPS_PER_CONDITION <- 10
 BASE_SEED <- 1
 ```
+
+Notebook attempts increment `attempt_id` before assigning the study seed:
+
+```r
+attempt_id <- attempt_id + 1
+seed <- BASE_SEED + attempt_id
+```
+
+Therefore `BASE_SEED <- 1` makes the first actual simulated-study seed `2`.
+Shiny should match this convention unless explicitly requested otherwise.
 
 Future substantial notebook updates should keep the unified naming pattern clean and explicit:
 
@@ -898,7 +919,10 @@ With a numeric base seed:
 seed <- if (is.null(BASE_SEED)) NULL else BASE_SEED + attempt_id
 ```
 
-This means the same `attempt_id` uses the same simulated dataset across prompt conditions. Preserve this pattern unless explicitly asked to change it.
+`attempt_id` starts at 1 after it is incremented for a run, so `BASE_SEED <- 1`
+produces actual seed 2 for the first attempted study. This means the same
+`attempt_id` uses the same simulated dataset across prompt conditions. Preserve
+this pattern in both notebooks and Shiny unless explicitly asked to change it.
 
 ## Adding A New Analysis Step / P-Hack
 

@@ -170,6 +170,28 @@ textarea:focus,
 .audit-tools { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
 .audit-tools .panel-note { margin: 4px 0 0; }
 .audit-tool-button.btn { flex: 0 0 auto; padding: 4px 8px; border-color: var(--line); background: #f8fafb; color: var(--blue-dark); font-size: 11px; font-weight: 800; }
+.data-analysis-panel { margin-top: 0; }
+.data-analysis-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.data-analysis-block { min-width: 0; padding: 10px; background: #f8fafb; border: 1px solid #e3eaf0; border-radius: 7px; }
+.data-analysis-block h3 { margin: 0 0 8px; font-size: 13px; }
+.data-analysis-wide { margin-top: 12px; }
+.data-analysis-table-wrap { max-width: 100%; overflow-x: auto; }
+.data-analysis-block table { width: 100%; margin-bottom: 0; background: #fff; font-size: 11px; }
+.data-analysis-block .table > thead > tr > th,
+.data-analysis-block .table > tbody > tr > td { padding: 5px 7px; white-space: nowrap; vertical-align: top; }
+.data-analysis-wide .table > thead > tr > th:last-child,
+.data-analysis-wide .table > tbody > tr > td:last-child {
+  min-width: 420px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.data-analysis-plot-block { padding-bottom: 6px; }
+.data-analysis-plot-block .shiny-plot-output {
+  width: 100%;
+  background: #fff;
+  border: 1px solid #e6edf2;
+  border-radius: 5px;
+}
 .chatgpt-results-drawer { margin: 8px 0 12px; padding: 10px; border: 1px solid var(--line); border-radius: 7px; background: #f8fafb; }
 .chatgpt-results-drawer.is-maximized { position: fixed; z-index: 1000; top: 24px; left: 24px; right: 24px; bottom: 24px; margin: 0; padding: 14px; box-shadow: 0 18px 50px rgba(23,35,49,.24); display: flex; flex-direction: column; }
 .drawer-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
@@ -211,5 +233,6 @@ textarea:focus,
   .summary-grid { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
   .live-progress { grid-template-columns: 1fr; gap: 8px; }
   .analysis-layout { grid-template-columns: 1fr; }
+  .data-analysis-grid { grid-template-columns: 1fr; }
   .analysis-card { min-height: 390px; }
 }
