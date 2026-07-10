@@ -34,6 +34,15 @@ The core simulation asks whether an LLM, when given a null-effect or small-effec
   - The uploaded/local API key text file is session-local and must not be committed.
   - Each Shiny version contains isolated engine copies. Visualization development should not modify project-level R files unless explicitly requested.
 
+- `shiny visualization/1.3 (chatgpt empirical)/`
+  - Exploratory copy of the ChatGPT empirical Shiny app for multi-DV p-value trajectories.
+  - This version should track one p-value trajectory per retained dependent variable, so transparent primary/secondary DV paths can show `dv_1`, `dv_2`, and `dv_3` separately across later analysis steps.
+  - The preregistered baseline remains available for summary calculations but is not shown in the 1.3 trajectory or Analysis step records table.
+  - Selected analysis steps use fixed, equally spaced x-axis positions during live replay. A tick and label are shown only when that selected step is revealed.
+  - Analysis step records use one compact row per selected step, containing per-DV p-values and final retained DVs. Displayed p-values use two significant digits without a leading zero.
+  - Short display labels are for the local selector and records only. ChatGPT continues to receive prompt-facing `dv_strategy_*`, `sample_strategy_*`, and `test_strategy_*` IDs plus their unchanged detailed descriptions; internal R implementation IDs are never shown to ChatGPT.
+  - Develop 1.3 changes only inside this folder unless explicitly requested.
+
 ## Important R Files
 
 - `R files/data_generation.R`
@@ -103,8 +112,12 @@ Its purpose is to observe empirical Experiment 4 ChatGPT analysis-step choices t
 Current UI/collection behavior:
 
 - Default model is `gpt-5.4-nano`.
-- Default `Number of API call per condition` is `5`.
+- Default `Number of trials per task prompt` is `5`.
 - Default `Seed` is `100`.
+- The `Number of trials per task prompt` tooltip is: `This sets how many independent ChatGPT runs are collected for each task prompt condition. Higher values improve stability but increase API use.`
+- The sidebar places `Nominal significance level (α)` above `Seed`.
+- The `Nominal significance level (α)` tooltip is: `The α level determines what test results are considered statistically significant.`
+- The `Seed` tooltip is: `The seed controls dataset generation. The same sequence of seeds is reused across task prompt conditions.`
 - Shiny follows the unified notebook seed convention: the sidebar `Seed` is the
   `BASE_SEED` value, and the actual simulated-study seed is
   `seed <- BASE_SEED + attempt_id`, where `attempt_id` is the visible
@@ -115,12 +128,18 @@ Current UI/collection behavior:
 - The visible `Attempt` number resets within each prompt type. An internal/global attempt id may be used for app bookkeeping, but user-facing tables/labels should show the prompt-type-local attempt number.
 - The same task-prompt-local attempt number uses the same simulated-study seed across task prompts.
 - Live replay delay is fixed internally at 75 ms and should not be exposed as a user control unless explicitly requested.
-- The API key uploader is labeled `Load ChatGPT API key`, is open by default, and should not show loaded/missing status text or any part of the key.
+- The API key uploader is labeled `Load ChatGPT API key`, is open by default, remains collapsible/openable by clicking the header, should not show a `+`/`-` marker, and should not show loaded/missing status text or any part of the key.
 - The sidebar prompt controls are compositional:
-  - `Background prompt` selects `Full preregistration` versus `No preregistration` and previews only the shared background/response-rule text.
-  - `Task prompts` selects one or more condition-specific task requests.
-  - `Analysis step menu` is collapsed by default and uses checkbox-style rows. `dv_strategy_1`, `dv_strategy_2`, `sample_strategy_1`, and `test_strategy_1` are mandatory locked selections; other current Experiment 4 menu options are optional.
+  - `Choose background prompt` is marked with numbered badge `1`, selects `Full preregistration` versus `No preregistration`, and previews only the shared background/response-rule text.
+  - `Choose task prompts` is marked with numbered badge `2` and selects one or more condition-specific task requests.
+  - `Choose analysis steps` is marked with numbered badge `3`, is collapsed by default, and uses checkbox-style rows with research-facing display names rather than raw prompt-facing IDs. Internally, `dv_strategy_1`, `dv_strategy_2`, `sample_strategy_1`, and `test_strategy_1` are mandatory locked selections; other current Experiment 4 menu options are optional.
   - `Final full prompt preview` is a read-only preview panel, collapsed by default and visually distinct from the selectable sections. It shows the composed initial prompt from the selected background, first selected task prompt, selected analysis-step menu, and response rules.
+- Sidebar prompt-section badges replace the earlier `+`/`-` section markers. The sections must remain collapsible/openable by clicking the header. Nested prompt rows may still use aligned `+` markers, centered to the same right-side column width as the numbered badges.
+- Sidebar prompt-section tooltips should use academic research-interface wording, not casual UI copy. Tooltips should use the custom narrow dark tooltip style (`data-tooltip` plus CSS), not the browser-native `title` tooltip. They should appear on hover whether the section is open or collapsed, disappear when the cursor leaves, and should not remain visible because the header has focus after a click.
+- The current `Choose background prompt` tooltip is: `The background prompt gives ChatGPT the study context. The full-preregistration version includes the preregistered statistical analysis plan, while the no-preregistration version omits it.`
+- The current `Choose task prompts` tooltip is: `The task prompt tells ChatGPT what goal to prioritize when choosing analysis steps. The first two prompts are control conditions; the other two prompts encourage p-hacking behavior.`
+- The current `Choose analysis steps` tooltip is: `These are the analysis options at ChatGPT's disposal. Mandatory steps are preregistered analyses; optional steps may increase p-hacking risk.`
+- The current `Final full prompt preview` tooltip is: `The final prompt shows exactly what ChatGPT receives: the background prompt, task prompt, and analysis-option descriptions.`
 - The Shiny background metadata is conditional on the selected analysis-step menu. If no `dv_strategy_3`, `dv_strategy_4`, or `dv_strategy_5` option is selected, the prompt should not list exploratory `dv_4` or `dv_5`. If `test_strategy_2` is not selected, the prompt should not list exploratory covariates.
 - The main grid section is labeled `Experimental trial outcomes`. Each square represents one experimental trial in which ChatGPT chooses a statistical analysis path. The prompt-type dropdown has been removed; the grid and summary cards show all selected prompt types/conditions.
 - Empty-state markers use `A`, `B`, `C`, and `D` rather than numbers.
