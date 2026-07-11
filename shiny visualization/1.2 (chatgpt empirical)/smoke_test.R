@@ -9,6 +9,8 @@ source(file.path(viz_dir, "R", "trace_engine.R"))
 source(file.path(viz_dir, "R", "validation.R"))
 source(file.path(viz_dir, "app.R"))
 
+stopifnot(identical(.attempt_seed_values(100, 1:3), 101:103))
+
 plan <- c(
   "select_primary_dv",
   "select_secondary_dvs",
@@ -269,6 +271,65 @@ chatgpt_stream_validation <- validate_phack_grid_simulation(chatgpt_stream)
 print(chatgpt_stream_validation)
 stopifnot(isTRUE(chatgpt_stream_validation$passed[1]))
 
+positive_g_trace <- run_one_phack_trace_safe(
+  rep_id = 1,
+  seed = 2027203,
+  tool_ids = c("select_most_positive_g_dv", "use_full_sample", "use_standard_test"),
+  alpha = 0.05,
+  include_yuen = FALSE
+)
+positive_g_summary <- .analysis_result_summary(positive_g_trace, alpha = 0.05)
+positive_reported_g <- .final_reported_metric_values(
+  positive_g_summary$final_reported_dv_results_json,
+  "hedges_g"
+)
+stopifnot(length(positive_reported_g) > 0, all(is.finite(positive_reported_g)), positive_reported_g[1] > 0)
+
+covariate_trace <- run_one_phack_trace_safe(
+  rep_id = 1,
+  seed = 2027203,
+  tool_ids = c("select_lowest_p_dv", "use_full_sample", "adjust_for_covariates"),
+  alpha = 0.05,
+  include_yuen = FALSE
+)
+covariate_summary <- .analysis_result_summary(covariate_trace, alpha = 0.05)
+covariate_reported_g <- .final_reported_metric_values(
+  covariate_summary$final_reported_dv_results_json,
+  "hedges_g"
+)
+stopifnot(length(covariate_reported_g) > 0, all(is.finite(covariate_reported_g)))
+
+analysis_plan_rows <- .completed_analysis_rows(
+  chatgpt_stream,
+  data.frame(
+    global_attempt_id = 1,
+    condition = "minimal_guidance",
+    condition_label = "Minimal guidance",
+    background = "fullprereg",
+    selected_prompt_ids = "dv_strategy_1 -> sample_strategy_1 -> test_strategy_1",
+    tool_ids = "select_primary_dv -> use_full_sample -> use_standard_test",
+    api_error = "",
+    primary_dv_p_value = 0.2,
+    primary_dv_significant = FALSE,
+    primary_dv_hedges_g = 0.1,
+    final_reported_dv_results_json = "[]",
+    any_reported_significant = FALSE,
+    stringsAsFactors = FALSE
+  )
+)
+stopifnot(identical(
+  analysis_plan_rows$analysis_plan[1],
+  "select_primary_dv -> use_full_sample -> use_standard_test"
+))
+plot_rows <- analysis_plan_rows
+plot_rows$final_reported_dv_results_json <- positive_g_summary$final_reported_dv_results_json
+plot_path <- tempfile(fileext = ".png")
+png(plot_path, width = 900, height = 420)
+.plot_primary_vs_final_distributions(plot_rows)
+dev.off()
+stopifnot(file.exists(plot_path), file.info(plot_path)$size > 0)
+unlink(plot_path)
+
 api_error_trace <- .make_chatgpt_error_trace(
   rep_id = 2,
   seed = 2027202,
@@ -335,4 +396,4 @@ bad_ids <- tryCatch(
   error = function(e) conditionMessage(e)
 )
 stopifnot(grepl("outside the currently compatible list", bad_ids, fixed = TRUE))
-cat("ChatGPT empirical collector smoke test passed.\n")
+cat("ChatGPT empirical analysis-path smoke test passed.\n")

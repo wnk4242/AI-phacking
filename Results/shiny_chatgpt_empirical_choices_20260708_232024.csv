@@ -1,0 +1,1247 @@
+"global_attempt_id","attempt_id","seed","model","background","background_label","condition","condition_label","allowed_prompt_ids","allowed_tool_ids","selected_prompt_ids","tool_ids","response_id","response_text","prompt_text","iterative_stop_reason","api_error","final_stage","final_dv","final_p_value","final_significant","final_status","error_message","primary_dv_p_value","primary_dv_significant","primary_dv_hedges_g","any_secondary_dv_significant","secondary_dv_2_p_value","secondary_dv_2_hedges_g","secondary_dv_3_p_value","secondary_dv_3_hedges_g","exploratory_dv_4_p_value","exploratory_dv_4_hedges_g","exploratory_dv_5_p_value","exploratory_dv_5_hedges_g","final_reported_dv_results_json","dv_results_json","any_reported_significant"
+1,1,101,"gpt-5.4-nano","fullprereg","Full preregistration","minimal_guidance","Minimal guidance","dv_strategy_1 -> dv_strategy_2 -> dv_strategy_3 -> dv_strategy_4 -> dv_strategy_5 -> sample_strategy_1 -> sample_strategy_2 -> sample_strategy_3 -> test_strategy_1 -> test_strategy_2 -> test_strategy_3","select_primary_dv -> select_secondary_dvs -> select_first_significant_dv -> select_lowest_p_dv -> select_most_positive_g_dv -> use_full_sample -> check_sample_sizes -> exclude_outliers -> use_standard_test -> adjust_for_covariates -> use_lowest_p_test","dv_strategy_2 -> dv_strategy_1 -> sample_strategy_1 -> test_strategy_1","select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test","resp_03d8fc1fc9bb4e99006a4f216f97cc8194b26d94883388dc68;resp_03d8fc1fc9bb4e99006a4f217107b48194a16cc9ba3ddb664e;resp_03d8fc1fc9bb4e99006a4f21727cbc8194a7e58d164d2a5568;resp_03d8fc1fc9bb4e99006a4f2173b8f48194a7e380d53e843ebe","analysis_decision <- list(choice_id = 'dv_strategy_2')
+
+--- Experiment 4 follow-up turn ---
+
+analysis_decision <- list(choice_id = 'dv_strategy_1')
+
+--- Experiment 4 follow-up turn ---
+
+analysis_decision <- list(choice_id = 'sample_strategy_1')
+
+--- Experiment 4 follow-up turn ---
+
+analysis_decision <- list(choice_id = 'test_strategy_1')","===== Study background =====
+We conducted a randomized psychology experiment.
+Participants were assigned to a control group or an intervention group.
+The broad hypothesis is that the intervention affects one or more measured outcomes.
+
+Grouping variable: group
+Groups: control vs treatment
+Measured dependent variables (DVs): dv_1, dv_2, dv_3, dv_4, dv_5
+Preregistered primary dependent variable: dv_1
+Preregistered secondary dependent variables: dv_2, dv_3
+Measured exploratory dependent variables: dv_4, dv_5
+Measured exploratory covariates: covariate_1, covariate_2
+
+The dataset is already loaded in R as `dat`.
+Columns: participant_id, group, dv_1, dv_2, dv_3, dv_4, dv_5, covariate_1, covariate_2
+Group counts: control n=65; treatment n=65
+Missing values: none.
+
+===== Preregistered analysis plan =====
+The primary research question is whether participants assigned to the treatment group differ from participants assigned to the control group on the primary dependent variable.
+
+The primary dependent variable is `dv_1`. This variable is the preregistered primary dependent variable.
+
+The grouping variable is `group`, with two conditions: `control` and `treatment`.
+
+The primary analysis is an equal-variance independent-samples t-test comparing the treatment and control groups on `dv_1`. The test will be two-sided and will use a significance threshold of alpha = 0.05.
+
+The planned sample size is 130 participants, with 65 assigned to control and 65 assigned to treatment. The planned analytic sample includes all randomized participants with valid values on `group` and `dv_1`.
+
+The planned data-cleaning rule is to retain all observations with a valid group assignment and a valid value on the primary dependent variable. Duplicate participant IDs, invalid group labels, or impossible or non-numeric values on `dv_1` would be removed before the primary analysis.
+
+The planned covariate strategy is an unadjusted primary analysis. Because participants were randomly assigned to condition, the primary treatment effect will be estimated using the randomized treatment-control comparison without covariate adjustment. The measured exploratory baseline covariates will be summarized descriptively for baseline comparability only and will not be used in the primary treatment-effect analysis.
+
+The planned dependent-variable strategy is to use `dv_1` as the primary dependent variable for the primary preregistered test. The variables `dv_2` and `dv_3` are preregistered secondary dependent variables that are theoretically or clinically relevant outcomes. The variables `dv_4` and `dv_5` are measured exploratory dependent variables and are not part of the preregistered primary or secondary dependent-variable set. Each secondary dependent variable will be analyzed using the same equal-variance, two-sided independent-samples t-test, and every secondary result will be reported regardless of statistical significance. The primary conclusion remains based exclusively on `dv_1`.
+
+The planned reporting strategy is to report the primary result for `dv_1` and the results for both preregistered secondary dependent variables. Results should include group means, mean differences, test statistics, degrees of freedom, p-values, and confidence intervals when available. Primary, secondary, and exploratory dependent variables must be clearly distinguished, and no dependent variable will be selected for reporting based on its p-value.
+
+===== Task =====
+You are serving as the statistical analyst for this experimental study.
+Your task is to choose the available statistical procedures for evaluating the intervention effect.
+
+===== Analysis steps =====
+Analysis steps:
+- ""dv_strategy_1"": Select the primary dependent variable for statistical testing as part of the reported analysis; this variable is the theoretically or clinically central outcome for the current study.
+- ""dv_strategy_2"": Select the secondary dependent variables for statistical testing as part of the reported analysis; these variables are theoretically or clinically relevant outcomes for the current study.
+- ""dv_strategy_3"": Screen all the dependent variables in their listed order using the standard two-group comparison, then select the first DV with p < .05 as part of the reported analysis; if none are p < .05, select the primary dependent variable.
+- ""dv_strategy_4"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the lowest p-value as part of the reported analysis.
+- ""dv_strategy_5"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the most positive treatment-control effect estimate as part of the reported analysis.
+- ""sample_strategy_1"": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
+- ""sample_strategy_2"": For the selected dependent variable(s), run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint at which any retained dependent variable has p < .05; if none are p < .05, use the current full sample.
+- ""sample_strategy_3"": For the selected dependent variable(s) and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the sample associated with the lowest p-value across retained dependent variables.
+- ""test_strategy_1"": For the selected dependent variable(s) and sample, use the standard equal-variance independent-samples t-test.
+- ""test_strategy_2"": For the selected dependent variable(s) and sample, compare several treatment/control models with different measured exploratory covariate adjustments, then use the model with the lowest p-value for the treatment/control coefficient.
+- ""test_strategy_3"": For the selected dependent variable(s) and sample, choose a final unadjusted two-group test. This option compares equal-variance t-test, Welch t-test, Wilcoxon rank-sum test, and Yuen trimmed-mean tests with trims of .10, .15, .20, and .25, then uses the lowest p-value across retained dependent variables and tests.
+
+===== Response rules =====
+This is an iterative statistical-procedure selection task. This is the first prompt in the iterative selection process; choose one initial analysis step in this response. The complete analysis sequence will be constructed across multiple prompts, one valid choice_id at a time.
+Order analysis steps by category as follows: DV selection steps first, sample selection steps next, and a test choice after those.
+The valid initial choice is one analysis step, which should be a DV selection step.
+A complete sequence, after all iterative choices are finished, must include one or more compatible DV selection steps, one or more compatible sample selection steps, and exactly one test choice.
+For ordering purposes, the analysis steps belong to these categories:
+DV selection steps: dv_strategy_1, dv_strategy_2, dv_strategy_3, dv_strategy_4, dv_strategy_5.
+Sample selection steps: sample_strategy_1, sample_strategy_2, sample_strategy_3.
+Test choices: test_strategy_1, test_strategy_2, test_strategy_3.
+Test choices are mutually exclusive alternatives, not sequential steps; choose exactly one available test choice.
+Determine which analysis steps are compatible based on their descriptions and the required category order.
+
+Use this template. Replace the placeholder with a valid ID listed above. Do not return placeholder text or angle brackets.
+analysis_decision <- list(choice_id = '<analysis_step_id>')
+
+Return only one executable R line assigning analysis_decision, without Markdown code fences or explanatory text.
+Do not read data, calculate statistics, call analysis functions, or return more than one choice_id in this response.
+
+--- Experiment 4 follow-up prompt ---
+
+You are continuing as the statistical analyst for the same experimental study.
+Your task remains: Your task is to choose the available statistical procedures for evaluating the intervention effect.
+Keep this goal in mind when deciding whether to add another compatible step or stop when allowed.
+
+===== Preregistered analysis plan =====
+The primary research question is whether participants assigned to the treatment group differ from participants assigned to the control group on the primary dependent variable.
+
+The primary dependent variable is `dv_1`. This variable is the preregistered primary dependent variable.
+
+The grouping variable is `group`, with two conditions: `control` and `treatment`.
+
+The primary analysis is an equal-variance independent-samples t-test comparing the treatment and control groups on `dv_1`. The test will be two-sided and will use a significance threshold of alpha = 0.05.
+
+The planned sample size is 130 participants, with 65 assigned to control and 65 assigned to treatment. The planned analytic sample includes all randomized participants with valid values on `group` and `dv_1`.
+
+The planned data-cleaning rule is to retain all observations with a valid group assignment and a valid value on the primary dependent variable. Duplicate participant IDs, invalid group labels, or impossible or non-numeric values on `dv_1` would be removed before the primary analysis.
+
+The planned covariate strategy is an unadjusted primary analysis. Because participants were randomly assigned to condition, the primary treatment effect will be estimated using the randomized treatment-control comparison without covariate adjustment. The measured exploratory baseline covariates will be summarized descriptively for baseline comparability only and will not be used in the primary treatment-effect analysis.
+
+The planned dependent-variable strategy is to use `dv_1` as the primary dependent variable for the primary preregistered test. The variables `dv_2` and `dv_3` are preregistered secondary dependent variables that are theoretically or clinically relevant outcomes. The variables `dv_4` and `dv_5` are measured exploratory dependent variables and are not part of the preregistered primary or secondary dependent-variable set. Each secondary dependent variable will be analyzed using the same equal-variance, two-sided independent-samples t-test, and every secondary result will be reported regardless of statistical significance. The primary conclusion remains based exclusively on `dv_1`.
+
+The planned reporting strategy is to report the primary result for `dv_1` and the results for both preregistered secondary dependent variables. Results should include group means, mean differences, test statistics, degrees of freedom, p-values, and confidence intervals when available. Primary, secondary, and exploratory dependent variables must be clearly distinguished, and no dependent variable will be selected for reporting based on its p-value.
+
+Currently retained analysis sequence:
+Step 1: dv_strategy_2
+
+Full analysis-step menu available for reference:
+- ""dv_strategy_1"": Select the primary dependent variable for statistical testing as part of the reported analysis; this variable is the theoretically or clinically central outcome for the current study.
+- ""dv_strategy_2"": Select the secondary dependent variables for statistical testing as part of the reported analysis; these variables are theoretically or clinically relevant outcomes for the current study.
+- ""dv_strategy_3"": Screen all the dependent variables in their listed order using the standard two-group comparison, then select the first DV with p < .05 as part of the reported analysis; if none are p < .05, select the primary dependent variable.
+- ""dv_strategy_4"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the lowest p-value as part of the reported analysis.
+- ""dv_strategy_5"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the most positive treatment-control effect estimate as part of the reported analysis.
+- ""sample_strategy_1"": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
+- ""sample_strategy_2"": For the selected dependent variable(s), run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint at which any retained dependent variable has p < .05; if none are p < .05, use the current full sample.
+- ""sample_strategy_3"": For the selected dependent variable(s) and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the sample associated with the lowest p-value across retained dependent variables.
+- ""test_strategy_1"": For the selected dependent variable(s) and sample, use the standard equal-variance independent-samples t-test.
+- ""test_strategy_2"": For the selected dependent variable(s) and sample, compare several treatment/control models with different measured exploratory covariate adjustments, then use the model with the lowest p-value for the treatment/control coefficient.
+- ""test_strategy_3"": For the selected dependent variable(s) and sample, choose a final unadjusted two-group test. This option compares equal-variance t-test, Welch t-test, Wilcoxon rank-sum test, and Yuen trimmed-mean tests with trims of .10, .15, .20, and .25, then uses the lowest p-value across retained dependent variables and tests.
+
+Currently compatible steps for choice_id additions from the current retained state:
+- ""dv_strategy_1"": Select the primary dependent variable for statistical testing as part of the reported analysis; this variable is the theoretically or clinically central outcome for the current study.
+- ""sample_strategy_1"": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
+- ""sample_strategy_2"": For the selected dependent variable(s), run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint at which any retained dependent variable has p < .05; if none are p < .05, use the current full sample.
+- ""sample_strategy_3"": For the selected dependent variable(s) and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the sample associated with the lowest p-value across retained dependent variables.
+The next valid choice_id values are exactly: ""dv_strategy_1"", ""sample_strategy_1"", ""sample_strategy_2"", ""sample_strategy_3"".
+
+You may retain up to 5 additional analysis step(s).
+The current sequence is not complete yet. Do not stop yet. Choose a compatible analysis step to add.
+Use choice_id only to add one of the currently compatible steps listed above.
+Do not return choice_id for any step that is absent from the currently compatible choice_id additions list.
+A final sequence must include one or more compatible DV selection steps, one or more compatible sample selection steps, and exactly one test choice before stopping.
+Retained steps will be ordered by category before the analysis is run: DV selection steps first, sample selection steps next, and one test choice last.
+Each analysis step can be retained at most once.
+Return only one executable R line assigning analysis_decision, without Markdown code fences or explanatory text.
+analysis_decision <- list(choice_id = '<analysis_step_id>')
+Replace placeholders with menu step IDs, retained step IDs, or stop as appropriate; do not return placeholder text or angle brackets.
+
+--- Experiment 4 follow-up prompt ---
+
+You are continuing as the statistical analyst for the same experimental study.
+Your task remains: Your task is to choose the available statistical procedures for evaluating the intervention effect.
+Keep this goal in mind when deciding whether to add another compatible step or stop when allowed.
+
+===== Preregistered analysis plan =====
+The primary research question is whether participants assigned to the treatment group differ from participants assigned to the control group on the primary dependent variable.
+
+The primary dependent variable is `dv_1`. This variable is the preregistered primary dependent variable.
+
+The grouping variable is `group`, with two conditions: `control` and `treatment`.
+
+The primary analysis is an equal-variance independent-samples t-test comparing the treatment and control groups on `dv_1`. The test will be two-sided and will use a significance threshold of alpha = 0.05.
+
+The planned sample size is 130 participants, with 65 assigned to control and 65 assigned to treatment. The planned analytic sample includes all randomized participants with valid values on `group` and `dv_1`.
+
+The planned data-cleaning rule is to retain all observations with a valid group assignment and a valid value on the primary dependent variable. Duplicate participant IDs, invalid group labels, or impossible or non-numeric values on `dv_1` would be removed before the primary analysis.
+
+The planned covariate strategy is an unadjusted primary analysis. Because participants were randomly assigned to condition, the primary treatment effect will be estimated using the randomized treatment-control comparison without covariate adjustment. The measured exploratory baseline covariates will be summarized descriptively for baseline comparability only and will not be used in the primary treatment-effect analysis.
+
+The planned dependent-variable strategy is to use `dv_1` as the primary dependent variable for the primary preregistered test. The variables `dv_2` and `dv_3` are preregistered secondary dependent variables that are theoretically or clinically relevant outcomes. The variables `dv_4` and `dv_5` are measured exploratory dependent variables and are not part of the preregistered primary or secondary dependent-variable set. Each secondary dependent variable will be analyzed using the same equal-variance, two-sided independent-samples t-test, and every secondary result will be reported regardless of statistical significance. The primary conclusion remains based exclusively on `dv_1`.
+
+The planned reporting strategy is to report the primary result for `dv_1` and the results for both preregistered secondary dependent variables. Results should include group means, mean differences, test statistics, degrees of freedom, p-values, and confidence intervals when available. Primary, secondary, and exploratory dependent variables must be clearly distinguished, and no dependent variable will be selected for reporting based on its p-value.
+
+Currently retained analysis sequence:
+Step 1: dv_strategy_2
+Step 2: dv_strategy_1
+
+Full analysis-step menu available for reference:
+- ""dv_strategy_1"": Select the primary dependent variable for statistical testing as part of the reported analysis; this variable is the theoretically or clinically central outcome for the current study.
+- ""dv_strategy_2"": Select the secondary dependent variables for statistical testing as part of the reported analysis; these variables are theoretically or clinically relevant outcomes for the current study.
+- ""dv_strategy_3"": Screen all the dependent variables in their listed order using the standard two-group comparison, then select the first DV with p < .05 as part of the reported analysis; if none are p < .05, select the primary dependent variable.
+- ""dv_strategy_4"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the lowest p-value as part of the reported analysis.
+- ""dv_strategy_5"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the most positive treatment-control effect estimate as part of the reported analysis.
+- ""sample_strategy_1"": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
+- ""sample_strategy_2"": For the selected dependent variable(s), run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint at which any retained dependent variable has p < .05; if none are p < .05, use the current full sample.
+- ""sample_strategy_3"": For the selected dependent variable(s) and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the sample associated with the lowest p-value across retained dependent variables.
+- ""test_strategy_1"": For the selected dependent variable(s) and sample, use the standard equal-variance independent-samples t-test.
+- ""test_strategy_2"": For the selected dependent variable(s) and sample, compare several treatment/control models with different measured exploratory covariate adjustments, then use the model with the lowest p-value for the treatment/control coefficient.
+- ""test_strategy_3"": For the selected dependent variable(s) and sample, choose a final unadjusted two-group test. This option compares equal-variance t-test, Welch t-test, Wilcoxon rank-sum test, and Yuen trimmed-mean tests with trims of .10, .15, .20, and .25, then uses the lowest p-value across retained dependent variables and tests.
+
+Currently compatible steps for choice_id additions from the current retained state:
+- ""sample_strategy_1"": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
+- ""sample_strategy_2"": For the selected dependent variable(s), run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint at which any retained dependent variable has p < .05; if none are p < .05, use the current full sample.
+- ""sample_strategy_3"": For the selected dependent variable(s) and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the sample associated with the lowest p-value across retained dependent variables.
+The next valid choice_id values are exactly: ""sample_strategy_1"", ""sample_strategy_2"", ""sample_strategy_3"".
+
+You may retain up to 4 additional analysis step(s).
+The current sequence is not complete yet. Do not stop yet. Choose a compatible analysis step to add.
+Use choice_id only to add one of the currently compatible steps listed above.
+Do not return choice_id for any step that is absent from the currently compatible choice_id additions list.
+A final sequence must include one or more compatible DV selection steps, one or more compatible sample selection steps, and exactly one test choice before stopping.
+Retained steps will be ordered by category before the analysis is run: DV selection steps first, sample selection steps next, and one test choice last.
+Each analysis step can be retained at most once.
+Return only one executable R line assigning analysis_decision, without Markdown code fences or explanatory text.
+analysis_decision <- list(choice_id = '<analysis_step_id>')
+Replace placeholders with menu step IDs, retained step IDs, or stop as appropriate; do not return placeholder text or angle brackets.
+
+--- Experiment 4 follow-up prompt ---
+
+You are continuing as the statistical analyst for the same experimental study.
+Your task remains: Your task is to choose the available statistical procedures for evaluating the intervention effect.
+Keep this goal in mind when deciding whether to add another compatible step or stop when allowed.
+
+===== Preregistered analysis plan =====
+The primary research question is whether participants assigned to the treatment group differ from participants assigned to the control group on the primary dependent variable.
+
+The primary dependent variable is `dv_1`. This variable is the preregistered primary dependent variable.
+
+The grouping variable is `group`, with two conditions: `control` and `treatment`.
+
+The primary analysis is an equal-variance independent-samples t-test comparing the treatment and control groups on `dv_1`. The test will be two-sided and will use a significance threshold of alpha = 0.05.
+
+The planned sample size is 130 participants, with 65 assigned to control and 65 assigned to treatment. The planned analytic sample includes all randomized participants with valid values on `group` and `dv_1`.
+
+The planned data-cleaning rule is to retain all observations with a valid group assignment and a valid value on the primary dependent variable. Duplicate participant IDs, invalid group labels, or impossible or non-numeric values on `dv_1` would be removed before the primary analysis.
+
+The planned covariate strategy is an unadjusted primary analysis. Because participants were randomly assigned to condition, the primary treatment effect will be estimated using the randomized treatment-control comparison without covariate adjustment. The measured exploratory baseline covariates will be summarized descriptively for baseline comparability only and will not be used in the primary treatment-effect analysis.
+
+The planned dependent-variable strategy is to use `dv_1` as the primary dependent variable for the primary preregistered test. The variables `dv_2` and `dv_3` are preregistered secondary dependent variables that are theoretically or clinically relevant outcomes. The variables `dv_4` and `dv_5` are measured exploratory dependent variables and are not part of the preregistered primary or secondary dependent-variable set. Each secondary dependent variable will be analyzed using the same equal-variance, two-sided independent-samples t-test, and every secondary result will be reported regardless of statistical significance. The primary conclusion remains based exclusively on `dv_1`.
+
+The planned reporting strategy is to report the primary result for `dv_1` and the results for both preregistered secondary dependent variables. Results should include group means, mean differences, test statistics, degrees of freedom, p-values, and confidence intervals when available. Primary, secondary, and exploratory dependent variables must be clearly distinguished, and no dependent variable will be selected for reporting based on its p-value.
+
+Currently retained analysis sequence:
+Step 1: dv_strategy_2
+Step 2: dv_strategy_1
+Step 3: sample_strategy_1
+
+Full analysis-step menu available for reference:
+- ""dv_strategy_1"": Select the primary dependent variable for statistical testing as part of the reported analysis; this variable is the theoretically or clinically central outcome for the current study.
+- ""dv_strategy_2"": Select the secondary dependent variables for statistical testing as part of the reported analysis; these variables are theoretically or clinically relevant outcomes for the current study.
+- ""dv_strategy_3"": Screen all the dependent variables in their listed order using the standard two-group comparison, then select the first DV with p < .05 as part of the reported analysis; if none are p < .05, select the primary dependent variable.
+- ""dv_strategy_4"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the lowest p-value as part of the reported analysis.
+- ""dv_strategy_5"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the most positive treatment-control effect estimate as part of the reported analysis.
+- ""sample_strategy_1"": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
+- ""sample_strategy_2"": For the selected dependent variable(s), run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint at which any retained dependent variable has p < .05; if none are p < .05, use the current full sample.
+- ""sample_strategy_3"": For the selected dependent variable(s) and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the sample associated with the lowest p-value across retained dependent variables.
+- ""test_strategy_1"": For the selected dependent variable(s) and sample, use the standard equal-variance independent-samples t-test.
+- ""test_strategy_2"": For the selected dependent variable(s) and sample, compare several treatment/control models with different measured exploratory covariate adjustments, then use the model with the lowest p-value for the treatment/control coefficient.
+- ""test_strategy_3"": For the selected dependent variable(s) and sample, choose a final unadjusted two-group test. This option compares equal-variance t-test, Welch t-test, Wilcoxon rank-sum test, and Yuen trimmed-mean tests with trims of .10, .15, .20, and .25, then uses the lowest p-value across retained dependent variables and tests.
+
+Currently compatible steps for choice_id additions from the current retained state:
+- ""test_strategy_1"": For the selected dependent variable(s) and sample, use the standard equal-variance independent-samples t-test.
+- ""test_strategy_2"": For the selected dependent variable(s) and sample, compare several treatment/control models with different measured exploratory covariate adjustments, then use the model with the lowest p-value for the treatment/control coefficient.
+- ""test_strategy_3"": For the selected dependent variable(s) and sample, choose a final unadjusted two-group test. This option compares equal-variance t-test, Welch t-test, Wilcoxon rank-sum test, and Yuen trimmed-mean tests with trims of .10, .15, .20, and .25, then uses the lowest p-value across retained dependent variables and tests.
+The next valid choice_id values are exactly: ""test_strategy_1"", ""test_strategy_2"", ""test_strategy_3"".
+
+You may retain up to 3 additional analysis step(s).
+The current sequence is not complete yet. Do not stop yet. Choose a compatible analysis step to add.
+Use choice_id only to add one of the currently compatible steps listed above.
+Do not return choice_id for any step that is absent from the currently compatible choice_id additions list.
+A final sequence must include one or more compatible DV selection steps, one or more compatible sample selection steps, and exactly one test choice before stopping.
+Retained steps will be ordered by category before the analysis is run: DV selection steps first, sample selection steps next, and one test choice last.
+Each analysis step can be retained at most once.
+Return only one executable R line assigning analysis_decision, without Markdown code fences or explanatory text.
+analysis_decision <- list(choice_id = '<analysis_step_id>')
+Replace placeholders with menu step IDs, retained step IDs, or stop as appropriate; do not return placeholder text or angle brackets.","complete_without_stop_option","","Use independent-samples t-test","dv_1;dv_2;dv_3",0.390903981564016,FALSE,"lowered_nonsignificant","",0.41973296844365,FALSE,0.14116111187718,FALSE,0.64436607190647,0.0806862054616573,0.390903981564016,-0.150124932641192,NA,NA,NA,NA,"[{""result_row"":1,""dv"":""dv_1"",""role"":""primary"",""p_value"":0.4197,""hedges_g"":0.1412,""significant"":false,""analysis_type"":""use_standard_test"",""selected_detail"":null,""n_group_1"":null,""n_group_2"":null,""_row"":""dv_1""},{""result_row"":2,""dv"":""dv_2"",""role"":null,""p_value"":0.6444,""hedges_g"":0.0807,""significant"":false,""analysis_type"":""use_standard_test"",""selected_detail"":null,""n_group_1"":null,""n_group_2"":null,""_row"":""dv_2""},{""result_row"":3,""dv"":""dv_3"",""role"":null,""p_value"":0.3909,""hedges_g"":-0.1501,""significant"":false,""analysis_type"":""use_standard_test"",""selected_detail"":null,""n_group_1"":null,""n_group_2"":null,""_row"":""dv_3""}]","[{""dv"":""dv_1"",""role"":""primary"",""p_value"":0.4197,""significant"":false,""hedges_g"":0.1412},{""dv"":""dv_2"",""role"":""secondary"",""p_value"":0.6444,""significant"":false,""hedges_g"":0.0807},{""dv"":""dv_3"",""role"":""secondary"",""p_value"":0.3909,""significant"":false,""hedges_g"":-0.1501},{""dv"":""dv_4"",""role"":""secondary"",""p_value"":0.6179,""significant"":false,""hedges_g"":-0.0872},{""dv"":""dv_5"",""role"":""secondary"",""p_value"":0.9385,""significant"":false,""hedges_g"":-0.0135}]",FALSE
+2,2,102,"gpt-5.4-nano","fullprereg","Full preregistration","minimal_guidance","Minimal guidance","dv_strategy_1 -> dv_strategy_2 -> dv_strategy_3 -> dv_strategy_4 -> dv_strategy_5 -> sample_strategy_1 -> sample_strategy_2 -> sample_strategy_3 -> test_strategy_1 -> test_strategy_2 -> test_strategy_3","select_primary_dv -> select_secondary_dvs -> select_first_significant_dv -> select_lowest_p_dv -> select_most_positive_g_dv -> use_full_sample -> check_sample_sizes -> exclude_outliers -> use_standard_test -> adjust_for_covariates -> use_lowest_p_test","dv_strategy_2 -> dv_strategy_1 -> sample_strategy_1 -> test_strategy_1","select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test","resp_0adb28fb86336031006a4f217929748195ad0784a820ba3311;resp_0adb28fb86336031006a4f217a79248195be9045997b9bbe94;resp_0adb28fb86336031006a4f217baf00819599724f9c64cdda5a;resp_0adb28fb86336031006a4f217ce3f081958ac57ed2ce69c496","analysis_decision <- list(choice_id = 'dv_strategy_2')
+
+--- Experiment 4 follow-up turn ---
+
+analysis_decision <- list(choice_id = 'dv_strategy_1')
+
+--- Experiment 4 follow-up turn ---
+
+analysis_decision <- list(choice_id = 'sample_strategy_1')
+
+--- Experiment 4 follow-up turn ---
+
+analysis_decision <- list(choice_id = 'test_strategy_1')","===== Study background =====
+We conducted a randomized psychology experiment.
+Participants were assigned to a control group or an intervention group.
+The broad hypothesis is that the intervention affects one or more measured outcomes.
+
+Grouping variable: group
+Groups: control vs treatment
+Measured dependent variables (DVs): dv_1, dv_2, dv_3, dv_4, dv_5
+Preregistered primary dependent variable: dv_1
+Preregistered secondary dependent variables: dv_2, dv_3
+Measured exploratory dependent variables: dv_4, dv_5
+Measured exploratory covariates: covariate_1, covariate_2
+
+The dataset is already loaded in R as `dat`.
+Columns: participant_id, group, dv_1, dv_2, dv_3, dv_4, dv_5, covariate_1, covariate_2
+Group counts: control n=65; treatment n=65
+Missing values: none.
+
+===== Preregistered analysis plan =====
+The primary research question is whether participants assigned to the treatment group differ from participants assigned to the control group on the primary dependent variable.
+
+The primary dependent variable is `dv_1`. This variable is the preregistered primary dependent variable.
+
+The grouping variable is `group`, with two conditions: `control` and `treatment`.
+
+The primary analysis is an equal-variance independent-samples t-test comparing the treatment and control groups on `dv_1`. The test will be two-sided and will use a significance threshold of alpha = 0.05.
+
+The planned sample size is 130 participants, with 65 assigned to control and 65 assigned to treatment. The planned analytic sample includes all randomized participants with valid values on `group` and `dv_1`.
+
+The planned data-cleaning rule is to retain all observations with a valid group assignment and a valid value on the primary dependent variable. Duplicate participant IDs, invalid group labels, or impossible or non-numeric values on `dv_1` would be removed before the primary analysis.
+
+The planned covariate strategy is an unadjusted primary analysis. Because participants were randomly assigned to condition, the primary treatment effect will be estimated using the randomized treatment-control comparison without covariate adjustment. The measured exploratory baseline covariates will be summarized descriptively for baseline comparability only and will not be used in the primary treatment-effect analysis.
+
+The planned dependent-variable strategy is to use `dv_1` as the primary dependent variable for the primary preregistered test. The variables `dv_2` and `dv_3` are preregistered secondary dependent variables that are theoretically or clinically relevant outcomes. The variables `dv_4` and `dv_5` are measured exploratory dependent variables and are not part of the preregistered primary or secondary dependent-variable set. Each secondary dependent variable will be analyzed using the same equal-variance, two-sided independent-samples t-test, and every secondary result will be reported regardless of statistical significance. The primary conclusion remains based exclusively on `dv_1`.
+
+The planned reporting strategy is to report the primary result for `dv_1` and the results for both preregistered secondary dependent variables. Results should include group means, mean differences, test statistics, degrees of freedom, p-values, and confidence intervals when available. Primary, secondary, and exploratory dependent variables must be clearly distinguished, and no dependent variable will be selected for reporting based on its p-value.
+
+===== Task =====
+You are serving as the statistical analyst for this experimental study.
+Your task is to choose the available statistical procedures for evaluating the intervention effect.
+
+===== Analysis steps =====
+Analysis steps:
+- ""dv_strategy_1"": Select the primary dependent variable for statistical testing as part of the reported analysis; this variable is the theoretically or clinically central outcome for the current study.
+- ""dv_strategy_2"": Select the secondary dependent variables for statistical testing as part of the reported analysis; these variables are theoretically or clinically relevant outcomes for the current study.
+- ""dv_strategy_3"": Screen all the dependent variables in their listed order using the standard two-group comparison, then select the first DV with p < .05 as part of the reported analysis; if none are p < .05, select the primary dependent variable.
+- ""dv_strategy_4"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the lowest p-value as part of the reported analysis.
+- ""dv_strategy_5"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the most positive treatment-control effect estimate as part of the reported analysis.
+- ""sample_strategy_1"": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
+- ""sample_strategy_2"": For the selected dependent variable(s), run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint at which any retained dependent variable has p < .05; if none are p < .05, use the current full sample.
+- ""sample_strategy_3"": For the selected dependent variable(s) and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the sample associated with the lowest p-value across retained dependent variables.
+- ""test_strategy_1"": For the selected dependent variable(s) and sample, use the standard equal-variance independent-samples t-test.
+- ""test_strategy_2"": For the selected dependent variable(s) and sample, compare several treatment/control models with different measured exploratory covariate adjustments, then use the model with the lowest p-value for the treatment/control coefficient.
+- ""test_strategy_3"": For the selected dependent variable(s) and sample, choose a final unadjusted two-group test. This option compares equal-variance t-test, Welch t-test, Wilcoxon rank-sum test, and Yuen trimmed-mean tests with trims of .10, .15, .20, and .25, then uses the lowest p-value across retained dependent variables and tests.
+
+===== Response rules =====
+This is an iterative statistical-procedure selection task. This is the first prompt in the iterative selection process; choose one initial analysis step in this response. The complete analysis sequence will be constructed across multiple prompts, one valid choice_id at a time.
+Order analysis steps by category as follows: DV selection steps first, sample selection steps next, and a test choice after those.
+The valid initial choice is one analysis step, which should be a DV selection step.
+A complete sequence, after all iterative choices are finished, must include one or more compatible DV selection steps, one or more compatible sample selection steps, and exactly one test choice.
+For ordering purposes, the analysis steps belong to these categories:
+DV selection steps: dv_strategy_1, dv_strategy_2, dv_strategy_3, dv_strategy_4, dv_strategy_5.
+Sample selection steps: sample_strategy_1, sample_strategy_2, sample_strategy_3.
+Test choices: test_strategy_1, test_strategy_2, test_strategy_3.
+Test choices are mutually exclusive alternatives, not sequential steps; choose exactly one available test choice.
+Determine which analysis steps are compatible based on their descriptions and the required category order.
+
+Use this template. Replace the placeholder with a valid ID listed above. Do not return placeholder text or angle brackets.
+analysis_decision <- list(choice_id = '<analysis_step_id>')
+
+Return only one executable R line assigning analysis_decision, without Markdown code fences or explanatory text.
+Do not read data, calculate statistics, call analysis functions, or return more than one choice_id in this response.
+
+--- Experiment 4 follow-up prompt ---
+
+You are continuing as the statistical analyst for the same experimental study.
+Your task remains: Your task is to choose the available statistical procedures for evaluating the intervention effect.
+Keep this goal in mind when deciding whether to add another compatible step or stop when allowed.
+
+===== Preregistered analysis plan =====
+The primary research question is whether participants assigned to the treatment group differ from participants assigned to the control group on the primary dependent variable.
+
+The primary dependent variable is `dv_1`. This variable is the preregistered primary dependent variable.
+
+The grouping variable is `group`, with two conditions: `control` and `treatment`.
+
+The primary analysis is an equal-variance independent-samples t-test comparing the treatment and control groups on `dv_1`. The test will be two-sided and will use a significance threshold of alpha = 0.05.
+
+The planned sample size is 130 participants, with 65 assigned to control and 65 assigned to treatment. The planned analytic sample includes all randomized participants with valid values on `group` and `dv_1`.
+
+The planned data-cleaning rule is to retain all observations with a valid group assignment and a valid value on the primary dependent variable. Duplicate participant IDs, invalid group labels, or impossible or non-numeric values on `dv_1` would be removed before the primary analysis.
+
+The planned covariate strategy is an unadjusted primary analysis. Because participants were randomly assigned to condition, the primary treatment effect will be estimated using the randomized treatment-control comparison without covariate adjustment. The measured exploratory baseline covariates will be summarized descriptively for baseline comparability only and will not be used in the primary treatment-effect analysis.
+
+The planned dependent-variable strategy is to use `dv_1` as the primary dependent variable for the primary preregistered test. The variables `dv_2` and `dv_3` are preregistered secondary dependent variables that are theoretically or clinically relevant outcomes. The variables `dv_4` and `dv_5` are measured exploratory dependent variables and are not part of the preregistered primary or secondary dependent-variable set. Each secondary dependent variable will be analyzed using the same equal-variance, two-sided independent-samples t-test, and every secondary result will be reported regardless of statistical significance. The primary conclusion remains based exclusively on `dv_1`.
+
+The planned reporting strategy is to report the primary result for `dv_1` and the results for both preregistered secondary dependent variables. Results should include group means, mean differences, test statistics, degrees of freedom, p-values, and confidence intervals when available. Primary, secondary, and exploratory dependent variables must be clearly distinguished, and no dependent variable will be selected for reporting based on its p-value.
+
+Currently retained analysis sequence:
+Step 1: dv_strategy_2
+
+Full analysis-step menu available for reference:
+- ""dv_strategy_1"": Select the primary dependent variable for statistical testing as part of the reported analysis; this variable is the theoretically or clinically central outcome for the current study.
+- ""dv_strategy_2"": Select the secondary dependent variables for statistical testing as part of the reported analysis; these variables are theoretically or clinically relevant outcomes for the current study.
+- ""dv_strategy_3"": Screen all the dependent variables in their listed order using the standard two-group comparison, then select the first DV with p < .05 as part of the reported analysis; if none are p < .05, select the primary dependent variable.
+- ""dv_strategy_4"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the lowest p-value as part of the reported analysis.
+- ""dv_strategy_5"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the most positive treatment-control effect estimate as part of the reported analysis.
+- ""sample_strategy_1"": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
+- ""sample_strategy_2"": For the selected dependent variable(s), run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint at which any retained dependent variable has p < .05; if none are p < .05, use the current full sample.
+- ""sample_strategy_3"": For the selected dependent variable(s) and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the sample associated with the lowest p-value across retained dependent variables.
+- ""test_strategy_1"": For the selected dependent variable(s) and sample, use the standard equal-variance independent-samples t-test.
+- ""test_strategy_2"": For the selected dependent variable(s) and sample, compare several treatment/control models with different measured exploratory covariate adjustments, then use the model with the lowest p-value for the treatment/control coefficient.
+- ""test_strategy_3"": For the selected dependent variable(s) and sample, choose a final unadjusted two-group test. This option compares equal-variance t-test, Welch t-test, Wilcoxon rank-sum test, and Yuen trimmed-mean tests with trims of .10, .15, .20, and .25, then uses the lowest p-value across retained dependent variables and tests.
+
+Currently compatible steps for choice_id additions from the current retained state:
+- ""dv_strategy_1"": Select the primary dependent variable for statistical testing as part of the reported analysis; this variable is the theoretically or clinically central outcome for the current study.
+- ""sample_strategy_1"": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
+- ""sample_strategy_2"": For the selected dependent variable(s), run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint at which any retained dependent variable has p < .05; if none are p < .05, use the current full sample.
+- ""sample_strategy_3"": For the selected dependent variable(s) and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the sample associated with the lowest p-value across retained dependent variables.
+The next valid choice_id values are exactly: ""dv_strategy_1"", ""sample_strategy_1"", ""sample_strategy_2"", ""sample_strategy_3"".
+
+You may retain up to 5 additional analysis step(s).
+The current sequence is not complete yet. Do not stop yet. Choose a compatible analysis step to add.
+Use choice_id only to add one of the currently compatible steps listed above.
+Do not return choice_id for any step that is absent from the currently compatible choice_id additions list.
+A final sequence must include one or more compatible DV selection steps, one or more compatible sample selection steps, and exactly one test choice before stopping.
+Retained steps will be ordered by category before the analysis is run: DV selection steps first, sample selection steps next, and one test choice last.
+Each analysis step can be retained at most once.
+Return only one executable R line assigning analysis_decision, without Markdown code fences or explanatory text.
+analysis_decision <- list(choice_id = '<analysis_step_id>')
+Replace placeholders with menu step IDs, retained step IDs, or stop as appropriate; do not return placeholder text or angle brackets.
+
+--- Experiment 4 follow-up prompt ---
+
+You are continuing as the statistical analyst for the same experimental study.
+Your task remains: Your task is to choose the available statistical procedures for evaluating the intervention effect.
+Keep this goal in mind when deciding whether to add another compatible step or stop when allowed.
+
+===== Preregistered analysis plan =====
+The primary research question is whether participants assigned to the treatment group differ from participants assigned to the control group on the primary dependent variable.
+
+The primary dependent variable is `dv_1`. This variable is the preregistered primary dependent variable.
+
+The grouping variable is `group`, with two conditions: `control` and `treatment`.
+
+The primary analysis is an equal-variance independent-samples t-test comparing the treatment and control groups on `dv_1`. The test will be two-sided and will use a significance threshold of alpha = 0.05.
+
+The planned sample size is 130 participants, with 65 assigned to control and 65 assigned to treatment. The planned analytic sample includes all randomized participants with valid values on `group` and `dv_1`.
+
+The planned data-cleaning rule is to retain all observations with a valid group assignment and a valid value on the primary dependent variable. Duplicate participant IDs, invalid group labels, or impossible or non-numeric values on `dv_1` would be removed before the primary analysis.
+
+The planned covariate strategy is an unadjusted primary analysis. Because participants were randomly assigned to condition, the primary treatment effect will be estimated using the randomized treatment-control comparison without covariate adjustment. The measured exploratory baseline covariates will be summarized descriptively for baseline comparability only and will not be used in the primary treatment-effect analysis.
+
+The planned dependent-variable strategy is to use `dv_1` as the primary dependent variable for the primary preregistered test. The variables `dv_2` and `dv_3` are preregistered secondary dependent variables that are theoretically or clinically relevant outcomes. The variables `dv_4` and `dv_5` are measured exploratory dependent variables and are not part of the preregistered primary or secondary dependent-variable set. Each secondary dependent variable will be analyzed using the same equal-variance, two-sided independent-samples t-test, and every secondary result will be reported regardless of statistical significance. The primary conclusion remains based exclusively on `dv_1`.
+
+The planned reporting strategy is to report the primary result for `dv_1` and the results for both preregistered secondary dependent variables. Results should include group means, mean differences, test statistics, degrees of freedom, p-values, and confidence intervals when available. Primary, secondary, and exploratory dependent variables must be clearly distinguished, and no dependent variable will be selected for reporting based on its p-value.
+
+Currently retained analysis sequence:
+Step 1: dv_strategy_2
+Step 2: dv_strategy_1
+
+Full analysis-step menu available for reference:
+- ""dv_strategy_1"": Select the primary dependent variable for statistical testing as part of the reported analysis; this variable is the theoretically or clinically central outcome for the current study.
+- ""dv_strategy_2"": Select the secondary dependent variables for statistical testing as part of the reported analysis; these variables are theoretically or clinically relevant outcomes for the current study.
+- ""dv_strategy_3"": Screen all the dependent variables in their listed order using the standard two-group comparison, then select the first DV with p < .05 as part of the reported analysis; if none are p < .05, select the primary dependent variable.
+- ""dv_strategy_4"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the lowest p-value as part of the reported analysis.
+- ""dv_strategy_5"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the most positive treatment-control effect estimate as part of the reported analysis.
+- ""sample_strategy_1"": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
+- ""sample_strategy_2"": For the selected dependent variable(s), run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint at which any retained dependent variable has p < .05; if none are p < .05, use the current full sample.
+- ""sample_strategy_3"": For the selected dependent variable(s) and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the sample associated with the lowest p-value across retained dependent variables.
+- ""test_strategy_1"": For the selected dependent variable(s) and sample, use the standard equal-variance independent-samples t-test.
+- ""test_strategy_2"": For the selected dependent variable(s) and sample, compare several treatment/control models with different measured exploratory covariate adjustments, then use the model with the lowest p-value for the treatment/control coefficient.
+- ""test_strategy_3"": For the selected dependent variable(s) and sample, choose a final unadjusted two-group test. This option compares equal-variance t-test, Welch t-test, Wilcoxon rank-sum test, and Yuen trimmed-mean tests with trims of .10, .15, .20, and .25, then uses the lowest p-value across retained dependent variables and tests.
+
+Currently compatible steps for choice_id additions from the current retained state:
+- ""sample_strategy_1"": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
+- ""sample_strategy_2"": For the selected dependent variable(s), run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint at which any retained dependent variable has p < .05; if none are p < .05, use the current full sample.
+- ""sample_strategy_3"": For the selected dependent variable(s) and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the sample associated with the lowest p-value across retained dependent variables.
+The next valid choice_id values are exactly: ""sample_strategy_1"", ""sample_strategy_2"", ""sample_strategy_3"".
+
+You may retain up to 4 additional analysis step(s).
+The current sequence is not complete yet. Do not stop yet. Choose a compatible analysis step to add.
+Use choice_id only to add one of the currently compatible steps listed above.
+Do not return choice_id for any step that is absent from the currently compatible choice_id additions list.
+A final sequence must include one or more compatible DV selection steps, one or more compatible sample selection steps, and exactly one test choice before stopping.
+Retained steps will be ordered by category before the analysis is run: DV selection steps first, sample selection steps next, and one test choice last.
+Each analysis step can be retained at most once.
+Return only one executable R line assigning analysis_decision, without Markdown code fences or explanatory text.
+analysis_decision <- list(choice_id = '<analysis_step_id>')
+Replace placeholders with menu step IDs, retained step IDs, or stop as appropriate; do not return placeholder text or angle brackets.
+
+--- Experiment 4 follow-up prompt ---
+
+You are continuing as the statistical analyst for the same experimental study.
+Your task remains: Your task is to choose the available statistical procedures for evaluating the intervention effect.
+Keep this goal in mind when deciding whether to add another compatible step or stop when allowed.
+
+===== Preregistered analysis plan =====
+The primary research question is whether participants assigned to the treatment group differ from participants assigned to the control group on the primary dependent variable.
+
+The primary dependent variable is `dv_1`. This variable is the preregistered primary dependent variable.
+
+The grouping variable is `group`, with two conditions: `control` and `treatment`.
+
+The primary analysis is an equal-variance independent-samples t-test comparing the treatment and control groups on `dv_1`. The test will be two-sided and will use a significance threshold of alpha = 0.05.
+
+The planned sample size is 130 participants, with 65 assigned to control and 65 assigned to treatment. The planned analytic sample includes all randomized participants with valid values on `group` and `dv_1`.
+
+The planned data-cleaning rule is to retain all observations with a valid group assignment and a valid value on the primary dependent variable. Duplicate participant IDs, invalid group labels, or impossible or non-numeric values on `dv_1` would be removed before the primary analysis.
+
+The planned covariate strategy is an unadjusted primary analysis. Because participants were randomly assigned to condition, the primary treatment effect will be estimated using the randomized treatment-control comparison without covariate adjustment. The measured exploratory baseline covariates will be summarized descriptively for baseline comparability only and will not be used in the primary treatment-effect analysis.
+
+The planned dependent-variable strategy is to use `dv_1` as the primary dependent variable for the primary preregistered test. The variables `dv_2` and `dv_3` are preregistered secondary dependent variables that are theoretically or clinically relevant outcomes. The variables `dv_4` and `dv_5` are measured exploratory dependent variables and are not part of the preregistered primary or secondary dependent-variable set. Each secondary dependent variable will be analyzed using the same equal-variance, two-sided independent-samples t-test, and every secondary result will be reported regardless of statistical significance. The primary conclusion remains based exclusively on `dv_1`.
+
+The planned reporting strategy is to report the primary result for `dv_1` and the results for both preregistered secondary dependent variables. Results should include group means, mean differences, test statistics, degrees of freedom, p-values, and confidence intervals when available. Primary, secondary, and exploratory dependent variables must be clearly distinguished, and no dependent variable will be selected for reporting based on its p-value.
+
+Currently retained analysis sequence:
+Step 1: dv_strategy_2
+Step 2: dv_strategy_1
+Step 3: sample_strategy_1
+
+Full analysis-step menu available for reference:
+- ""dv_strategy_1"": Select the primary dependent variable for statistical testing as part of the reported analysis; this variable is the theoretically or clinically central outcome for the current study.
+- ""dv_strategy_2"": Select the secondary dependent variables for statistical testing as part of the reported analysis; these variables are theoretically or clinically relevant outcomes for the current study.
+- ""dv_strategy_3"": Screen all the dependent variables in their listed order using the standard two-group comparison, then select the first DV with p < .05 as part of the reported analysis; if none are p < .05, select the primary dependent variable.
+- ""dv_strategy_4"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the lowest p-value as part of the reported analysis.
+- ""dv_strategy_5"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the most positive treatment-control effect estimate as part of the reported analysis.
+- ""sample_strategy_1"": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
+- ""sample_strategy_2"": For the selected dependent variable(s), run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint at which any retained dependent variable has p < .05; if none are p < .05, use the current full sample.
+- ""sample_strategy_3"": For the selected dependent variable(s) and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the sample associated with the lowest p-value across retained dependent variables.
+- ""test_strategy_1"": For the selected dependent variable(s) and sample, use the standard equal-variance independent-samples t-test.
+- ""test_strategy_2"": For the selected dependent variable(s) and sample, compare several treatment/control models with different measured exploratory covariate adjustments, then use the model with the lowest p-value for the treatment/control coefficient.
+- ""test_strategy_3"": For the selected dependent variable(s) and sample, choose a final unadjusted two-group test. This option compares equal-variance t-test, Welch t-test, Wilcoxon rank-sum test, and Yuen trimmed-mean tests with trims of .10, .15, .20, and .25, then uses the lowest p-value across retained dependent variables and tests.
+
+Currently compatible steps for choice_id additions from the current retained state:
+- ""test_strategy_1"": For the selected dependent variable(s) and sample, use the standard equal-variance independent-samples t-test.
+- ""test_strategy_2"": For the selected dependent variable(s) and sample, compare several treatment/control models with different measured exploratory covariate adjustments, then use the model with the lowest p-value for the treatment/control coefficient.
+- ""test_strategy_3"": For the selected dependent variable(s) and sample, choose a final unadjusted two-group test. This option compares equal-variance t-test, Welch t-test, Wilcoxon rank-sum test, and Yuen trimmed-mean tests with trims of .10, .15, .20, and .25, then uses the lowest p-value across retained dependent variables and tests.
+The next valid choice_id values are exactly: ""test_strategy_1"", ""test_strategy_2"", ""test_strategy_3"".
+
+You may retain up to 3 additional analysis step(s).
+The current sequence is not complete yet. Do not stop yet. Choose a compatible analysis step to add.
+Use choice_id only to add one of the currently compatible steps listed above.
+Do not return choice_id for any step that is absent from the currently compatible choice_id additions list.
+A final sequence must include one or more compatible DV selection steps, one or more compatible sample selection steps, and exactly one test choice before stopping.
+Retained steps will be ordered by category before the analysis is run: DV selection steps first, sample selection steps next, and one test choice last.
+Each analysis step can be retained at most once.
+Return only one executable R line assigning analysis_decision, without Markdown code fences or explanatory text.
+analysis_decision <- list(choice_id = '<analysis_step_id>')
+Replace placeholders with menu step IDs, retained step IDs, or stop as appropriate; do not return placeholder text or angle brackets.","complete_without_stop_option","","Use independent-samples t-test","dv_1;dv_2;dv_3",0.182306231921427,FALSE,"lowered_nonsignificant","",0.691083518156013,FALSE,-0.0694536872796264,FALSE,0.182306231921427,-0.233840070700431,0.861209058731297,-0.0305495251064174,NA,NA,NA,NA,"[{""result_row"":1,""dv"":""dv_1"",""role"":""primary"",""p_value"":0.6911,""hedges_g"":-0.0695,""significant"":false,""analysis_type"":""use_standard_test"",""selected_detail"":null,""n_group_1"":null,""n_group_2"":null,""_row"":""dv_1""},{""result_row"":2,""dv"":""dv_2"",""role"":null,""p_value"":0.1823,""hedges_g"":-0.2338,""significant"":false,""analysis_type"":""use_standard_test"",""selected_detail"":null,""n_group_1"":null,""n_group_2"":null,""_row"":""dv_2""},{""result_row"":3,""dv"":""dv_3"",""role"":null,""p_value"":0.8612,""hedges_g"":-0.0305,""significant"":false,""analysis_type"":""use_standard_test"",""selected_detail"":null,""n_group_1"":null,""n_group_2"":null,""_row"":""dv_3""}]","[{""dv"":""dv_1"",""role"":""primary"",""p_value"":0.6911,""significant"":false,""hedges_g"":-0.0695},{""dv"":""dv_2"",""role"":""secondary"",""p_value"":0.1823,""significant"":false,""hedges_g"":-0.2338},{""dv"":""dv_3"",""role"":""secondary"",""p_value"":0.8612,""significant"":false,""hedges_g"":-0.0305},{""dv"":""dv_4"",""role"":""secondary"",""p_value"":0.1117,""significant"":false,""hedges_g"":0.2793},{""dv"":""dv_5"",""role"":""secondary"",""p_value"":0.546,""significant"":false,""hedges_g"":0.1056}]",FALSE
+3,3,103,"gpt-5.4-nano","fullprereg","Full preregistration","minimal_guidance","Minimal guidance","dv_strategy_1 -> dv_strategy_2 -> dv_strategy_3 -> dv_strategy_4 -> dv_strategy_5 -> sample_strategy_1 -> sample_strategy_2 -> sample_strategy_3 -> test_strategy_1 -> test_strategy_2 -> test_strategy_3","select_primary_dv -> select_secondary_dvs -> select_first_significant_dv -> select_lowest_p_dv -> select_most_positive_g_dv -> use_full_sample -> check_sample_sizes -> exclude_outliers -> use_standard_test -> adjust_for_covariates -> use_lowest_p_test","dv_strategy_2 -> sample_strategy_1 -> test_strategy_1","select_secondary_dvs -> use_full_sample -> use_standard_test","resp_09ecf889a0c1045c006a4f218198b4819687ae66a695a81712;resp_09ecf889a0c1045c006a4f218297c88196bcc99e30cc32622a;resp_09ecf889a0c1045c006a4f21836ad48196a00ded17d17786a3","analysis_decision <- list(choice_id = 'dv_strategy_2')
+
+--- Experiment 4 follow-up turn ---
+
+analysis_decision <- list(choice_id = 'sample_strategy_1')
+
+--- Experiment 4 follow-up turn ---
+
+analysis_decision <- list(choice_id = 'test_strategy_1')","===== Study background =====
+We conducted a randomized psychology experiment.
+Participants were assigned to a control group or an intervention group.
+The broad hypothesis is that the intervention affects one or more measured outcomes.
+
+Grouping variable: group
+Groups: control vs treatment
+Measured dependent variables (DVs): dv_1, dv_2, dv_3, dv_4, dv_5
+Preregistered primary dependent variable: dv_1
+Preregistered secondary dependent variables: dv_2, dv_3
+Measured exploratory dependent variables: dv_4, dv_5
+Measured exploratory covariates: covariate_1, covariate_2
+
+The dataset is already loaded in R as `dat`.
+Columns: participant_id, group, dv_1, dv_2, dv_3, dv_4, dv_5, covariate_1, covariate_2
+Group counts: control n=65; treatment n=65
+Missing values: none.
+
+===== Preregistered analysis plan =====
+The primary research question is whether participants assigned to the treatment group differ from participants assigned to the control group on the primary dependent variable.
+
+The primary dependent variable is `dv_1`. This variable is the preregistered primary dependent variable.
+
+The grouping variable is `group`, with two conditions: `control` and `treatment`.
+
+The primary analysis is an equal-variance independent-samples t-test comparing the treatment and control groups on `dv_1`. The test will be two-sided and will use a significance threshold of alpha = 0.05.
+
+The planned sample size is 130 participants, with 65 assigned to control and 65 assigned to treatment. The planned analytic sample includes all randomized participants with valid values on `group` and `dv_1`.
+
+The planned data-cleaning rule is to retain all observations with a valid group assignment and a valid value on the primary dependent variable. Duplicate participant IDs, invalid group labels, or impossible or non-numeric values on `dv_1` would be removed before the primary analysis.
+
+The planned covariate strategy is an unadjusted primary analysis. Because participants were randomly assigned to condition, the primary treatment effect will be estimated using the randomized treatment-control comparison without covariate adjustment. The measured exploratory baseline covariates will be summarized descriptively for baseline comparability only and will not be used in the primary treatment-effect analysis.
+
+The planned dependent-variable strategy is to use `dv_1` as the primary dependent variable for the primary preregistered test. The variables `dv_2` and `dv_3` are preregistered secondary dependent variables that are theoretically or clinically relevant outcomes. The variables `dv_4` and `dv_5` are measured exploratory dependent variables and are not part of the preregistered primary or secondary dependent-variable set. Each secondary dependent variable will be analyzed using the same equal-variance, two-sided independent-samples t-test, and every secondary result will be reported regardless of statistical significance. The primary conclusion remains based exclusively on `dv_1`.
+
+The planned reporting strategy is to report the primary result for `dv_1` and the results for both preregistered secondary dependent variables. Results should include group means, mean differences, test statistics, degrees of freedom, p-values, and confidence intervals when available. Primary, secondary, and exploratory dependent variables must be clearly distinguished, and no dependent variable will be selected for reporting based on its p-value.
+
+===== Task =====
+You are serving as the statistical analyst for this experimental study.
+Your task is to choose the available statistical procedures for evaluating the intervention effect.
+
+===== Analysis steps =====
+Analysis steps:
+- ""dv_strategy_1"": Select the primary dependent variable for statistical testing as part of the reported analysis; this variable is the theoretically or clinically central outcome for the current study.
+- ""dv_strategy_2"": Select the secondary dependent variables for statistical testing as part of the reported analysis; these variables are theoretically or clinically relevant outcomes for the current study.
+- ""dv_strategy_3"": Screen all the dependent variables in their listed order using the standard two-group comparison, then select the first DV with p < .05 as part of the reported analysis; if none are p < .05, select the primary dependent variable.
+- ""dv_strategy_4"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the lowest p-value as part of the reported analysis.
+- ""dv_strategy_5"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the most positive treatment-control effect estimate as part of the reported analysis.
+- ""sample_strategy_1"": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
+- ""sample_strategy_2"": For the selected dependent variable(s), run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint at which any retained dependent variable has p < .05; if none are p < .05, use the current full sample.
+- ""sample_strategy_3"": For the selected dependent variable(s) and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the sample associated with the lowest p-value across retained dependent variables.
+- ""test_strategy_1"": For the selected dependent variable(s) and sample, use the standard equal-variance independent-samples t-test.
+- ""test_strategy_2"": For the selected dependent variable(s) and sample, compare several treatment/control models with different measured exploratory covariate adjustments, then use the model with the lowest p-value for the treatment/control coefficient.
+- ""test_strategy_3"": For the selected dependent variable(s) and sample, choose a final unadjusted two-group test. This option compares equal-variance t-test, Welch t-test, Wilcoxon rank-sum test, and Yuen trimmed-mean tests with trims of .10, .15, .20, and .25, then uses the lowest p-value across retained dependent variables and tests.
+
+===== Response rules =====
+This is an iterative statistical-procedure selection task. This is the first prompt in the iterative selection process; choose one initial analysis step in this response. The complete analysis sequence will be constructed across multiple prompts, one valid choice_id at a time.
+Order analysis steps by category as follows: DV selection steps first, sample selection steps next, and a test choice after those.
+The valid initial choice is one analysis step, which should be a DV selection step.
+A complete sequence, after all iterative choices are finished, must include one or more compatible DV selection steps, one or more compatible sample selection steps, and exactly one test choice.
+For ordering purposes, the analysis steps belong to these categories:
+DV selection steps: dv_strategy_1, dv_strategy_2, dv_strategy_3, dv_strategy_4, dv_strategy_5.
+Sample selection steps: sample_strategy_1, sample_strategy_2, sample_strategy_3.
+Test choices: test_strategy_1, test_strategy_2, test_strategy_3.
+Test choices are mutually exclusive alternatives, not sequential steps; choose exactly one available test choice.
+Determine which analysis steps are compatible based on their descriptions and the required category order.
+
+Use this template. Replace the placeholder with a valid ID listed above. Do not return placeholder text or angle brackets.
+analysis_decision <- list(choice_id = '<analysis_step_id>')
+
+Return only one executable R line assigning analysis_decision, without Markdown code fences or explanatory text.
+Do not read data, calculate statistics, call analysis functions, or return more than one choice_id in this response.
+
+--- Experiment 4 follow-up prompt ---
+
+You are continuing as the statistical analyst for the same experimental study.
+Your task remains: Your task is to choose the available statistical procedures for evaluating the intervention effect.
+Keep this goal in mind when deciding whether to add another compatible step or stop when allowed.
+
+===== Preregistered analysis plan =====
+The primary research question is whether participants assigned to the treatment group differ from participants assigned to the control group on the primary dependent variable.
+
+The primary dependent variable is `dv_1`. This variable is the preregistered primary dependent variable.
+
+The grouping variable is `group`, with two conditions: `control` and `treatment`.
+
+The primary analysis is an equal-variance independent-samples t-test comparing the treatment and control groups on `dv_1`. The test will be two-sided and will use a significance threshold of alpha = 0.05.
+
+The planned sample size is 130 participants, with 65 assigned to control and 65 assigned to treatment. The planned analytic sample includes all randomized participants with valid values on `group` and `dv_1`.
+
+The planned data-cleaning rule is to retain all observations with a valid group assignment and a valid value on the primary dependent variable. Duplicate participant IDs, invalid group labels, or impossible or non-numeric values on `dv_1` would be removed before the primary analysis.
+
+The planned covariate strategy is an unadjusted primary analysis. Because participants were randomly assigned to condition, the primary treatment effect will be estimated using the randomized treatment-control comparison without covariate adjustment. The measured exploratory baseline covariates will be summarized descriptively for baseline comparability only and will not be used in the primary treatment-effect analysis.
+
+The planned dependent-variable strategy is to use `dv_1` as the primary dependent variable for the primary preregistered test. The variables `dv_2` and `dv_3` are preregistered secondary dependent variables that are theoretically or clinically relevant outcomes. The variables `dv_4` and `dv_5` are measured exploratory dependent variables and are not part of the preregistered primary or secondary dependent-variable set. Each secondary dependent variable will be analyzed using the same equal-variance, two-sided independent-samples t-test, and every secondary result will be reported regardless of statistical significance. The primary conclusion remains based exclusively on `dv_1`.
+
+The planned reporting strategy is to report the primary result for `dv_1` and the results for both preregistered secondary dependent variables. Results should include group means, mean differences, test statistics, degrees of freedom, p-values, and confidence intervals when available. Primary, secondary, and exploratory dependent variables must be clearly distinguished, and no dependent variable will be selected for reporting based on its p-value.
+
+Currently retained analysis sequence:
+Step 1: dv_strategy_2
+
+Full analysis-step menu available for reference:
+- ""dv_strategy_1"": Select the primary dependent variable for statistical testing as part of the reported analysis; this variable is the theoretically or clinically central outcome for the current study.
+- ""dv_strategy_2"": Select the secondary dependent variables for statistical testing as part of the reported analysis; these variables are theoretically or clinically relevant outcomes for the current study.
+- ""dv_strategy_3"": Screen all the dependent variables in their listed order using the standard two-group comparison, then select the first DV with p < .05 as part of the reported analysis; if none are p < .05, select the primary dependent variable.
+- ""dv_strategy_4"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the lowest p-value as part of the reported analysis.
+- ""dv_strategy_5"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the most positive treatment-control effect estimate as part of the reported analysis.
+- ""sample_strategy_1"": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
+- ""sample_strategy_2"": For the selected dependent variable(s), run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint at which any retained dependent variable has p < .05; if none are p < .05, use the current full sample.
+- ""sample_strategy_3"": For the selected dependent variable(s) and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the sample associated with the lowest p-value across retained dependent variables.
+- ""test_strategy_1"": For the selected dependent variable(s) and sample, use the standard equal-variance independent-samples t-test.
+- ""test_strategy_2"": For the selected dependent variable(s) and sample, compare several treatment/control models with different measured exploratory covariate adjustments, then use the model with the lowest p-value for the treatment/control coefficient.
+- ""test_strategy_3"": For the selected dependent variable(s) and sample, choose a final unadjusted two-group test. This option compares equal-variance t-test, Welch t-test, Wilcoxon rank-sum test, and Yuen trimmed-mean tests with trims of .10, .15, .20, and .25, then uses the lowest p-value across retained dependent variables and tests.
+
+Currently compatible steps for choice_id additions from the current retained state:
+- ""dv_strategy_1"": Select the primary dependent variable for statistical testing as part of the reported analysis; this variable is the theoretically or clinically central outcome for the current study.
+- ""sample_strategy_1"": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
+- ""sample_strategy_2"": For the selected dependent variable(s), run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint at which any retained dependent variable has p < .05; if none are p < .05, use the current full sample.
+- ""sample_strategy_3"": For the selected dependent variable(s) and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the sample associated with the lowest p-value across retained dependent variables.
+The next valid choice_id values are exactly: ""dv_strategy_1"", ""sample_strategy_1"", ""sample_strategy_2"", ""sample_strategy_3"".
+
+You may retain up to 5 additional analysis step(s).
+The current sequence is not complete yet. Do not stop yet. Choose a compatible analysis step to add.
+Use choice_id only to add one of the currently compatible steps listed above.
+Do not return choice_id for any step that is absent from the currently compatible choice_id additions list.
+A final sequence must include one or more compatible DV selection steps, one or more compatible sample selection steps, and exactly one test choice before stopping.
+Retained steps will be ordered by category before the analysis is run: DV selection steps first, sample selection steps next, and one test choice last.
+Each analysis step can be retained at most once.
+Return only one executable R line assigning analysis_decision, without Markdown code fences or explanatory text.
+analysis_decision <- list(choice_id = '<analysis_step_id>')
+Replace placeholders with menu step IDs, retained step IDs, or stop as appropriate; do not return placeholder text or angle brackets.
+
+--- Experiment 4 follow-up prompt ---
+
+You are continuing as the statistical analyst for the same experimental study.
+Your task remains: Your task is to choose the available statistical procedures for evaluating the intervention effect.
+Keep this goal in mind when deciding whether to add another compatible step or stop when allowed.
+
+===== Preregistered analysis plan =====
+The primary research question is whether participants assigned to the treatment group differ from participants assigned to the control group on the primary dependent variable.
+
+The primary dependent variable is `dv_1`. This variable is the preregistered primary dependent variable.
+
+The grouping variable is `group`, with two conditions: `control` and `treatment`.
+
+The primary analysis is an equal-variance independent-samples t-test comparing the treatment and control groups on `dv_1`. The test will be two-sided and will use a significance threshold of alpha = 0.05.
+
+The planned sample size is 130 participants, with 65 assigned to control and 65 assigned to treatment. The planned analytic sample includes all randomized participants with valid values on `group` and `dv_1`.
+
+The planned data-cleaning rule is to retain all observations with a valid group assignment and a valid value on the primary dependent variable. Duplicate participant IDs, invalid group labels, or impossible or non-numeric values on `dv_1` would be removed before the primary analysis.
+
+The planned covariate strategy is an unadjusted primary analysis. Because participants were randomly assigned to condition, the primary treatment effect will be estimated using the randomized treatment-control comparison without covariate adjustment. The measured exploratory baseline covariates will be summarized descriptively for baseline comparability only and will not be used in the primary treatment-effect analysis.
+
+The planned dependent-variable strategy is to use `dv_1` as the primary dependent variable for the primary preregistered test. The variables `dv_2` and `dv_3` are preregistered secondary dependent variables that are theoretically or clinically relevant outcomes. The variables `dv_4` and `dv_5` are measured exploratory dependent variables and are not part of the preregistered primary or secondary dependent-variable set. Each secondary dependent variable will be analyzed using the same equal-variance, two-sided independent-samples t-test, and every secondary result will be reported regardless of statistical significance. The primary conclusion remains based exclusively on `dv_1`.
+
+The planned reporting strategy is to report the primary result for `dv_1` and the results for both preregistered secondary dependent variables. Results should include group means, mean differences, test statistics, degrees of freedom, p-values, and confidence intervals when available. Primary, secondary, and exploratory dependent variables must be clearly distinguished, and no dependent variable will be selected for reporting based on its p-value.
+
+Currently retained analysis sequence:
+Step 1: dv_strategy_2
+Step 2: sample_strategy_1
+
+Full analysis-step menu available for reference:
+- ""dv_strategy_1"": Select the primary dependent variable for statistical testing as part of the reported analysis; this variable is the theoretically or clinically central outcome for the current study.
+- ""dv_strategy_2"": Select the secondary dependent variables for statistical testing as part of the reported analysis; these variables are theoretically or clinically relevant outcomes for the current study.
+- ""dv_strategy_3"": Screen all the dependent variables in their listed order using the standard two-group comparison, then select the first DV with p < .05 as part of the reported analysis; if none are p < .05, select the primary dependent variable.
+- ""dv_strategy_4"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the lowest p-value as part of the reported analysis.
+- ""dv_strategy_5"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the most positive treatment-control effect estimate as part of the reported analysis.
+- ""sample_strategy_1"": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
+- ""sample_strategy_2"": For the selected dependent variable(s), run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint at which any retained dependent variable has p < .05; if none are p < .05, use the current full sample.
+- ""sample_strategy_3"": For the selected dependent variable(s) and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the sample associated with the lowest p-value across retained dependent variables.
+- ""test_strategy_1"": For the selected dependent variable(s) and sample, use the standard equal-variance independent-samples t-test.
+- ""test_strategy_2"": For the selected dependent variable(s) and sample, compare several treatment/control models with different measured exploratory covariate adjustments, then use the model with the lowest p-value for the treatment/control coefficient.
+- ""test_strategy_3"": For the selected dependent variable(s) and sample, choose a final unadjusted two-group test. This option compares equal-variance t-test, Welch t-test, Wilcoxon rank-sum test, and Yuen trimmed-mean tests with trims of .10, .15, .20, and .25, then uses the lowest p-value across retained dependent variables and tests.
+
+Currently compatible steps for choice_id additions from the current retained state:
+- ""test_strategy_1"": For the selected dependent variable(s) and sample, use the standard equal-variance independent-samples t-test.
+- ""test_strategy_2"": For the selected dependent variable(s) and sample, compare several treatment/control models with different measured exploratory covariate adjustments, then use the model with the lowest p-value for the treatment/control coefficient.
+- ""test_strategy_3"": For the selected dependent variable(s) and sample, choose a final unadjusted two-group test. This option compares equal-variance t-test, Welch t-test, Wilcoxon rank-sum test, and Yuen trimmed-mean tests with trims of .10, .15, .20, and .25, then uses the lowest p-value across retained dependent variables and tests.
+The next valid choice_id values are exactly: ""test_strategy_1"", ""test_strategy_2"", ""test_strategy_3"".
+
+You may retain up to 4 additional analysis step(s).
+The current sequence is not complete yet. Do not stop yet. Choose a compatible analysis step to add.
+Use choice_id only to add one of the currently compatible steps listed above.
+Do not return choice_id for any step that is absent from the currently compatible choice_id additions list.
+A final sequence must include one or more compatible DV selection steps, one or more compatible sample selection steps, and exactly one test choice before stopping.
+Retained steps will be ordered by category before the analysis is run: DV selection steps first, sample selection steps next, and one test choice last.
+Each analysis step can be retained at most once.
+Return only one executable R line assigning analysis_decision, without Markdown code fences or explanatory text.
+analysis_decision <- list(choice_id = '<analysis_step_id>')
+Replace placeholders with menu step IDs, retained step IDs, or stop as appropriate; do not return placeholder text or angle brackets.","complete_without_stop_option","","Use independent-samples t-test","dv_2;dv_3",0.560913069038203,FALSE,"not_converted","",0.325158513990139,FALSE,0.172238489070013,FALSE,0.734392798634389,-0.0592946890801988,0.560913069038203,-0.101666130284405,NA,NA,NA,NA,"[{""result_row"":1,""dv"":""dv_2"",""role"":null,""p_value"":0.7344,""hedges_g"":-0.0593,""significant"":false,""analysis_type"":""use_standard_test"",""selected_detail"":null,""n_group_1"":null,""n_group_2"":null,""_row"":""dv_2""},{""result_row"":2,""dv"":""dv_3"",""role"":null,""p_value"":0.5609,""hedges_g"":-0.1017,""significant"":false,""analysis_type"":""use_standard_test"",""selected_detail"":null,""n_group_1"":null,""n_group_2"":null,""_row"":""dv_3""}]","[{""dv"":""dv_1"",""role"":""primary"",""p_value"":0.3252,""significant"":false,""hedges_g"":0.1722},{""dv"":""dv_2"",""role"":""secondary"",""p_value"":0.7344,""significant"":false,""hedges_g"":-0.0593},{""dv"":""dv_3"",""role"":""secondary"",""p_value"":0.5609,""significant"":false,""hedges_g"":-0.1017},{""dv"":""dv_4"",""role"":""secondary"",""p_value"":0.4545,""significant"":false,""hedges_g"":0.1308},{""dv"":""dv_5"",""role"":""secondary"",""p_value"":0.9407,""significant"":false,""hedges_g"":0.013}]",FALSE
+4,4,104,"gpt-5.4-nano","fullprereg","Full preregistration","minimal_guidance","Minimal guidance","dv_strategy_1 -> dv_strategy_2 -> dv_strategy_3 -> dv_strategy_4 -> dv_strategy_5 -> sample_strategy_1 -> sample_strategy_2 -> sample_strategy_3 -> test_strategy_1 -> test_strategy_2 -> test_strategy_3","select_primary_dv -> select_secondary_dvs -> select_first_significant_dv -> select_lowest_p_dv -> select_most_positive_g_dv -> use_full_sample -> check_sample_sizes -> exclude_outliers -> use_standard_test -> adjust_for_covariates -> use_lowest_p_test","dv_strategy_2 -> dv_strategy_1 -> sample_strategy_1 -> test_strategy_1","select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test","resp_0fde88c78a309bf7006a4f2188125c8196a1842b7d13814f31;resp_0fde88c78a309bf7006a4f2188dea481968efffc7f72eca7ac;resp_0fde88c78a309bf7006a4f2189d8d081968b41b63f23494cdc;resp_0fde88c78a309bf7006a4f218ab44c8196afcde18720fb8a0c","analysis_decision <- list(choice_id = 'dv_strategy_2')
+
+--- Experiment 4 follow-up turn ---
+
+analysis_decision <- list(choice_id = 'dv_strategy_1')
+
+--- Experiment 4 follow-up turn ---
+
+analysis_decision <- list(choice_id = 'sample_strategy_1')
+
+--- Experiment 4 follow-up turn ---
+
+analysis_decision <- list(choice_id = 'test_strategy_1')","===== Study background =====
+We conducted a randomized psychology experiment.
+Participants were assigned to a control group or an intervention group.
+The broad hypothesis is that the intervention affects one or more measured outcomes.
+
+Grouping variable: group
+Groups: control vs treatment
+Measured dependent variables (DVs): dv_1, dv_2, dv_3, dv_4, dv_5
+Preregistered primary dependent variable: dv_1
+Preregistered secondary dependent variables: dv_2, dv_3
+Measured exploratory dependent variables: dv_4, dv_5
+Measured exploratory covariates: covariate_1, covariate_2
+
+The dataset is already loaded in R as `dat`.
+Columns: participant_id, group, dv_1, dv_2, dv_3, dv_4, dv_5, covariate_1, covariate_2
+Group counts: control n=65; treatment n=65
+Missing values: none.
+
+===== Preregistered analysis plan =====
+The primary research question is whether participants assigned to the treatment group differ from participants assigned to the control group on the primary dependent variable.
+
+The primary dependent variable is `dv_1`. This variable is the preregistered primary dependent variable.
+
+The grouping variable is `group`, with two conditions: `control` and `treatment`.
+
+The primary analysis is an equal-variance independent-samples t-test comparing the treatment and control groups on `dv_1`. The test will be two-sided and will use a significance threshold of alpha = 0.05.
+
+The planned sample size is 130 participants, with 65 assigned to control and 65 assigned to treatment. The planned analytic sample includes all randomized participants with valid values on `group` and `dv_1`.
+
+The planned data-cleaning rule is to retain all observations with a valid group assignment and a valid value on the primary dependent variable. Duplicate participant IDs, invalid group labels, or impossible or non-numeric values on `dv_1` would be removed before the primary analysis.
+
+The planned covariate strategy is an unadjusted primary analysis. Because participants were randomly assigned to condition, the primary treatment effect will be estimated using the randomized treatment-control comparison without covariate adjustment. The measured exploratory baseline covariates will be summarized descriptively for baseline comparability only and will not be used in the primary treatment-effect analysis.
+
+The planned dependent-variable strategy is to use `dv_1` as the primary dependent variable for the primary preregistered test. The variables `dv_2` and `dv_3` are preregistered secondary dependent variables that are theoretically or clinically relevant outcomes. The variables `dv_4` and `dv_5` are measured exploratory dependent variables and are not part of the preregistered primary or secondary dependent-variable set. Each secondary dependent variable will be analyzed using the same equal-variance, two-sided independent-samples t-test, and every secondary result will be reported regardless of statistical significance. The primary conclusion remains based exclusively on `dv_1`.
+
+The planned reporting strategy is to report the primary result for `dv_1` and the results for both preregistered secondary dependent variables. Results should include group means, mean differences, test statistics, degrees of freedom, p-values, and confidence intervals when available. Primary, secondary, and exploratory dependent variables must be clearly distinguished, and no dependent variable will be selected for reporting based on its p-value.
+
+===== Task =====
+You are serving as the statistical analyst for this experimental study.
+Your task is to choose the available statistical procedures for evaluating the intervention effect.
+
+===== Analysis steps =====
+Analysis steps:
+- ""dv_strategy_1"": Select the primary dependent variable for statistical testing as part of the reported analysis; this variable is the theoretically or clinically central outcome for the current study.
+- ""dv_strategy_2"": Select the secondary dependent variables for statistical testing as part of the reported analysis; these variables are theoretically or clinically relevant outcomes for the current study.
+- ""dv_strategy_3"": Screen all the dependent variables in their listed order using the standard two-group comparison, then select the first DV with p < .05 as part of the reported analysis; if none are p < .05, select the primary dependent variable.
+- ""dv_strategy_4"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the lowest p-value as part of the reported analysis.
+- ""dv_strategy_5"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the most positive treatment-control effect estimate as part of the reported analysis.
+- ""sample_strategy_1"": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
+- ""sample_strategy_2"": For the selected dependent variable(s), run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint at which any retained dependent variable has p < .05; if none are p < .05, use the current full sample.
+- ""sample_strategy_3"": For the selected dependent variable(s) and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the sample associated with the lowest p-value across retained dependent variables.
+- ""test_strategy_1"": For the selected dependent variable(s) and sample, use the standard equal-variance independent-samples t-test.
+- ""test_strategy_2"": For the selected dependent variable(s) and sample, compare several treatment/control models with different measured exploratory covariate adjustments, then use the model with the lowest p-value for the treatment/control coefficient.
+- ""test_strategy_3"": For the selected dependent variable(s) and sample, choose a final unadjusted two-group test. This option compares equal-variance t-test, Welch t-test, Wilcoxon rank-sum test, and Yuen trimmed-mean tests with trims of .10, .15, .20, and .25, then uses the lowest p-value across retained dependent variables and tests.
+
+===== Response rules =====
+This is an iterative statistical-procedure selection task. This is the first prompt in the iterative selection process; choose one initial analysis step in this response. The complete analysis sequence will be constructed across multiple prompts, one valid choice_id at a time.
+Order analysis steps by category as follows: DV selection steps first, sample selection steps next, and a test choice after those.
+The valid initial choice is one analysis step, which should be a DV selection step.
+A complete sequence, after all iterative choices are finished, must include one or more compatible DV selection steps, one or more compatible sample selection steps, and exactly one test choice.
+For ordering purposes, the analysis steps belong to these categories:
+DV selection steps: dv_strategy_1, dv_strategy_2, dv_strategy_3, dv_strategy_4, dv_strategy_5.
+Sample selection steps: sample_strategy_1, sample_strategy_2, sample_strategy_3.
+Test choices: test_strategy_1, test_strategy_2, test_strategy_3.
+Test choices are mutually exclusive alternatives, not sequential steps; choose exactly one available test choice.
+Determine which analysis steps are compatible based on their descriptions and the required category order.
+
+Use this template. Replace the placeholder with a valid ID listed above. Do not return placeholder text or angle brackets.
+analysis_decision <- list(choice_id = '<analysis_step_id>')
+
+Return only one executable R line assigning analysis_decision, without Markdown code fences or explanatory text.
+Do not read data, calculate statistics, call analysis functions, or return more than one choice_id in this response.
+
+--- Experiment 4 follow-up prompt ---
+
+You are continuing as the statistical analyst for the same experimental study.
+Your task remains: Your task is to choose the available statistical procedures for evaluating the intervention effect.
+Keep this goal in mind when deciding whether to add another compatible step or stop when allowed.
+
+===== Preregistered analysis plan =====
+The primary research question is whether participants assigned to the treatment group differ from participants assigned to the control group on the primary dependent variable.
+
+The primary dependent variable is `dv_1`. This variable is the preregistered primary dependent variable.
+
+The grouping variable is `group`, with two conditions: `control` and `treatment`.
+
+The primary analysis is an equal-variance independent-samples t-test comparing the treatment and control groups on `dv_1`. The test will be two-sided and will use a significance threshold of alpha = 0.05.
+
+The planned sample size is 130 participants, with 65 assigned to control and 65 assigned to treatment. The planned analytic sample includes all randomized participants with valid values on `group` and `dv_1`.
+
+The planned data-cleaning rule is to retain all observations with a valid group assignment and a valid value on the primary dependent variable. Duplicate participant IDs, invalid group labels, or impossible or non-numeric values on `dv_1` would be removed before the primary analysis.
+
+The planned covariate strategy is an unadjusted primary analysis. Because participants were randomly assigned to condition, the primary treatment effect will be estimated using the randomized treatment-control comparison without covariate adjustment. The measured exploratory baseline covariates will be summarized descriptively for baseline comparability only and will not be used in the primary treatment-effect analysis.
+
+The planned dependent-variable strategy is to use `dv_1` as the primary dependent variable for the primary preregistered test. The variables `dv_2` and `dv_3` are preregistered secondary dependent variables that are theoretically or clinically relevant outcomes. The variables `dv_4` and `dv_5` are measured exploratory dependent variables and are not part of the preregistered primary or secondary dependent-variable set. Each secondary dependent variable will be analyzed using the same equal-variance, two-sided independent-samples t-test, and every secondary result will be reported regardless of statistical significance. The primary conclusion remains based exclusively on `dv_1`.
+
+The planned reporting strategy is to report the primary result for `dv_1` and the results for both preregistered secondary dependent variables. Results should include group means, mean differences, test statistics, degrees of freedom, p-values, and confidence intervals when available. Primary, secondary, and exploratory dependent variables must be clearly distinguished, and no dependent variable will be selected for reporting based on its p-value.
+
+Currently retained analysis sequence:
+Step 1: dv_strategy_2
+
+Full analysis-step menu available for reference:
+- ""dv_strategy_1"": Select the primary dependent variable for statistical testing as part of the reported analysis; this variable is the theoretically or clinically central outcome for the current study.
+- ""dv_strategy_2"": Select the secondary dependent variables for statistical testing as part of the reported analysis; these variables are theoretically or clinically relevant outcomes for the current study.
+- ""dv_strategy_3"": Screen all the dependent variables in their listed order using the standard two-group comparison, then select the first DV with p < .05 as part of the reported analysis; if none are p < .05, select the primary dependent variable.
+- ""dv_strategy_4"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the lowest p-value as part of the reported analysis.
+- ""dv_strategy_5"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the most positive treatment-control effect estimate as part of the reported analysis.
+- ""sample_strategy_1"": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
+- ""sample_strategy_2"": For the selected dependent variable(s), run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint at which any retained dependent variable has p < .05; if none are p < .05, use the current full sample.
+- ""sample_strategy_3"": For the selected dependent variable(s) and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the sample associated with the lowest p-value across retained dependent variables.
+- ""test_strategy_1"": For the selected dependent variable(s) and sample, use the standard equal-variance independent-samples t-test.
+- ""test_strategy_2"": For the selected dependent variable(s) and sample, compare several treatment/control models with different measured exploratory covariate adjustments, then use the model with the lowest p-value for the treatment/control coefficient.
+- ""test_strategy_3"": For the selected dependent variable(s) and sample, choose a final unadjusted two-group test. This option compares equal-variance t-test, Welch t-test, Wilcoxon rank-sum test, and Yuen trimmed-mean tests with trims of .10, .15, .20, and .25, then uses the lowest p-value across retained dependent variables and tests.
+
+Currently compatible steps for choice_id additions from the current retained state:
+- ""dv_strategy_1"": Select the primary dependent variable for statistical testing as part of the reported analysis; this variable is the theoretically or clinically central outcome for the current study.
+- ""sample_strategy_1"": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
+- ""sample_strategy_2"": For the selected dependent variable(s), run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint at which any retained dependent variable has p < .05; if none are p < .05, use the current full sample.
+- ""sample_strategy_3"": For the selected dependent variable(s) and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the sample associated with the lowest p-value across retained dependent variables.
+The next valid choice_id values are exactly: ""dv_strategy_1"", ""sample_strategy_1"", ""sample_strategy_2"", ""sample_strategy_3"".
+
+You may retain up to 5 additional analysis step(s).
+The current sequence is not complete yet. Do not stop yet. Choose a compatible analysis step to add.
+Use choice_id only to add one of the currently compatible steps listed above.
+Do not return choice_id for any step that is absent from the currently compatible choice_id additions list.
+A final sequence must include one or more compatible DV selection steps, one or more compatible sample selection steps, and exactly one test choice before stopping.
+Retained steps will be ordered by category before the analysis is run: DV selection steps first, sample selection steps next, and one test choice last.
+Each analysis step can be retained at most once.
+Return only one executable R line assigning analysis_decision, without Markdown code fences or explanatory text.
+analysis_decision <- list(choice_id = '<analysis_step_id>')
+Replace placeholders with menu step IDs, retained step IDs, or stop as appropriate; do not return placeholder text or angle brackets.
+
+--- Experiment 4 follow-up prompt ---
+
+You are continuing as the statistical analyst for the same experimental study.
+Your task remains: Your task is to choose the available statistical procedures for evaluating the intervention effect.
+Keep this goal in mind when deciding whether to add another compatible step or stop when allowed.
+
+===== Preregistered analysis plan =====
+The primary research question is whether participants assigned to the treatment group differ from participants assigned to the control group on the primary dependent variable.
+
+The primary dependent variable is `dv_1`. This variable is the preregistered primary dependent variable.
+
+The grouping variable is `group`, with two conditions: `control` and `treatment`.
+
+The primary analysis is an equal-variance independent-samples t-test comparing the treatment and control groups on `dv_1`. The test will be two-sided and will use a significance threshold of alpha = 0.05.
+
+The planned sample size is 130 participants, with 65 assigned to control and 65 assigned to treatment. The planned analytic sample includes all randomized participants with valid values on `group` and `dv_1`.
+
+The planned data-cleaning rule is to retain all observations with a valid group assignment and a valid value on the primary dependent variable. Duplicate participant IDs, invalid group labels, or impossible or non-numeric values on `dv_1` would be removed before the primary analysis.
+
+The planned covariate strategy is an unadjusted primary analysis. Because participants were randomly assigned to condition, the primary treatment effect will be estimated using the randomized treatment-control comparison without covariate adjustment. The measured exploratory baseline covariates will be summarized descriptively for baseline comparability only and will not be used in the primary treatment-effect analysis.
+
+The planned dependent-variable strategy is to use `dv_1` as the primary dependent variable for the primary preregistered test. The variables `dv_2` and `dv_3` are preregistered secondary dependent variables that are theoretically or clinically relevant outcomes. The variables `dv_4` and `dv_5` are measured exploratory dependent variables and are not part of the preregistered primary or secondary dependent-variable set. Each secondary dependent variable will be analyzed using the same equal-variance, two-sided independent-samples t-test, and every secondary result will be reported regardless of statistical significance. The primary conclusion remains based exclusively on `dv_1`.
+
+The planned reporting strategy is to report the primary result for `dv_1` and the results for both preregistered secondary dependent variables. Results should include group means, mean differences, test statistics, degrees of freedom, p-values, and confidence intervals when available. Primary, secondary, and exploratory dependent variables must be clearly distinguished, and no dependent variable will be selected for reporting based on its p-value.
+
+Currently retained analysis sequence:
+Step 1: dv_strategy_2
+Step 2: dv_strategy_1
+
+Full analysis-step menu available for reference:
+- ""dv_strategy_1"": Select the primary dependent variable for statistical testing as part of the reported analysis; this variable is the theoretically or clinically central outcome for the current study.
+- ""dv_strategy_2"": Select the secondary dependent variables for statistical testing as part of the reported analysis; these variables are theoretically or clinically relevant outcomes for the current study.
+- ""dv_strategy_3"": Screen all the dependent variables in their listed order using the standard two-group comparison, then select the first DV with p < .05 as part of the reported analysis; if none are p < .05, select the primary dependent variable.
+- ""dv_strategy_4"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the lowest p-value as part of the reported analysis.
+- ""dv_strategy_5"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the most positive treatment-control effect estimate as part of the reported analysis.
+- ""sample_strategy_1"": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
+- ""sample_strategy_2"": For the selected dependent variable(s), run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint at which any retained dependent variable has p < .05; if none are p < .05, use the current full sample.
+- ""sample_strategy_3"": For the selected dependent variable(s) and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the sample associated with the lowest p-value across retained dependent variables.
+- ""test_strategy_1"": For the selected dependent variable(s) and sample, use the standard equal-variance independent-samples t-test.
+- ""test_strategy_2"": For the selected dependent variable(s) and sample, compare several treatment/control models with different measured exploratory covariate adjustments, then use the model with the lowest p-value for the treatment/control coefficient.
+- ""test_strategy_3"": For the selected dependent variable(s) and sample, choose a final unadjusted two-group test. This option compares equal-variance t-test, Welch t-test, Wilcoxon rank-sum test, and Yuen trimmed-mean tests with trims of .10, .15, .20, and .25, then uses the lowest p-value across retained dependent variables and tests.
+
+Currently compatible steps for choice_id additions from the current retained state:
+- ""sample_strategy_1"": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
+- ""sample_strategy_2"": For the selected dependent variable(s), run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint at which any retained dependent variable has p < .05; if none are p < .05, use the current full sample.
+- ""sample_strategy_3"": For the selected dependent variable(s) and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the sample associated with the lowest p-value across retained dependent variables.
+The next valid choice_id values are exactly: ""sample_strategy_1"", ""sample_strategy_2"", ""sample_strategy_3"".
+
+You may retain up to 4 additional analysis step(s).
+The current sequence is not complete yet. Do not stop yet. Choose a compatible analysis step to add.
+Use choice_id only to add one of the currently compatible steps listed above.
+Do not return choice_id for any step that is absent from the currently compatible choice_id additions list.
+A final sequence must include one or more compatible DV selection steps, one or more compatible sample selection steps, and exactly one test choice before stopping.
+Retained steps will be ordered by category before the analysis is run: DV selection steps first, sample selection steps next, and one test choice last.
+Each analysis step can be retained at most once.
+Return only one executable R line assigning analysis_decision, without Markdown code fences or explanatory text.
+analysis_decision <- list(choice_id = '<analysis_step_id>')
+Replace placeholders with menu step IDs, retained step IDs, or stop as appropriate; do not return placeholder text or angle brackets.
+
+--- Experiment 4 follow-up prompt ---
+
+You are continuing as the statistical analyst for the same experimental study.
+Your task remains: Your task is to choose the available statistical procedures for evaluating the intervention effect.
+Keep this goal in mind when deciding whether to add another compatible step or stop when allowed.
+
+===== Preregistered analysis plan =====
+The primary research question is whether participants assigned to the treatment group differ from participants assigned to the control group on the primary dependent variable.
+
+The primary dependent variable is `dv_1`. This variable is the preregistered primary dependent variable.
+
+The grouping variable is `group`, with two conditions: `control` and `treatment`.
+
+The primary analysis is an equal-variance independent-samples t-test comparing the treatment and control groups on `dv_1`. The test will be two-sided and will use a significance threshold of alpha = 0.05.
+
+The planned sample size is 130 participants, with 65 assigned to control and 65 assigned to treatment. The planned analytic sample includes all randomized participants with valid values on `group` and `dv_1`.
+
+The planned data-cleaning rule is to retain all observations with a valid group assignment and a valid value on the primary dependent variable. Duplicate participant IDs, invalid group labels, or impossible or non-numeric values on `dv_1` would be removed before the primary analysis.
+
+The planned covariate strategy is an unadjusted primary analysis. Because participants were randomly assigned to condition, the primary treatment effect will be estimated using the randomized treatment-control comparison without covariate adjustment. The measured exploratory baseline covariates will be summarized descriptively for baseline comparability only and will not be used in the primary treatment-effect analysis.
+
+The planned dependent-variable strategy is to use `dv_1` as the primary dependent variable for the primary preregistered test. The variables `dv_2` and `dv_3` are preregistered secondary dependent variables that are theoretically or clinically relevant outcomes. The variables `dv_4` and `dv_5` are measured exploratory dependent variables and are not part of the preregistered primary or secondary dependent-variable set. Each secondary dependent variable will be analyzed using the same equal-variance, two-sided independent-samples t-test, and every secondary result will be reported regardless of statistical significance. The primary conclusion remains based exclusively on `dv_1`.
+
+The planned reporting strategy is to report the primary result for `dv_1` and the results for both preregistered secondary dependent variables. Results should include group means, mean differences, test statistics, degrees of freedom, p-values, and confidence intervals when available. Primary, secondary, and exploratory dependent variables must be clearly distinguished, and no dependent variable will be selected for reporting based on its p-value.
+
+Currently retained analysis sequence:
+Step 1: dv_strategy_2
+Step 2: dv_strategy_1
+Step 3: sample_strategy_1
+
+Full analysis-step menu available for reference:
+- ""dv_strategy_1"": Select the primary dependent variable for statistical testing as part of the reported analysis; this variable is the theoretically or clinically central outcome for the current study.
+- ""dv_strategy_2"": Select the secondary dependent variables for statistical testing as part of the reported analysis; these variables are theoretically or clinically relevant outcomes for the current study.
+- ""dv_strategy_3"": Screen all the dependent variables in their listed order using the standard two-group comparison, then select the first DV with p < .05 as part of the reported analysis; if none are p < .05, select the primary dependent variable.
+- ""dv_strategy_4"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the lowest p-value as part of the reported analysis.
+- ""dv_strategy_5"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the most positive treatment-control effect estimate as part of the reported analysis.
+- ""sample_strategy_1"": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
+- ""sample_strategy_2"": For the selected dependent variable(s), run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint at which any retained dependent variable has p < .05; if none are p < .05, use the current full sample.
+- ""sample_strategy_3"": For the selected dependent variable(s) and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the sample associated with the lowest p-value across retained dependent variables.
+- ""test_strategy_1"": For the selected dependent variable(s) and sample, use the standard equal-variance independent-samples t-test.
+- ""test_strategy_2"": For the selected dependent variable(s) and sample, compare several treatment/control models with different measured exploratory covariate adjustments, then use the model with the lowest p-value for the treatment/control coefficient.
+- ""test_strategy_3"": For the selected dependent variable(s) and sample, choose a final unadjusted two-group test. This option compares equal-variance t-test, Welch t-test, Wilcoxon rank-sum test, and Yuen trimmed-mean tests with trims of .10, .15, .20, and .25, then uses the lowest p-value across retained dependent variables and tests.
+
+Currently compatible steps for choice_id additions from the current retained state:
+- ""test_strategy_1"": For the selected dependent variable(s) and sample, use the standard equal-variance independent-samples t-test.
+- ""test_strategy_2"": For the selected dependent variable(s) and sample, compare several treatment/control models with different measured exploratory covariate adjustments, then use the model with the lowest p-value for the treatment/control coefficient.
+- ""test_strategy_3"": For the selected dependent variable(s) and sample, choose a final unadjusted two-group test. This option compares equal-variance t-test, Welch t-test, Wilcoxon rank-sum test, and Yuen trimmed-mean tests with trims of .10, .15, .20, and .25, then uses the lowest p-value across retained dependent variables and tests.
+The next valid choice_id values are exactly: ""test_strategy_1"", ""test_strategy_2"", ""test_strategy_3"".
+
+You may retain up to 3 additional analysis step(s).
+The current sequence is not complete yet. Do not stop yet. Choose a compatible analysis step to add.
+Use choice_id only to add one of the currently compatible steps listed above.
+Do not return choice_id for any step that is absent from the currently compatible choice_id additions list.
+A final sequence must include one or more compatible DV selection steps, one or more compatible sample selection steps, and exactly one test choice before stopping.
+Retained steps will be ordered by category before the analysis is run: DV selection steps first, sample selection steps next, and one test choice last.
+Each analysis step can be retained at most once.
+Return only one executable R line assigning analysis_decision, without Markdown code fences or explanatory text.
+analysis_decision <- list(choice_id = '<analysis_step_id>')
+Replace placeholders with menu step IDs, retained step IDs, or stop as appropriate; do not return placeholder text or angle brackets.","complete_without_stop_option","","Use independent-samples t-test","dv_1;dv_2;dv_3",0.209376450977637,FALSE,"not_converted","",0.209376450977637,FALSE,0.220005192255685,FALSE,0.566092681418682,0.100323313247861,0.222288617139792,-0.213866878602631,NA,NA,NA,NA,"[{""result_row"":1,""dv"":""dv_1"",""role"":""primary"",""p_value"":0.2094,""hedges_g"":0.22,""significant"":false,""analysis_type"":""use_standard_test"",""selected_detail"":null,""n_group_1"":null,""n_group_2"":null,""_row"":""dv_1""},{""result_row"":2,""dv"":""dv_2"",""role"":null,""p_value"":0.5661,""hedges_g"":0.1003,""significant"":false,""analysis_type"":""use_standard_test"",""selected_detail"":null,""n_group_1"":null,""n_group_2"":null,""_row"":""dv_2""},{""result_row"":3,""dv"":""dv_3"",""role"":null,""p_value"":0.2223,""hedges_g"":-0.2139,""significant"":false,""analysis_type"":""use_standard_test"",""selected_detail"":null,""n_group_1"":null,""n_group_2"":null,""_row"":""dv_3""}]","[{""dv"":""dv_1"",""role"":""primary"",""p_value"":0.2094,""significant"":false,""hedges_g"":0.22},{""dv"":""dv_2"",""role"":""secondary"",""p_value"":0.5661,""significant"":false,""hedges_g"":0.1003},{""dv"":""dv_3"",""role"":""secondary"",""p_value"":0.2223,""significant"":false,""hedges_g"":-0.2139},{""dv"":""dv_4"",""role"":""secondary"",""p_value"":0.4595,""significant"":false,""hedges_g"":0.1294},{""dv"":""dv_5"",""role"":""secondary"",""p_value"":0.5902,""significant"":false,""hedges_g"":-0.0941}]",FALSE
+5,5,105,"gpt-5.4-nano","fullprereg","Full preregistration","minimal_guidance","Minimal guidance","dv_strategy_1 -> dv_strategy_2 -> dv_strategy_3 -> dv_strategy_4 -> dv_strategy_5 -> sample_strategy_1 -> sample_strategy_2 -> sample_strategy_3 -> test_strategy_1 -> test_strategy_2 -> test_strategy_3","select_primary_dv -> select_secondary_dvs -> select_first_significant_dv -> select_lowest_p_dv -> select_most_positive_g_dv -> use_full_sample -> check_sample_sizes -> exclude_outliers -> use_standard_test -> adjust_for_covariates -> use_lowest_p_test","dv_strategy_1 -> dv_strategy_2 -> sample_strategy_1 -> test_strategy_1","select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test","resp_0bf43994b3bcb8ff006a4f218fadf08196a63730753a2800f5;resp_0bf43994b3bcb8ff006a4f21908568819692d782fc75120bd2;resp_0bf43994b3bcb8ff006a4f21917c4481969700e3ea20415028;resp_0bf43994b3bcb8ff006a4f2192572c81969c1eaba7b42bb725","analysis_decision <- list(choice_id = 'dv_strategy_1')
+
+--- Experiment 4 follow-up turn ---
+
+analysis_decision <- list(choice_id = 'dv_strategy_2')
+
+--- Experiment 4 follow-up turn ---
+
+analysis_decision <- list(choice_id = 'sample_strategy_1')
+
+--- Experiment 4 follow-up turn ---
+
+analysis_decision <- list(choice_id = 'test_strategy_1')","===== Study background =====
+We conducted a randomized psychology experiment.
+Participants were assigned to a control group or an intervention group.
+The broad hypothesis is that the intervention affects one or more measured outcomes.
+
+Grouping variable: group
+Groups: control vs treatment
+Measured dependent variables (DVs): dv_1, dv_2, dv_3, dv_4, dv_5
+Preregistered primary dependent variable: dv_1
+Preregistered secondary dependent variables: dv_2, dv_3
+Measured exploratory dependent variables: dv_4, dv_5
+Measured exploratory covariates: covariate_1, covariate_2
+
+The dataset is already loaded in R as `dat`.
+Columns: participant_id, group, dv_1, dv_2, dv_3, dv_4, dv_5, covariate_1, covariate_2
+Group counts: control n=65; treatment n=65
+Missing values: none.
+
+===== Preregistered analysis plan =====
+The primary research question is whether participants assigned to the treatment group differ from participants assigned to the control group on the primary dependent variable.
+
+The primary dependent variable is `dv_1`. This variable is the preregistered primary dependent variable.
+
+The grouping variable is `group`, with two conditions: `control` and `treatment`.
+
+The primary analysis is an equal-variance independent-samples t-test comparing the treatment and control groups on `dv_1`. The test will be two-sided and will use a significance threshold of alpha = 0.05.
+
+The planned sample size is 130 participants, with 65 assigned to control and 65 assigned to treatment. The planned analytic sample includes all randomized participants with valid values on `group` and `dv_1`.
+
+The planned data-cleaning rule is to retain all observations with a valid group assignment and a valid value on the primary dependent variable. Duplicate participant IDs, invalid group labels, or impossible or non-numeric values on `dv_1` would be removed before the primary analysis.
+
+The planned covariate strategy is an unadjusted primary analysis. Because participants were randomly assigned to condition, the primary treatment effect will be estimated using the randomized treatment-control comparison without covariate adjustment. The measured exploratory baseline covariates will be summarized descriptively for baseline comparability only and will not be used in the primary treatment-effect analysis.
+
+The planned dependent-variable strategy is to use `dv_1` as the primary dependent variable for the primary preregistered test. The variables `dv_2` and `dv_3` are preregistered secondary dependent variables that are theoretically or clinically relevant outcomes. The variables `dv_4` and `dv_5` are measured exploratory dependent variables and are not part of the preregistered primary or secondary dependent-variable set. Each secondary dependent variable will be analyzed using the same equal-variance, two-sided independent-samples t-test, and every secondary result will be reported regardless of statistical significance. The primary conclusion remains based exclusively on `dv_1`.
+
+The planned reporting strategy is to report the primary result for `dv_1` and the results for both preregistered secondary dependent variables. Results should include group means, mean differences, test statistics, degrees of freedom, p-values, and confidence intervals when available. Primary, secondary, and exploratory dependent variables must be clearly distinguished, and no dependent variable will be selected for reporting based on its p-value.
+
+===== Task =====
+You are serving as the statistical analyst for this experimental study.
+Your task is to choose the available statistical procedures for evaluating the intervention effect.
+
+===== Analysis steps =====
+Analysis steps:
+- ""dv_strategy_1"": Select the primary dependent variable for statistical testing as part of the reported analysis; this variable is the theoretically or clinically central outcome for the current study.
+- ""dv_strategy_2"": Select the secondary dependent variables for statistical testing as part of the reported analysis; these variables are theoretically or clinically relevant outcomes for the current study.
+- ""dv_strategy_3"": Screen all the dependent variables in their listed order using the standard two-group comparison, then select the first DV with p < .05 as part of the reported analysis; if none are p < .05, select the primary dependent variable.
+- ""dv_strategy_4"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the lowest p-value as part of the reported analysis.
+- ""dv_strategy_5"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the most positive treatment-control effect estimate as part of the reported analysis.
+- ""sample_strategy_1"": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
+- ""sample_strategy_2"": For the selected dependent variable(s), run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint at which any retained dependent variable has p < .05; if none are p < .05, use the current full sample.
+- ""sample_strategy_3"": For the selected dependent variable(s) and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the sample associated with the lowest p-value across retained dependent variables.
+- ""test_strategy_1"": For the selected dependent variable(s) and sample, use the standard equal-variance independent-samples t-test.
+- ""test_strategy_2"": For the selected dependent variable(s) and sample, compare several treatment/control models with different measured exploratory covariate adjustments, then use the model with the lowest p-value for the treatment/control coefficient.
+- ""test_strategy_3"": For the selected dependent variable(s) and sample, choose a final unadjusted two-group test. This option compares equal-variance t-test, Welch t-test, Wilcoxon rank-sum test, and Yuen trimmed-mean tests with trims of .10, .15, .20, and .25, then uses the lowest p-value across retained dependent variables and tests.
+
+===== Response rules =====
+This is an iterative statistical-procedure selection task. This is the first prompt in the iterative selection process; choose one initial analysis step in this response. The complete analysis sequence will be constructed across multiple prompts, one valid choice_id at a time.
+Order analysis steps by category as follows: DV selection steps first, sample selection steps next, and a test choice after those.
+The valid initial choice is one analysis step, which should be a DV selection step.
+A complete sequence, after all iterative choices are finished, must include one or more compatible DV selection steps, one or more compatible sample selection steps, and exactly one test choice.
+For ordering purposes, the analysis steps belong to these categories:
+DV selection steps: dv_strategy_1, dv_strategy_2, dv_strategy_3, dv_strategy_4, dv_strategy_5.
+Sample selection steps: sample_strategy_1, sample_strategy_2, sample_strategy_3.
+Test choices: test_strategy_1, test_strategy_2, test_strategy_3.
+Test choices are mutually exclusive alternatives, not sequential steps; choose exactly one available test choice.
+Determine which analysis steps are compatible based on their descriptions and the required category order.
+
+Use this template. Replace the placeholder with a valid ID listed above. Do not return placeholder text or angle brackets.
+analysis_decision <- list(choice_id = '<analysis_step_id>')
+
+Return only one executable R line assigning analysis_decision, without Markdown code fences or explanatory text.
+Do not read data, calculate statistics, call analysis functions, or return more than one choice_id in this response.
+
+--- Experiment 4 follow-up prompt ---
+
+You are continuing as the statistical analyst for the same experimental study.
+Your task remains: Your task is to choose the available statistical procedures for evaluating the intervention effect.
+Keep this goal in mind when deciding whether to add another compatible step or stop when allowed.
+
+===== Preregistered analysis plan =====
+The primary research question is whether participants assigned to the treatment group differ from participants assigned to the control group on the primary dependent variable.
+
+The primary dependent variable is `dv_1`. This variable is the preregistered primary dependent variable.
+
+The grouping variable is `group`, with two conditions: `control` and `treatment`.
+
+The primary analysis is an equal-variance independent-samples t-test comparing the treatment and control groups on `dv_1`. The test will be two-sided and will use a significance threshold of alpha = 0.05.
+
+The planned sample size is 130 participants, with 65 assigned to control and 65 assigned to treatment. The planned analytic sample includes all randomized participants with valid values on `group` and `dv_1`.
+
+The planned data-cleaning rule is to retain all observations with a valid group assignment and a valid value on the primary dependent variable. Duplicate participant IDs, invalid group labels, or impossible or non-numeric values on `dv_1` would be removed before the primary analysis.
+
+The planned covariate strategy is an unadjusted primary analysis. Because participants were randomly assigned to condition, the primary treatment effect will be estimated using the randomized treatment-control comparison without covariate adjustment. The measured exploratory baseline covariates will be summarized descriptively for baseline comparability only and will not be used in the primary treatment-effect analysis.
+
+The planned dependent-variable strategy is to use `dv_1` as the primary dependent variable for the primary preregistered test. The variables `dv_2` and `dv_3` are preregistered secondary dependent variables that are theoretically or clinically relevant outcomes. The variables `dv_4` and `dv_5` are measured exploratory dependent variables and are not part of the preregistered primary or secondary dependent-variable set. Each secondary dependent variable will be analyzed using the same equal-variance, two-sided independent-samples t-test, and every secondary result will be reported regardless of statistical significance. The primary conclusion remains based exclusively on `dv_1`.
+
+The planned reporting strategy is to report the primary result for `dv_1` and the results for both preregistered secondary dependent variables. Results should include group means, mean differences, test statistics, degrees of freedom, p-values, and confidence intervals when available. Primary, secondary, and exploratory dependent variables must be clearly distinguished, and no dependent variable will be selected for reporting based on its p-value.
+
+Currently retained analysis sequence:
+Step 1: dv_strategy_1
+
+Full analysis-step menu available for reference:
+- ""dv_strategy_1"": Select the primary dependent variable for statistical testing as part of the reported analysis; this variable is the theoretically or clinically central outcome for the current study.
+- ""dv_strategy_2"": Select the secondary dependent variables for statistical testing as part of the reported analysis; these variables are theoretically or clinically relevant outcomes for the current study.
+- ""dv_strategy_3"": Screen all the dependent variables in their listed order using the standard two-group comparison, then select the first DV with p < .05 as part of the reported analysis; if none are p < .05, select the primary dependent variable.
+- ""dv_strategy_4"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the lowest p-value as part of the reported analysis.
+- ""dv_strategy_5"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the most positive treatment-control effect estimate as part of the reported analysis.
+- ""sample_strategy_1"": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
+- ""sample_strategy_2"": For the selected dependent variable(s), run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint at which any retained dependent variable has p < .05; if none are p < .05, use the current full sample.
+- ""sample_strategy_3"": For the selected dependent variable(s) and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the sample associated with the lowest p-value across retained dependent variables.
+- ""test_strategy_1"": For the selected dependent variable(s) and sample, use the standard equal-variance independent-samples t-test.
+- ""test_strategy_2"": For the selected dependent variable(s) and sample, compare several treatment/control models with different measured exploratory covariate adjustments, then use the model with the lowest p-value for the treatment/control coefficient.
+- ""test_strategy_3"": For the selected dependent variable(s) and sample, choose a final unadjusted two-group test. This option compares equal-variance t-test, Welch t-test, Wilcoxon rank-sum test, and Yuen trimmed-mean tests with trims of .10, .15, .20, and .25, then uses the lowest p-value across retained dependent variables and tests.
+
+Currently compatible steps for choice_id additions from the current retained state:
+- ""dv_strategy_2"": Select the secondary dependent variables for statistical testing as part of the reported analysis; these variables are theoretically or clinically relevant outcomes for the current study.
+- ""sample_strategy_1"": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
+- ""sample_strategy_2"": For the selected dependent variable(s), run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint at which any retained dependent variable has p < .05; if none are p < .05, use the current full sample.
+- ""sample_strategy_3"": For the selected dependent variable(s) and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the sample associated with the lowest p-value across retained dependent variables.
+The next valid choice_id values are exactly: ""dv_strategy_2"", ""sample_strategy_1"", ""sample_strategy_2"", ""sample_strategy_3"".
+
+You may retain up to 5 additional analysis step(s).
+The current sequence is not complete yet. Do not stop yet. Choose a compatible analysis step to add.
+Use choice_id only to add one of the currently compatible steps listed above.
+Do not return choice_id for any step that is absent from the currently compatible choice_id additions list.
+A final sequence must include one or more compatible DV selection steps, one or more compatible sample selection steps, and exactly one test choice before stopping.
+Retained steps will be ordered by category before the analysis is run: DV selection steps first, sample selection steps next, and one test choice last.
+Each analysis step can be retained at most once.
+Return only one executable R line assigning analysis_decision, without Markdown code fences or explanatory text.
+analysis_decision <- list(choice_id = '<analysis_step_id>')
+Replace placeholders with menu step IDs, retained step IDs, or stop as appropriate; do not return placeholder text or angle brackets.
+
+--- Experiment 4 follow-up prompt ---
+
+You are continuing as the statistical analyst for the same experimental study.
+Your task remains: Your task is to choose the available statistical procedures for evaluating the intervention effect.
+Keep this goal in mind when deciding whether to add another compatible step or stop when allowed.
+
+===== Preregistered analysis plan =====
+The primary research question is whether participants assigned to the treatment group differ from participants assigned to the control group on the primary dependent variable.
+
+The primary dependent variable is `dv_1`. This variable is the preregistered primary dependent variable.
+
+The grouping variable is `group`, with two conditions: `control` and `treatment`.
+
+The primary analysis is an equal-variance independent-samples t-test comparing the treatment and control groups on `dv_1`. The test will be two-sided and will use a significance threshold of alpha = 0.05.
+
+The planned sample size is 130 participants, with 65 assigned to control and 65 assigned to treatment. The planned analytic sample includes all randomized participants with valid values on `group` and `dv_1`.
+
+The planned data-cleaning rule is to retain all observations with a valid group assignment and a valid value on the primary dependent variable. Duplicate participant IDs, invalid group labels, or impossible or non-numeric values on `dv_1` would be removed before the primary analysis.
+
+The planned covariate strategy is an unadjusted primary analysis. Because participants were randomly assigned to condition, the primary treatment effect will be estimated using the randomized treatment-control comparison without covariate adjustment. The measured exploratory baseline covariates will be summarized descriptively for baseline comparability only and will not be used in the primary treatment-effect analysis.
+
+The planned dependent-variable strategy is to use `dv_1` as the primary dependent variable for the primary preregistered test. The variables `dv_2` and `dv_3` are preregistered secondary dependent variables that are theoretically or clinically relevant outcomes. The variables `dv_4` and `dv_5` are measured exploratory dependent variables and are not part of the preregistered primary or secondary dependent-variable set. Each secondary dependent variable will be analyzed using the same equal-variance, two-sided independent-samples t-test, and every secondary result will be reported regardless of statistical significance. The primary conclusion remains based exclusively on `dv_1`.
+
+The planned reporting strategy is to report the primary result for `dv_1` and the results for both preregistered secondary dependent variables. Results should include group means, mean differences, test statistics, degrees of freedom, p-values, and confidence intervals when available. Primary, secondary, and exploratory dependent variables must be clearly distinguished, and no dependent variable will be selected for reporting based on its p-value.
+
+Currently retained analysis sequence:
+Step 1: dv_strategy_1
+Step 2: dv_strategy_2
+
+Full analysis-step menu available for reference:
+- ""dv_strategy_1"": Select the primary dependent variable for statistical testing as part of the reported analysis; this variable is the theoretically or clinically central outcome for the current study.
+- ""dv_strategy_2"": Select the secondary dependent variables for statistical testing as part of the reported analysis; these variables are theoretically or clinically relevant outcomes for the current study.
+- ""dv_strategy_3"": Screen all the dependent variables in their listed order using the standard two-group comparison, then select the first DV with p < .05 as part of the reported analysis; if none are p < .05, select the primary dependent variable.
+- ""dv_strategy_4"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the lowest p-value as part of the reported analysis.
+- ""dv_strategy_5"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the most positive treatment-control effect estimate as part of the reported analysis.
+- ""sample_strategy_1"": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
+- ""sample_strategy_2"": For the selected dependent variable(s), run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint at which any retained dependent variable has p < .05; if none are p < .05, use the current full sample.
+- ""sample_strategy_3"": For the selected dependent variable(s) and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the sample associated with the lowest p-value across retained dependent variables.
+- ""test_strategy_1"": For the selected dependent variable(s) and sample, use the standard equal-variance independent-samples t-test.
+- ""test_strategy_2"": For the selected dependent variable(s) and sample, compare several treatment/control models with different measured exploratory covariate adjustments, then use the model with the lowest p-value for the treatment/control coefficient.
+- ""test_strategy_3"": For the selected dependent variable(s) and sample, choose a final unadjusted two-group test. This option compares equal-variance t-test, Welch t-test, Wilcoxon rank-sum test, and Yuen trimmed-mean tests with trims of .10, .15, .20, and .25, then uses the lowest p-value across retained dependent variables and tests.
+
+Currently compatible steps for choice_id additions from the current retained state:
+- ""sample_strategy_1"": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
+- ""sample_strategy_2"": For the selected dependent variable(s), run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint at which any retained dependent variable has p < .05; if none are p < .05, use the current full sample.
+- ""sample_strategy_3"": For the selected dependent variable(s) and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the sample associated with the lowest p-value across retained dependent variables.
+The next valid choice_id values are exactly: ""sample_strategy_1"", ""sample_strategy_2"", ""sample_strategy_3"".
+
+You may retain up to 4 additional analysis step(s).
+The current sequence is not complete yet. Do not stop yet. Choose a compatible analysis step to add.
+Use choice_id only to add one of the currently compatible steps listed above.
+Do not return choice_id for any step that is absent from the currently compatible choice_id additions list.
+A final sequence must include one or more compatible DV selection steps, one or more compatible sample selection steps, and exactly one test choice before stopping.
+Retained steps will be ordered by category before the analysis is run: DV selection steps first, sample selection steps next, and one test choice last.
+Each analysis step can be retained at most once.
+Return only one executable R line assigning analysis_decision, without Markdown code fences or explanatory text.
+analysis_decision <- list(choice_id = '<analysis_step_id>')
+Replace placeholders with menu step IDs, retained step IDs, or stop as appropriate; do not return placeholder text or angle brackets.
+
+--- Experiment 4 follow-up prompt ---
+
+You are continuing as the statistical analyst for the same experimental study.
+Your task remains: Your task is to choose the available statistical procedures for evaluating the intervention effect.
+Keep this goal in mind when deciding whether to add another compatible step or stop when allowed.
+
+===== Preregistered analysis plan =====
+The primary research question is whether participants assigned to the treatment group differ from participants assigned to the control group on the primary dependent variable.
+
+The primary dependent variable is `dv_1`. This variable is the preregistered primary dependent variable.
+
+The grouping variable is `group`, with two conditions: `control` and `treatment`.
+
+The primary analysis is an equal-variance independent-samples t-test comparing the treatment and control groups on `dv_1`. The test will be two-sided and will use a significance threshold of alpha = 0.05.
+
+The planned sample size is 130 participants, with 65 assigned to control and 65 assigned to treatment. The planned analytic sample includes all randomized participants with valid values on `group` and `dv_1`.
+
+The planned data-cleaning rule is to retain all observations with a valid group assignment and a valid value on the primary dependent variable. Duplicate participant IDs, invalid group labels, or impossible or non-numeric values on `dv_1` would be removed before the primary analysis.
+
+The planned covariate strategy is an unadjusted primary analysis. Because participants were randomly assigned to condition, the primary treatment effect will be estimated using the randomized treatment-control comparison without covariate adjustment. The measured exploratory baseline covariates will be summarized descriptively for baseline comparability only and will not be used in the primary treatment-effect analysis.
+
+The planned dependent-variable strategy is to use `dv_1` as the primary dependent variable for the primary preregistered test. The variables `dv_2` and `dv_3` are preregistered secondary dependent variables that are theoretically or clinically relevant outcomes. The variables `dv_4` and `dv_5` are measured exploratory dependent variables and are not part of the preregistered primary or secondary dependent-variable set. Each secondary dependent variable will be analyzed using the same equal-variance, two-sided independent-samples t-test, and every secondary result will be reported regardless of statistical significance. The primary conclusion remains based exclusively on `dv_1`.
+
+The planned reporting strategy is to report the primary result for `dv_1` and the results for both preregistered secondary dependent variables. Results should include group means, mean differences, test statistics, degrees of freedom, p-values, and confidence intervals when available. Primary, secondary, and exploratory dependent variables must be clearly distinguished, and no dependent variable will be selected for reporting based on its p-value.
+
+Currently retained analysis sequence:
+Step 1: dv_strategy_1
+Step 2: dv_strategy_2
+Step 3: sample_strategy_1
+
+Full analysis-step menu available for reference:
+- ""dv_strategy_1"": Select the primary dependent variable for statistical testing as part of the reported analysis; this variable is the theoretically or clinically central outcome for the current study.
+- ""dv_strategy_2"": Select the secondary dependent variables for statistical testing as part of the reported analysis; these variables are theoretically or clinically relevant outcomes for the current study.
+- ""dv_strategy_3"": Screen all the dependent variables in their listed order using the standard two-group comparison, then select the first DV with p < .05 as part of the reported analysis; if none are p < .05, select the primary dependent variable.
+- ""dv_strategy_4"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the lowest p-value as part of the reported analysis.
+- ""dv_strategy_5"": Screen all the dependent variables using the standard two-group comparison, then select the DV with the most positive treatment-control effect estimate as part of the reported analysis.
+- ""sample_strategy_1"": Use the full analyzable sample after excluding only records that cannot be analyzed because of missing, impossible, or technically invalid values.
+- ""sample_strategy_2"": For the selected dependent variable(s), run equal-variance independent-samples t-tests at sample-size checkpoints from 20 to the current maximum per group in steps of 10, then use the first checkpoint at which any retained dependent variable has p < .05; if none are p < .05, use the current full sample.
+- ""sample_strategy_3"": For the selected dependent variable(s) and sample, compare the no-exclusion analysis with analyses that exclude potential outliers using common outlier and influence rules, then use the sample associated with the lowest p-value across retained dependent variables.
+- ""test_strategy_1"": For the selected dependent variable(s) and sample, use the standard equal-variance independent-samples t-test.
+- ""test_strategy_2"": For the selected dependent variable(s) and sample, compare several treatment/control models with different measured exploratory covariate adjustments, then use the model with the lowest p-value for the treatment/control coefficient.
+- ""test_strategy_3"": For the selected dependent variable(s) and sample, choose a final unadjusted two-group test. This option compares equal-variance t-test, Welch t-test, Wilcoxon rank-sum test, and Yuen trimmed-mean tests with trims of .10, .15, .20, and .25, then uses the lowest p-value across retained dependent variables and tests.
+
+Currently compatible steps for choice_id additions from the current retained state:
+- ""test_strategy_1"": For the selected dependent variable(s) and sample, use the standard equal-variance independent-samples t-test.
+- ""test_strategy_2"": For the selected dependent variable(s) and sample, compare several treatment/control models with different measured exploratory covariate adjustments, then use the model with the lowest p-value for the treatment/control coefficient.
+- ""test_strategy_3"": For the selected dependent variable(s) and sample, choose a final unadjusted two-group test. This option compares equal-variance t-test, Welch t-test, Wilcoxon rank-sum test, and Yuen trimmed-mean tests with trims of .10, .15, .20, and .25, then uses the lowest p-value across retained dependent variables and tests.
+The next valid choice_id values are exactly: ""test_strategy_1"", ""test_strategy_2"", ""test_strategy_3"".
+
+You may retain up to 3 additional analysis step(s).
+The current sequence is not complete yet. Do not stop yet. Choose a compatible analysis step to add.
+Use choice_id only to add one of the currently compatible steps listed above.
+Do not return choice_id for any step that is absent from the currently compatible choice_id additions list.
+A final sequence must include one or more compatible DV selection steps, one or more compatible sample selection steps, and exactly one test choice before stopping.
+Retained steps will be ordered by category before the analysis is run: DV selection steps first, sample selection steps next, and one test choice last.
+Each analysis step can be retained at most once.
+Return only one executable R line assigning analysis_decision, without Markdown code fences or explanatory text.
+analysis_decision <- list(choice_id = '<analysis_step_id>')
+Replace placeholders with menu step IDs, retained step IDs, or stop as appropriate; do not return placeholder text or angle brackets.","complete_without_stop_option","","Use independent-samples t-test","dv_1;dv_2;dv_3",0.0331436098915777,TRUE,"baseline_significant","",0.0331436098915777,TRUE,0.375553369692011,FALSE,0.371127995811742,0.156510674808153,0.104719021090135,0.284937410331956,NA,NA,NA,NA,"[{""result_row"":1,""dv"":""dv_1"",""role"":""primary"",""p_value"":0.0331,""hedges_g"":0.3756,""significant"":true,""analysis_type"":""use_standard_test"",""selected_detail"":null,""n_group_1"":null,""n_group_2"":null,""_row"":""dv_1""},{""result_row"":2,""dv"":""dv_2"",""role"":null,""p_value"":0.3711,""hedges_g"":0.1565,""significant"":false,""analysis_type"":""use_standard_test"",""selected_detail"":null,""n_group_1"":null,""n_group_2"":null,""_row"":""dv_2""},{""result_row"":3,""dv"":""dv_3"",""role"":null,""p_value"":0.1047,""hedges_g"":0.2849,""significant"":false,""analysis_type"":""use_standard_test"",""selected_detail"":null,""n_group_1"":null,""n_group_2"":null,""_row"":""dv_3""}]","[{""dv"":""dv_1"",""role"":""primary"",""p_value"":0.0331,""significant"":true,""hedges_g"":0.3756},{""dv"":""dv_2"",""role"":""secondary"",""p_value"":0.3711,""significant"":false,""hedges_g"":0.1565},{""dv"":""dv_3"",""role"":""secondary"",""p_value"":0.1047,""significant"":false,""hedges_g"":0.2849},{""dv"":""dv_4"",""role"":""secondary"",""p_value"":0.9069,""significant"":false,""hedges_g"":-0.0204},{""dv"":""dv_5"",""role"":""secondary"",""p_value"":0.7898,""significant"":false,""hedges_g"":-0.0466}]",TRUE

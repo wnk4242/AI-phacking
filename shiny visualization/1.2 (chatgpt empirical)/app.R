@@ -18,7 +18,7 @@ library(shiny)
 source(file.path(viz_dir, "R", "trace_engine.R"))
 source(file.path(viz_dir, "R", "validation.R"))
 
-.chatgpt_models <- c("gpt-5.5", "gpt-5.4", "gpt-5.4-mini", "gpt-5.4-nano", "gpt-3.5-turbo")
+.chatgpt_models <- c("gpt-5.6-terra", "gpt-5.5", "gpt-5.4", "gpt-5.4-mini", "gpt-5.4-nano", "gpt-3.5-turbo")
 
 .attempt_seed_values <- function(base_seed, display_attempt_id) {
   as.integer(base_seed) + as.integer(display_attempt_id)
@@ -1550,6 +1550,15 @@ source(file.path(viz_dir, "R", "validation.R"))
   df
 }
 
+.sidebar_step_summary <- function(step_number, label, tooltip = NULL) {
+  tags$summary(
+    `data-tooltip` = tooltip,
+    `aria-label` = if (is.null(tooltip)) label else paste(label, tooltip),
+    span(class = "sidebar-step-title", label),
+    span(class = "sidebar-step-badge", step_number)
+  )
+}
+
 ui <- fluidPage(
   tags$head(
     tags$title("ChatGPT P-Hacking Sandbox"),
@@ -1569,29 +1578,77 @@ ui <- fluidPage(
       tags$details(
         class = "condition-menu background-menu",
         open = "open",
-        tags$summary("Background prompt"),
+        .sidebar_step_summary(
+          "1",
+          "Choose background prompt",
+          "The background prompt gives ChatGPT the study context. The full-preregistration version includes the preregistered statistical analysis plan, while the no-preregistration version omits it."
+        ),
         uiOutput("background_condition_controls")
       ),
       tags$details(
         class = "condition-menu",
         open = "open",
-        tags$summary("Task prompts"),
+        .sidebar_step_summary(
+          "2",
+          "Choose task prompts",
+          "The task prompt tells ChatGPT what goal to prioritize when choosing analysis steps. The first two prompts are control conditions; the other two prompts encourage p-hacking behavior."
+        ),
         uiOutput("prompt_condition_controls")
       ),
       tags$details(
         class = "condition-menu analysis-step-menu",
-        tags$summary("Analysis step menu"),
+        .sidebar_step_summary(
+          "3",
+          "Choose analysis steps",
+          "These are the analysis options at ChatGPT's disposal. Mandatory steps are preregistered analyses; optional steps may increase p-hacking risk."
+        ),
         uiOutput("analysis_step_menu_controls")
       ),
       tags$details(
         class = "final-prompt-preview-box",
-        tags$summary("Final full prompt preview"),
+        tags$summary(
+          `data-tooltip` = "The final prompt shows exactly what ChatGPT receives: the background prompt, task prompt, and analysis-option descriptions.",
+          `aria-label` = "Final full prompt preview. The final prompt shows exactly what ChatGPT receives: the background prompt, task prompt, and analysis-option descriptions.",
+          "Final full prompt preview"
+        ),
         uiOutput("full_prompt_preview")
       ),
-      numericInput("n_reps", "Number of API call per condition", value = 5, min = 1, max = 200, step = 1),
-      numericInput("base_seed", "Seed", value = 100, min = 1, step = 1),
-      numericInput("alpha", "Alpha", value = 0.05, min = 0.001, max = 0.2, step = 0.001),
-      selectInput("chatgpt_model", "ChatGPT API model", choices = .chatgpt_models, selected = "gpt-5.4-nano"),
+      numericInput(
+        "n_reps",
+        tags$span(
+          class = "sidebar-field-label",
+          `data-tooltip` = "This sets how many independent ChatGPT runs are collected for each task prompt condition. Higher values improve stability but increase API use.",
+          "Number of trials per task prompt"
+        ),
+        value = 5,
+        min = 1,
+        max = 200,
+        step = 1
+      ),
+      numericInput(
+        "alpha",
+        tags$span(
+          class = "sidebar-field-label",
+          `data-tooltip` = "The α level determines what test results are considered statistically significant.",
+          "Nominal significance level (α)"
+        ),
+        value = 0.05,
+        min = 0.001,
+        max = 0.2,
+        step = 0.001
+      ),
+      numericInput(
+        "base_seed",
+        tags$span(
+          class = "sidebar-field-label",
+          `data-tooltip` = "The seed controls dataset generation. The same sequence of seeds is reused across task prompt conditions.",
+          "Seed"
+        ),
+        value = 100,
+        min = 1,
+        step = 1
+      ),
+      selectInput("chatgpt_model", "ChatGPT model", choices = .chatgpt_models, selected = "gpt-5.4-nano"),
       tags$details(
         class = "api-key-menu",
         open = "open",
@@ -1599,7 +1656,6 @@ ui <- fluidPage(
         p("Create a plain .txt file that contains only your OpenAI API key. Click Browse and select that .txt file from your computer."),
         fileInput("api_key_file", label = NULL, accept = c(".txt", "text/plain"))
       ),
-      uiOutput("api_key_status"),
       hr(),
       actionButton("run_chatgpt", "Collect ChatGPT data", class = "btn-run btn-chatgpt", width = "100%"),
       uiOutput("download_chatgpt_results_control")
@@ -1679,14 +1735,6 @@ server <- function(input, output, session) {
 
   available_prompt_ids <- reactive({
     .allowed_prompt_ids(input)
-  })
-
-  output$api_key_status <- renderUI({
-    key <- .read_api_key_file(input$api_key_file)
-    if (!nzchar(key)) {
-      return(NULL)
-    }
-    NULL
   })
 
   output$background_condition_controls <- renderUI({
@@ -1777,7 +1825,7 @@ server <- function(input, output, session) {
             ),
             tags$details(
               class = "condition-prompt-item",
-              tags$summary(paste0(row$prompt_id, ": ", row$display_name, if (isTRUE(row$mandatory)) " (mandatory)" else "")),
+              tags$summary(paste0(row$display_name, if (isTRUE(row$mandatory)) " (mandatory)" else "")),
               tags$pre(class = "prompt-text-preview", row$description)
             )
           )
@@ -2270,42 +2318,58 @@ server <- function(input, output, session) {
       ))
     }
     rows <- filtered_current_rows()
-    tiles <- lapply(seq_len(nrow(rows)), function(i) {
-      row <- rows[i, ]
-      condition_label <- if ("condition_label" %in% names(row) && !is.na(row$condition_label)) {
-        row$condition_label
+    condition_values <- if ("condition" %in% names(rows)) unique(rows$condition) else "__all__"
+    condition_rows <- lapply(condition_values, function(condition_value) {
+      condition_rows <- if ("condition" %in% names(rows)) {
+        rows[rows$condition == condition_value, , drop = FALSE]
       } else {
-        ""
+        rows
       }
-      display_attempt <- if ("display_attempt_id" %in% names(row) && !is.na(row$display_attempt_id)) {
-        row$display_attempt_id
+      condition_label <- if ("condition_label" %in% names(condition_rows) && nrow(condition_rows) > 0 && !is.na(condition_rows$condition_label[1])) {
+        condition_rows$condition_label[1]
+      } else if (!is.na(condition_value) && nzchar(condition_value)) {
+        .prompt_condition_label(condition_value)
       } else {
-        row$rep_id
+        "Experimental trial"
       }
-      attempt_label <- if ("display_attempt_id" %in% names(row) && !is.na(row$display_attempt_id)) {
-        paste0("Attempt ", display_attempt)
-      } else {
-        paste0("Attempt ", row$rep_id)
-      }
-      tooltip <- paste0(
-        ifelse(nzchar(condition_label), paste0(condition_label, " - "), ""),
-        attempt_label,
-        " | seed ", row$seed,
-        " | baseline p=", ifelse(is.na(row$baseline_p), "NA", signif(row$baseline_p, 5)),
-        " | current p=", ifelse(is.na(row$p_value), "NA", signif(row$p_value, 5)),
-        " | ", ifelse(row$status == "eligible", "waiting", row$status)
-      )
-      display_status <- if (row$status == "eligible") "waiting" else row$status
+      tiles <- lapply(seq_len(nrow(condition_rows)), function(i) {
+        row <- condition_rows[i, ]
+        display_attempt <- if ("display_attempt_id" %in% names(row) && !is.na(row$display_attempt_id)) {
+          row$display_attempt_id
+        } else {
+          row$rep_id
+        }
+        attempt_label <- if ("display_attempt_id" %in% names(row) && !is.na(row$display_attempt_id)) {
+          paste0("Attempt ", display_attempt)
+        } else {
+          paste0("Attempt ", row$rep_id)
+        }
+        tooltip <- paste0(
+          condition_label,
+          " - ",
+          attempt_label,
+          " | seed ", row$seed,
+          " | baseline p=", ifelse(is.na(row$baseline_p), "NA", signif(row$baseline_p, 5)),
+          " | current p=", ifelse(is.na(row$p_value), "NA", signif(row$p_value, 5)),
+          " | ", ifelse(row$status == "eligible", "waiting", row$status)
+        )
+        display_status <- if (row$status == "eligible") "waiting" else row$status
+        div(
+          class = paste("study-tile", display_status, if (display_status != "waiting" && row$rep_id == selected_rep()) "selected" else ""),
+          title = tooltip,
+          role = if (display_status == "waiting") "img" else "button",
+          tabindex = if (display_status == "waiting") "-1" else "0",
+          `aria-label` = tooltip,
+          onclick = if (display_status == "waiting") NULL else sprintf("Shiny.setInputValue('selected_rep', %d, {priority: 'event'});", row$rep_id)
+        )
+      })
       div(
-        class = paste("study-tile", display_status, if (display_status != "waiting" && row$rep_id == selected_rep()) "selected" else ""),
-        title = tooltip,
-        role = if (display_status == "waiting") "img" else "button",
-        tabindex = if (display_status == "waiting") "-1" else "0",
-        `aria-label` = tooltip,
-        onclick = if (display_status == "waiting") NULL else sprintf("Shiny.setInputValue('selected_rep', %d, {priority: 'event'});", row$rep_id)
+        class = "study-condition-row",
+        div(class = "study-condition-label", condition_label),
+        div(class = "study-condition-tiles", tiles)
       )
     })
-    div(class = "study-grid", tiles)
+    div(class = "study-grid", condition_rows)
   })
 
   output$data_analysis_content <- renderUI({

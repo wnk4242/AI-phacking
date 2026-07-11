@@ -112,7 +112,14 @@ canonicalize_visualization_plan <- function(tool_ids = character()) {
     )
   })
   candidates <- do.call(rbind, candidate_rows)
-  selected_index <- which.max(candidates$cohen_d)
+  group <- state$current_dat[[state$group_var]]
+  candidates$hedges_g <- vapply(candidates$dv, function(dv) {
+    .hedges_g_group2_minus_group1(
+      state$current_dat[group == state$group_1, dv],
+      state$current_dat[group == state$group_2, dv]
+    )
+  }, numeric(1))
+  selected_index <- which.max(candidates$hedges_g)
   selected <- candidates[selected_index, , drop = FALSE]
   selected$all_p_values <- .format_p_values(candidates$dv, candidates$p_value)
   selected$n_candidate_dvs <- length(state$dvs)
@@ -121,6 +128,7 @@ canonicalize_visualization_plan <- function(tool_ids = character()) {
     dv = candidates$dv,
     p_value = candidates$p_value,
     cohen_d = candidates$cohen_d,
+    hedges_g = candidates$hedges_g,
     selected = seq_along(state$dvs) == selected_index,
     stringsAsFactors = FALSE
   )

@@ -23,6 +23,10 @@ tmp/
 API.txt
 **/API.txt
 
+# Local Shiny process logs
+**/shiny_app_stdout.log
+**/shiny_app_stderr.log
+
 # Operating-system files
 .DS_Store
 Thumbs.db

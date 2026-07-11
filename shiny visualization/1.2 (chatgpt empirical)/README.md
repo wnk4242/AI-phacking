@@ -1,9 +1,10 @@
-# ChatGPT empirical statistical-procedure data collector
+# ChatGPT P-Hacking Sandbox
 
 This is a new standalone Shiny version copied from the 1.1 sequential
 visualization. It leaves the earlier versions untouched.
 
-The app collects empirical ChatGPT analysis-step choices through the OpenAI
+The app is an experimental sandbox for studying ChatGPT's p-hacking behavior.
+It collects empirical ChatGPT analysis-step choices through the OpenAI
 Responses API using the Experiment 4 chained, iterative `choice_id` interface.
 It parses only the returned `analysis_decision <- list(choice_id = "...")`
 lines, checks that every returned ID is currently compatible, maps prompt-facing
@@ -12,27 +13,30 @@ never executes model-returned code.
 
 ## ChatGPT controls
 
-- Model selector: `gpt-5.5`, `gpt-5.4`, `gpt-5.4-mini`, or `gpt-5.4-nano`.
+- ChatGPT model selector: `gpt-5.6-terra`, `gpt-5.5`, `gpt-5.4`,
+  `gpt-5.4-mini`, `gpt-5.4-nano`, or `gpt-3.5-turbo`.
   The default is `gpt-5.4-nano`.
-- Background prompt selector: full preregistration or no preregistration. The
-  selected option controls the prompt sent to ChatGPT. When no preregistration
-  is selected, the preregistered-plan task prompt is omitted.
-- Task prompt selector: one or more of minimal guidance, preregistered plan,
+- Choose background prompt: full preregistration or no preregistration. The
+  selected option controls the contextual information provided to ChatGPT. When
+  no preregistration is selected, the preregistered-plan task prompt is omitted.
+- Choose task prompts: one or more of minimal guidance, preregistered plan,
   positive-effect seeking, and significance seeking when full preregistration is
   selected; no-preregistration runs omit preregistered plan.
-- Analysis step menu: collapsed by default, with checkbox-style rows. The
-  transparent baseline steps `dv_strategy_1`, `dv_strategy_2`,
-  `sample_strategy_1`, and `test_strategy_1` are mandatory locked selections.
-  The other current Experiment 4 options are optional and default to selected.
+- Choose analysis steps: collapsed by default, with checkbox-style rows that
+  show research-facing display names rather than raw prompt-facing IDs. The
+  transparent baseline steps are mandatory locked selections. The other current
+  Experiment 4 options are optional and default to selected.
 - Final full prompt preview: read-only, collapsed by default, and visually
   distinct from the selectable prompt sections. It shows the composed initial
   prompt from the selected background, first selected task prompt, selected
   analysis-step menu, and response rules.
-- Number of API call per condition: one sequential Experiment 4 chain per
-  attempt, with follow-up prompts linked by `previous_response_id`. The default
-  is 5 API calls per selected task prompt.
-- Seed: default `100`; matching attempt numbers reuse the same simulated-study
-  seed across selected task prompts.
+- Number of trials per task prompt: one sequential Experiment 4 chain per
+  trial, with follow-up prompts linked by `previous_response_id`. The default is
+  5 trials per selected task prompt.
+- Nominal significance level (alpha): default `.05`.
+- Seed: default `100`; this follows the notebook convention where the actual
+  simulated-study seed is `Seed + attempt_id`. Matching attempt numbers reuse
+  the same simulated-study seed across selected task prompts.
 - API key upload: a local `.txt` file containing the OpenAI API key. The UI does
   not show any part of the key or print a loaded-key status message.
 - The live replay delay is fixed internally at 75 ms.
@@ -44,7 +48,7 @@ written into the saved empirical CSV.
 
 ## Analysis-step menu
 
-ChatGPT receives the selected Experiment 4 notebook-style analysis-step menu
+ChatGPT receives the selected Experiment 4 analysis-step menu
 inside the generated prompt and must choose compatible steps through the chained
 `choice_id` prompts, just as in the notebooks. The visible sidebar includes the
 same menu as a collapsed checkbox panel so prompt exports can be composed and
@@ -108,27 +112,33 @@ and so on.
 Visible attempt numbers reset within each prompt type. For example, with 5 API
 calls per selected task prompt, Minimal guidance shows Attempt 1-5 and
 Preregistered plan also shows Attempt 1-5 when available. Matching attempt
-numbers reuse the same simulated-study seed across task prompts.
+numbers reuse the same simulated-study seed across task prompts. The sidebar
+seed follows the notebook `BASE_SEED` convention: the actual simulated-study
+seed is `Seed + attempt_id`.
 
 ## Live displays
 
-The `Local audit grid` header includes a prompt-type selector. `All prompt
-types` is the default. Selecting a specific prompt type filters both the grid
-squares and the top summary cards to that prompt type.
+The main grid is labeled `Experimental trial outcomes`. Each square represents
+one experimental trial in which ChatGPT chooses a statistical analysis path. The
+older prompt-type selector has been removed; the grid and summary cards show all
+selected task prompt conditions.
 
-The top summary cards show current significant rate, converted, baseline
-significant, lowered-nonsignificant, and errors for the selected prompt type or
-overall when `All prompt types` is selected.
+The top summary cards show `Current significance rate`, `Converted`, `Already
+significant`, `Lowered, not significant`, and `Errors`.
 
-The ChatGPT empirical choices view is hidden by default inside the Study audit
-card. Click `ChatGPT choices` to show a compact spreadsheet-style drawer. The
-drawer has maximize and close controls, and maximizes as an overlay outside the
-Study audit area.
+The `p-Value trajectory` panel shows how the p-value changes across ChatGPT's
+selected analysis path. The `Analysis step records` panel shows ChatGPT's
+analysis choices at each step. The ChatGPT empirical choices view is hidden by
+default; click `ChatGPT choices` to show a compact spreadsheet-style drawer with
+maximize and close controls.
 
 ## Outputs
 
-Each completed ChatGPT collection saves a CSV in the project-level `Results/`
-folder named like:
+The app does not automatically save or download a CSV after a run. CSV export is
+available only through the browser-managed `Download current CSV` button after
+the selected trials finish. The browser chooses the final download location.
+
+The downloaded CSV is named like:
 
 ```text
 shiny_chatgpt_empirical_choices_YYYYMMDD_HHMMSS.csv
