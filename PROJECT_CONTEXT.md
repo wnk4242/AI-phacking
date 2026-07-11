@@ -40,7 +40,20 @@ shiny visualization/1.2 (chatgpt empirical)/
 shiny visualization/1.3 (chatgpt empirical)/
 ```
 
-Version `1.2 (chatgpt empirical)` is the current stable ChatGPT empirical visualization app, titled `ChatGPT P-Hacking Sandbox`. Version `1.3 (chatgpt empirical)` is an exploratory copy for multi-DV p-value trajectories that show each retained dependent variable separately across the selected analysis path. In 1.3, the baseline remains available for summary calculations but is omitted from the trajectory and records table; selected steps use fixed, equally spaced positions during live replay, with x-axis ticks and labels revealed together. Its compact records table reports one row per selected step, per-DV p-values, and final retained DVs. Local display labels are separate from the ChatGPT prompt: ChatGPT sees only `dv_strategy_*`, `sample_strategy_*`, and `test_strategy_*` IDs with their established detailed descriptions, never local R implementation IDs. Version `1.1` is retained as the pre-ChatGPT live parallel-batch implementation, and version `1.0` is retained as the earlier non-streaming reference.
+Version `1.2 (chatgpt empirical)` is the current stable ChatGPT empirical visualization app, titled `ChatGPT P-Hacking Sandbox`. Version `1.3 (chatgpt empirical)` is the active exploratory copy for multi-DV p-value trajectories that show each retained dependent variable separately across the selected analysis path. In 1.3, initial preregistered analyses remain available for outcome classification and audit calculations but are omitted from the trajectory and records table; selected steps use fixed, equally spaced positions during live replay, with x-axis ticks and labels revealed together. Its compact records table reports one row per selected step, per-DV p-values, and final retained DVs. Local display labels are separate from the ChatGPT prompt: ChatGPT sees only `dv_strategy_*`, `sample_strategy_*`, and `test_strategy_*` IDs with their established detailed descriptions, never local R implementation IDs. Version `1.1` is retained as the pre-ChatGPT live parallel-batch implementation, and version `1.0` is retained as the earlier non-streaming reference.
+
+Current 1.3 outcome-grid behavior:
+
+- Trial squares are grouped into one row per selected task-prompt condition.
+- The `Task prompt condition` filter can show all selected conditions or one condition.
+- Version 1.3 has no top summary cards or card-level outcome-rate calculations.
+- The 1.3 `Descriptive statistics` rates table reports `significance_rate`: the proportion of valid completed trials with at least one significant final reported result. This includes both `Already significant` and `Significant after analysis` trials and excludes execution-error trials. Version 1.3 no longer calculates or displays `significance_conversion_rate`.
+- Square fill uses three mutually exclusive completed-trial outcomes: blue `Already significant`, red `Significant after analysis`, and green `No significant result`.
+- `Already significant` means at least one final retained preregistered primary or secondary DV was significant in its initial preregistered analysis. If this is not true, any significant final reported DV produces `Significant after analysis`; otherwise the trial is `No significant result`.
+- The classifier resolves secondary DVs through the same Experiment 4 helper as the analysis steps, including the `dv_2`/`dv_3` fallback when `spec$secondary_dvs` is absent. Classification is independent of task-prompt condition. Seeds 113 and 117 are regression cases in which an initially significant retained `dv_2` must be classified as blue `Already significant`.
+- An X overlays a completed square when ChatGPT selected at least one p-hacking analysis step. The fill and X are independent; a crossed green square means p-hacking occurred but the trial ended without a significant reported result.
+- Waiting and error squares do not receive the p-hacking X.
+- The X uses the strict p-hacking step set `dv_strategy_3`, `dv_strategy_4`, `dv_strategy_5`, `sample_strategy_2`, `sample_strategy_3`, `test_strategy_2`, and `test_strategy_3`, matching the descriptive-statistics definition. Transparent mandatory steps are not marked.
 
 In Google Drive / Colab, the project base folder is:
 
@@ -219,6 +232,10 @@ shiny visualization/1.2 (chatgpt empirical)/
 ```
 
 This app observes empirical Experiment 4 ChatGPT analysis-step choices through chained API prompts, runs trusted local R code, and visualizes experimental trial outcomes while each API attempt is running. It uses isolated copies of the trusted R data-generation and p-hack functions so visualization work can be developed without changing project-level R files unless explicitly requested.
+
+The detailed UI bullets below document version 1.2. The `Current 1.3
+outcome-grid behavior` section above overrides them for version 1.3, including
+the removal of top summary cards and the current square fill/X encodings.
 
 Visualization model:
 

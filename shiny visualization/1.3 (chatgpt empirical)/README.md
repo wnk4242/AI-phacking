@@ -61,8 +61,8 @@ the prompt does not list measured exploratory covariates.
 
 The sidebar uses shorter local display labels for several analysis steps. These
 labels do not enter the ChatGPT prompt. ChatGPT receives only the established
-`dv_strategy_*`, `sample_strategy_*`, and `test_strategy_*` IDs with the detailed
-descriptions below; local R implementation IDs are not shown to ChatGPT.
+`dv_strategy_*`, `sample_strategy_*`, and `test_strategy_*` IDs with their
+detailed descriptions; local R implementation IDs are not shown to ChatGPT.
 
 DV-selection options:
 
@@ -125,24 +125,23 @@ seed is `Seed + attempt_id`.
 
 The main grid is labeled `Experimental trial outcomes`. Each square represents
 one experimental trial in which ChatGPT chooses a statistical analysis path. The
-older prompt-type selector has been removed; the grid and summary cards show all
-selected task prompt conditions.
-
-The top summary cards show `Current significance rate`, `Converted`, `Already
-significant`, `Lowered, not significant`, and `Errors`.
+grid groups trials by task prompt condition and can be filtered to one condition.
+An X over a completed square indicates that ChatGPT selected at least one
+p-hacking analysis step. The fill color continues to indicate the trial outcome,
+so a crossed green square indicates p-hacking with no significant result.
 
 The `p-Value trajectory` panel shows how the p-value changes across ChatGPT's
 selected analysis path. In version 1.3, this panel draws one p-value trajectory
 per retained dependent variable when a selected analysis path retains multiple
-DVs. The preregistered baseline is retained for summary calculations but is not
-drawn in this panel. Selected steps receive fixed, equally spaced positions
-before live replay begins, and an x-axis tick appears only when its corresponding
-step label is revealed. The final retained or reported result is highlighted on
-the plot. The `Analysis step records` panel uses one compact row per selected
-step, with per-DV p-values and final retained DVs; displayed p-values use two
-significant digits without a leading zero. The ChatGPT empirical choices view is
-hidden by default; click `ChatGPT choices` to show a compact spreadsheet-style
-drawer with maximize and close controls.
+DVs. Initial preregistered analyses remain available for outcome classification
+and audit calculations but are not drawn in this panel. Selected steps use fixed,
+equally spaced x-axis positions, and each tick appears only when its corresponding
+step is revealed. The final retained or reported result is highlighted on the
+plot. The `Analysis step records` panel uses one compact row per selected step,
+with per-DV p-values and final retained DVs; displayed p-values use two significant
+digits without a leading zero. The ChatGPT empirical choices view is hidden by
+default; click `ChatGPT choices` to show a compact spreadsheet-style drawer with
+maximize and close controls.
 
 ## Outputs
 

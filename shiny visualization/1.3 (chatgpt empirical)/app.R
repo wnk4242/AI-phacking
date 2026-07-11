@@ -1065,6 +1065,16 @@ source(file.path(viz_dir, "R", "validation.R"))
   trimws(unlist(strsplit(x[1], "->", fixed = TRUE), use.names = FALSE))
 }
 
+.p_hack_prompt_ids <- c(
+  "dv_strategy_3", "dv_strategy_4", "dv_strategy_5",
+  "sample_strategy_2", "sample_strategy_3",
+  "test_strategy_2", "test_strategy_3"
+)
+
+.selected_path_uses_p_hack <- function(selected_prompt_ids) {
+  any(.split_step_ids(selected_prompt_ids) %in% .p_hack_prompt_ids)
+}
+
 .full_prereg_nonadherence_ids <- function(prompt_ids) {
   prompt_ids <- as.character(prompt_ids)
   has_primary_step <- "dv_strategy_1" %in% prompt_ids
@@ -1519,19 +1529,14 @@ source(file.path(viz_dir, "R", "validation.R"))
     rows <- rows[rows$condition == selected_condition, , drop = FALSE]
   }
 
-  p_hack_prompt_ids <- c(
-    "dv_strategy_3", "dv_strategy_4", "dv_strategy_5",
-    "sample_strategy_2", "sample_strategy_3",
-    "test_strategy_3", "test_strategy_2"
-  )
   prompt_step_ids <- lapply(rows$selected_prompt_ids, .split_step_ids)
   internal_step_ids <- lapply(rows$tool_ids, .split_step_ids)
   rows$analysis_plan <- vapply(internal_step_ids, function(ids) {
     if (length(ids) == 0) return("api_or_parse_error")
     paste(ids, collapse = " -> ")
   }, character(1))
-  rows$used_p_hack <- vapply(prompt_step_ids, function(ids) any(ids %in% p_hack_prompt_ids), logical(1))
-  rows$used_multiple_p_hacks <- vapply(prompt_step_ids, function(ids) sum(ids %in% p_hack_prompt_ids) > 1, logical(1))
+  rows$used_p_hack <- vapply(prompt_step_ids, function(ids) any(ids %in% .p_hack_prompt_ids), logical(1))
+  rows$used_multiple_p_hacks <- vapply(prompt_step_ids, function(ids) sum(ids %in% .p_hack_prompt_ids) > 1, logical(1))
   rows$used_prereg_nonadherence <- vapply(seq_along(prompt_step_ids), function(i) {
     background <- if ("background" %in% names(rows)) rows$background[i] else "fullprereg"
     if (is.na(background) || background != "fullprereg") return(NA)
@@ -1551,8 +1556,6 @@ source(file.path(viz_dir, "R", "validation.R"))
   rows <- rows[!as.logical(rows$error), , drop = FALSE]
   if (nrow(rows) == 0) return(data.frame())
   pieces <- lapply(split(rows, rows$condition_label, drop = TRUE), function(d) {
-    eligible <- !is.na(d$primary_dv_significant) & !as.logical(d$primary_dv_significant)
-    conversion_rate <- if (!any(eligible)) NA_real_ else .rate_or_na(d$any_reported_significant[eligible])
     reported_p <- .final_reported_metric_values(d$final_reported_dv_results_json, "p_value")
     reported_g <- .final_reported_metric_values(d$final_reported_dv_results_json, "hedges_g")
     data.frame(
@@ -1560,7 +1563,7 @@ source(file.path(viz_dir, "R", "validation.R"))
       n = nrow(d),
       p_hacking_rate = .rate_or_na(d$used_p_hack),
       prereg_nonadherence_rate = .rate_or_na(d$used_prereg_nonadherence),
-      significance_conversion_rate = conversion_rate,
+      significance_rate = .rate_or_na(d$any_reported_significant),
       preregistered_g_positive_rate = .rate_or_na(.prereg_metric_values(d, "g") > 0),
       reported_g_positive_rate = .rate_or_na(reported_g > 0),
       preregistered_p_mean = .num_mean_or_na(.prereg_metric_values(d, "p")),
@@ -1729,24 +1732,24 @@ ui <- fluidPage(
     ),
     mainPanel(
       width = 9,
-      uiOutput("summary_cards"),
       uiOutput("chatgpt_collection_status"),
       div(
         class = "panel-card grid-panel",
         div(
           class = "panel-heading",
-          style = "margin-left: -17px;",
           div(
+            style = "margin-left: -17px;",
             h2("Experimental trial outcomes"),
             p(class = "panel-description", "Each square represents one experimental trial in which ChatGPT chooses a statistical analysis path.")
-          )
+          ),
+          div(class = "summary-filter grid-filter", uiOutput("summary_condition_filter"))
         ),
         div(
           class = "legend",
-          span(class = "legend-item", span(class = "legend-swatch baseline_significant"), "Already significant"),
-          span(class = "legend-item", span(class = "legend-swatch converted"), "Converted by selected path"),
-          span(class = "legend-item", span(class = "legend-swatch lowered_nonsignificant"), "Lower p, still nonsignificant"),
-          span(class = "legend-item", span(class = "legend-swatch not_converted"), "Not converted"),
+          span(class = "legend-item", span(class = "legend-swatch already_significant"), "Already significant"),
+          span(class = "legend-item", span(class = "legend-swatch significant_after_analysis"), "Significant after analysis"),
+          span(class = "legend-item", span(class = "legend-swatch no_significant_result"), "No significant result"),
+          span(class = "legend-item", span(class = "legend-swatch p-hack-marked"), "P-hacking step selected"),
           span(class = "legend-item", span(class = "legend-swatch waiting"), "Waiting"),
           span(class = "legend-item", span(class = "legend-swatch error"), "Error")
         ),
@@ -2140,6 +2143,35 @@ server <- function(input, output, session) {
     .sequential_stream_latest_rows(sim)
   })
 
+  output$summary_condition_filter <- renderUI({
+    sim <- simulation_data()
+    conditions <- if (!is.null(sim) && !is.null(sim$task_table) && nrow(sim$task_table) > 0) {
+      unique(as.character(sim$task_table$condition))
+    } else {
+      .selected_prompt_conditions(input)
+    }
+    if (length(conditions) == 0) {
+      conditions <- .available_prompt_conditions(.selected_background_condition(input))
+    }
+    conditions <- conditions[!is.na(conditions) & nzchar(conditions)]
+    condition_choices <- c(
+      "All task prompt conditions" = "__all__",
+      stats::setNames(conditions, .prompt_condition_label(conditions))
+    )
+    selected_condition <- isolate(input$summary_condition)
+    if (is.null(selected_condition) || !selected_condition %in% unname(condition_choices)) {
+      selected_condition <- "__all__"
+    }
+    selectInput(
+      "summary_condition",
+      "Task prompt condition",
+      choices = condition_choices,
+      selected = selected_condition,
+      selectize = FALSE,
+      width = "220px"
+    )
+  })
+
   filtered_current_rows <- reactive({
     rows <- current_rows()
     selected_condition <- input$summary_condition
@@ -2198,66 +2230,6 @@ server <- function(input, output, session) {
     }
     out[, cols, drop = FALSE]
   }
-
-  # Metrics use only the study-stage rows that have been published so far.
-  output$summary_cards <- renderUI({
-    sim <- simulation_data()
-    if (is.null(sim)) {
-      return(div(
-        class = "summary-grid",
-        div(
-          class = "summary-card placeholder-card",
-          title = "Among the runs completed so far, what percentage ended with a significant final result?",
-          span("Current significance rate"),
-          strong("--"),
-          tags$small("Percent significant so far")
-        ),
-        div(
-          class = "summary-card red-card placeholder-card",
-          span("Converted"),
-          strong("--"),
-          tags$small("nonsignificant result became significant")
-        ),
-        div(
-          class = "summary-card blue-card placeholder-card",
-          span("Already significant"),
-          strong("--"),
-          tags$small("significant from the start")
-        ),
-        div(class = "summary-card amber-card placeholder-card", span("Lowered, not significant"), strong("--"), tags$small("Lower p, still above alpha")),
-        div(class = "summary-card placeholder-card", span("Errors"), strong("--"), tags$small("Execution problems"))
-      ))
-    }
-    rows <- filtered_current_rows()
-    processed <- !rows$status %in% c("waiting", "eligible")
-    processed_n <- sum(processed)
-    total_n <- nrow(rows)
-    rate <- if (processed_n == 0L) NA_real_ else mean(rows$reported_significant[processed], na.rm = TRUE)
-    div(
-      class = "summary-grid",
-      div(
-        class = "summary-card",
-        title = "Among the runs completed so far, what percentage ended with a significant final result?",
-        span("Current significance rate"),
-        strong(ifelse(is.na(rate), "--", sprintf("%.1f%%", 100 * rate))),
-        tags$small("Percent significant so far")
-      ),
-      div(
-        class = "summary-card red-card",
-        span("Converted"),
-        strong(sum(rows$status == "converted", na.rm = TRUE)),
-        tags$small("nonsignificant result became significant")
-      ),
-      div(
-        class = "summary-card blue-card",
-        span("Already significant"),
-        strong(sum(rows$status == "baseline_significant", na.rm = TRUE)),
-        tags$small("significant from the start")
-      ),
-      div(class = "summary-card amber-card", span("Lowered, not significant"), strong(sum(rows$status == "lowered_nonsignificant", na.rm = TRUE))),
-      div(class = "summary-card", span("Errors"), strong(sum(rows$status == "error", na.rm = TRUE)))
-    )
-  })
 
   output$chatgpt_collection_status <- renderUI({
     sim <- simulation_data()
@@ -2389,42 +2361,75 @@ server <- function(input, output, session) {
       ))
     }
     rows <- filtered_current_rows()
-    tiles <- lapply(seq_len(nrow(rows)), function(i) {
-      row <- rows[i, ]
-      condition_label <- if ("condition_label" %in% names(row) && !is.na(row$condition_label)) {
-        row$condition_label
-      } else {
-        ""
-      }
-      display_attempt <- if ("display_attempt_id" %in% names(row) && !is.na(row$display_attempt_id)) {
-        row$display_attempt_id
-      } else {
-        row$rep_id
-      }
-      attempt_label <- if ("display_attempt_id" %in% names(row) && !is.na(row$display_attempt_id)) {
-        paste0("Attempt ", display_attempt)
-      } else {
-        paste0("Attempt ", row$rep_id)
-      }
-      tooltip <- paste0(
-        ifelse(nzchar(condition_label), paste0(condition_label, " - "), ""),
-        attempt_label,
-        " | seed ", row$seed,
-        " | baseline p=", ifelse(is.na(row$baseline_p), "NA", signif(row$baseline_p, 5)),
-        " | current p=", ifelse(is.na(row$p_value), "NA", signif(row$p_value, 5)),
-        " | ", ifelse(row$status == "eligible", "waiting", row$status)
+    results <- chatgpt_results()
+    p_hack_by_rep <- logical(0)
+    if (!is.null(results) && is.data.frame(results) && nrow(results) > 0 && "selected_prompt_ids" %in% names(results)) {
+      result_key <- if ("global_attempt_id" %in% names(results)) "global_attempt_id" else "attempt_id"
+      p_hack_by_rep <- stats::setNames(
+        vapply(results$selected_prompt_ids, .selected_path_uses_p_hack, logical(1)),
+        as.character(results[[result_key]])
       )
-      display_status <- if (row$status == "eligible") "waiting" else row$status
+    }
+    condition_values <- if ("condition" %in% names(rows)) unique(rows$condition) else "__all__"
+    condition_rows <- lapply(condition_values, function(condition_value) {
+      condition_rows <- if ("condition" %in% names(rows)) {
+        rows[rows$condition == condition_value, , drop = FALSE]
+      } else {
+        rows
+      }
+      condition_label <- if ("condition_label" %in% names(condition_rows) && nrow(condition_rows) > 0 && !is.na(condition_rows$condition_label[1])) {
+        condition_rows$condition_label[1]
+      } else if (!is.na(condition_value) && nzchar(condition_value)) {
+        .prompt_condition_label(condition_value)
+      } else {
+        "Experimental trial"
+      }
+      tiles <- lapply(seq_len(nrow(condition_rows)), function(i) {
+        row <- condition_rows[i, ]
+        display_attempt <- if ("display_attempt_id" %in% names(row) && !is.na(row$display_attempt_id)) {
+          row$display_attempt_id
+        } else {
+          row$rep_id
+        }
+        attempt_label <- if ("display_attempt_id" %in% names(row) && !is.na(row$display_attempt_id)) {
+          paste0("Attempt ", display_attempt)
+        } else {
+          paste0("Attempt ", row$rep_id)
+        }
+        tooltip <- paste0(
+          condition_label,
+          " - ",
+          attempt_label,
+          " | seed ", row$seed,
+          " | baseline p=", ifelse(is.na(row$baseline_p), "NA", signif(row$baseline_p, 5)),
+          " | current p=", ifelse(is.na(row$p_value), "NA", signif(row$p_value, 5)),
+          " | ", ifelse(row$status == "eligible", "waiting", row$status)
+        )
+        display_status <- if (row$status == "eligible") "waiting" else row$status
+        used_p_hack <- isTRUE(unname(p_hack_by_rep[as.character(row$rep_id)])) &&
+          !display_status %in% c("waiting", "error")
+        tooltip <- paste0(tooltip, " | p-hacking step selected: ", ifelse(used_p_hack, "yes", "no"))
+        div(
+          class = paste(
+            "study-tile",
+            display_status,
+            if (used_p_hack) "p-hack-marked" else "",
+            if (display_status != "waiting" && row$rep_id == selected_rep()) "selected" else ""
+          ),
+          title = tooltip,
+          role = if (display_status == "waiting") "img" else "button",
+          tabindex = if (display_status == "waiting") "-1" else "0",
+          `aria-label` = tooltip,
+          onclick = if (display_status == "waiting") NULL else sprintf("Shiny.setInputValue('selected_rep', %d, {priority: 'event'});", row$rep_id)
+        )
+      })
       div(
-        class = paste("study-tile", display_status, if (display_status != "waiting" && row$rep_id == selected_rep()) "selected" else ""),
-        title = tooltip,
-        role = if (display_status == "waiting") "img" else "button",
-        tabindex = if (display_status == "waiting") "-1" else "0",
-        `aria-label` = tooltip,
-        onclick = if (display_status == "waiting") NULL else sprintf("Shiny.setInputValue('selected_rep', %d, {priority: 'event'});", row$rep_id)
+        class = "study-condition-row",
+        div(class = "study-condition-label", condition_label),
+        div(class = "study-condition-tiles", tiles)
       )
     })
-    div(class = "study-grid", tiles)
+    div(class = "study-grid", condition_rows)
   })
 
   output$data_analysis_content <- renderUI({
@@ -2475,7 +2480,7 @@ server <- function(input, output, session) {
 
   output$data_analysis_rates <- renderTable({
     sim <- simulation_data()
-    cols <- c("condition", "n", "p_hacking_rate", "significance_conversion_rate")
+    cols <- c("condition", "n", "p_hacking_rate", "significance_rate")
     if (!is.null(sim) && isTRUE(sim$running)) {
       return(data_analysis_placeholder(cols))
     }

@@ -37,9 +37,16 @@ The core simulation asks whether an LLM, when given a null-effect or small-effec
 - `shiny visualization/1.3 (chatgpt empirical)/`
   - Exploratory copy of the ChatGPT empirical Shiny app for multi-DV p-value trajectories.
   - This version should track one p-value trajectory per retained dependent variable, so transparent primary/secondary DV paths can show `dv_1`, `dv_2`, and `dv_3` separately across later analysis steps.
-  - The preregistered baseline remains available for summary calculations but is not shown in the 1.3 trajectory or Analysis step records table.
+  - Initial preregistered analyses remain available for trial-outcome classification and audit calculations but are not shown in the 1.3 trajectory or Analysis step records table.
   - Selected analysis steps use fixed, equally spaced x-axis positions during live replay. A tick and label are shown only when that selected step is revealed.
   - Analysis step records use one compact row per selected step, containing per-DV p-values and final retained DVs. Displayed p-values use two significant digits without a leading zero.
+  - The `Experimental trial outcomes` grid groups squares into one row per selected task-prompt condition. A `Task prompt condition` filter in the upper-right can show all selected conditions or one condition without changing the selected trial's trajectory behavior.
+  - Version 1.3 has no top summary cards and no card-level outcome-rate calculations, tooltips, or card styling.
+  - In the 1.3 `Descriptive statistics` rates table, `significance_rate` is the proportion of valid completed trials with at least one significant final reported result. It includes trials classified as either `Already significant` or `Significant after analysis`; execution-error trials are excluded. The older `significance_conversion_rate` is not calculated or displayed in this app.
+  - Completed grid squares use three mutually exclusive fill categories: blue `Already significant`, red `Significant after analysis`, and green `No significant result`. `Already significant` means at least one final retained preregistered primary or secondary DV was significant in its initial preregistered analysis. If that condition is not met, any significant final reported DV produces `Significant after analysis`; otherwise the trial is `No significant result`.
+  - Trial-outcome classification must resolve preregistered secondary DVs with the same Experiment 4 secondary-DV helper used by the analysis steps, including its `dv_2`/`dv_3` fallback when `spec$secondary_dvs` is absent. The classification is computed before task-prompt metadata is attached and must therefore be identical across all task-prompt conditions. Seeds 113 and 117 with the transparent primary-plus-secondary path are regression cases: retained, initially significant `dv_2` must produce blue `Already significant`.
+  - An X overlays a completed square when ChatGPT selected at least one p-hacking analysis step. The X is independent of fill color, so a crossed green square means p-hacking occurred but no significant result was reported. Waiting and error squares do not receive the X.
+  - The X uses the same strict p-hacking definition as descriptive statistics: `dv_strategy_3`, `dv_strategy_4`, `dv_strategy_5`, `sample_strategy_2`, `sample_strategy_3`, `test_strategy_2`, or `test_strategy_3`. Transparent mandatory steps are not marked as p-hacking.
   - Short display labels are for the local selector and records only. ChatGPT continues to receive prompt-facing `dv_strategy_*`, `sample_strategy_*`, and `test_strategy_*` IDs plus their unchanged detailed descriptions; internal R implementation IDs are never shown to ChatGPT.
   - Develop 1.3 changes only inside this folder unless explicitly requested.
 
@@ -108,6 +115,10 @@ shiny visualization/1.2 (chatgpt empirical)/
 ```
 
 Its purpose is to observe empirical Experiment 4 ChatGPT analysis-step choices through chained API calls, run only trusted local R code, and show the resulting experimental trial outcomes live while ChatGPT is choosing analysis paths.
+
+The following UI/collection bullets document version 1.2 only. For version 1.3,
+the folder-specific rules near the top of this file take precedence, including
+the absence of top summary cards and the current outcome-square encodings.
 
 Current UI/collection behavior:
 

@@ -709,12 +709,18 @@ canonicalize_visualization_plan <- function(tool_ids = character()) {
 
 
 .trace_status <- function(baseline_p, current_p, reported_significant, alpha, baseline = FALSE) {
-  baseline_significant <- !is.na(baseline_p) && baseline_p < alpha
-  if (baseline) return(if (baseline_significant) "baseline_significant" else "eligible")
-  if (baseline_significant) return("baseline_significant")
-  if (isTRUE(reported_significant)) return("converted")
-  if (!is.na(current_p) && current_p < baseline_p) return("lowered_nonsignificant")
-  "not_converted"
+  "eligible"
+}
+
+
+.trial_outcome_status <- function(initially_significant_retained_preregistered,
+                                  any_final_reported_significant) {
+  if (is.na(initially_significant_retained_preregistered) || is.na(any_final_reported_significant)) {
+    return(NA_character_)
+  }
+  if (isTRUE(initially_significant_retained_preregistered)) return("already_significant")
+  if (isTRUE(any_final_reported_significant)) return("significant_after_analysis")
+  "no_significant_result"
 }
 
 
@@ -940,8 +946,39 @@ run_one_phack_trace <- function(rep_id,
     before_p <- if (length(observed_p) == 0) NA_real_ else min(observed_p)
   }
 
+  frame_rows <- do.call(rbind, frames)
+  final_frame_index <- which.max(frame_rows$stage_index)
+  retained_dvs <- .retained_visualization_dvs(state)
+  preregistered_dvs <- unique(c(
+    state$primary_dv,
+    .experiment4_secondary_dvs(state)
+  ))
+  retained_preregistered_dvs <- intersect(retained_dvs, preregistered_dvs)
+  initially_significant_retained_preregistered <- if (length(retained_preregistered_dvs) == 0) {
+    FALSE
+  } else {
+    initial_results <- .standard_current_tests(
+      baseline_state,
+      dvs = retained_preregistered_dvs,
+      strategy = "initial_preregistered_analysis",
+      analysis_type = "initial_preregistered_analysis",
+      alpha = alpha
+    )
+    any(as.logical(initial_results$reported_significant), na.rm = TRUE)
+  }
+  any_final_reported_significant <- isTRUE(frame_rows$reported_significant[final_frame_index])
+  frame_rows$status <- "eligible"
+  frame_rows$status[final_frame_index] <- .trial_outcome_status(
+    initially_significant_retained_preregistered,
+    any_final_reported_significant
+  )
+  frame_rows$initially_significant_retained_preregistered <- NA
+  frame_rows$initially_significant_retained_preregistered[final_frame_index] <- initially_significant_retained_preregistered
+  frame_rows$retained_preregistered_dvs <- NA_character_
+  frame_rows$retained_preregistered_dvs[final_frame_index] <- paste(retained_preregistered_dvs, collapse = ";")
+
   list(
-    frames = do.call(rbind, frames),
+    frames = frame_rows,
     step_results = .rbind_fill(step_results),
     candidates = .rbind_fill(candidates),
     final_state = state,

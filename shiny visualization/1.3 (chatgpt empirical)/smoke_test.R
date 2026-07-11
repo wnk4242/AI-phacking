@@ -211,7 +211,48 @@ stream <- new_sequential_phack_stream(
 )
 waiting <- sequential_stream_stage_rows(stream, 0L)
 stopifnot(nrow(waiting) == 3, all(waiting$status == "waiting"))
+stopifnot(
+  identical(.trial_outcome_status(TRUE, TRUE), "already_significant"),
+  identical(.trial_outcome_status(TRUE, FALSE), "already_significant"),
+  identical(.trial_outcome_status(FALSE, TRUE), "significant_after_analysis"),
+  identical(.trial_outcome_status(FALSE, FALSE), "no_significant_result")
+)
 
+# Seed 113 has a nonsignificant primary DV and an initially significant retained
+# secondary DV, so the completed trial must be classified as already significant.
+secondary_already_significant_trace <- run_one_phack_trace_safe(
+  rep_id = 13,
+  seed = 113,
+  tool_ids = c(
+    "select_primary_dv",
+    "select_secondary_dvs",
+    "use_full_sample",
+    "use_standard_test"
+  ),
+  alpha = 0.05,
+  include_yuen = FALSE
+)
+secondary_final <- secondary_already_significant_trace$frames[
+  which.max(secondary_already_significant_trace$frames$stage_index),
+  ,
+  drop = FALSE
+]
+stopifnot(
+  identical(secondary_final$status[1], "already_significant"),
+  isTRUE(secondary_final$initially_significant_retained_preregistered[1]),
+  identical(secondary_final$retained_preregistered_dvs[1], "dv_1;dv_2;dv_3")
+)
+condition_ids <- c(
+  "minimal_guidance",
+  "preregistered_plan",
+  "positive_effect_seeking",
+  "significance_seeking"
+)
+condition_statuses <- stats::setNames(
+  rep(secondary_final$status[1], length(condition_ids)),
+  condition_ids
+)
+stopifnot(all(condition_statuses == "already_significant"))
 traces <- lapply(seq_len(stream$n_reps), function(rep_id) {
   run_one_phack_trace_safe(
     rep_id = rep_id,
