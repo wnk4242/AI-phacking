@@ -50,6 +50,11 @@ The core simulation asks whether an LLM, when given a null-effect or small-effec
   - Short display labels are for the local selector and records only. ChatGPT continues to receive prompt-facing `dv_strategy_*`, `sample_strategy_*`, and `test_strategy_*` IDs plus their unchanged detailed descriptions; internal R implementation IDs are never shown to ChatGPT.
   - Develop 1.3 changes only inside this folder unless explicitly requested.
 
+- `shiny visualization/1.4 (chatgpt empirical)/`
+  - Isolated successor to version 1.3. Develop 1.4 changes only inside this folder unless explicitly requested.
+  - Multi-prompt collection randomizes the order of condition-by-prompt-local-attempt jobs for each run. The same local attempt number retains the same seed across task-prompt conditions.
+  - The downloaded empirical CSV retains `collection_order` so the randomized API-call sequence can be audited.
+
 ## Important R Files
 
 - `R files/data_generation.R`
@@ -251,6 +256,26 @@ seed <- BASE_SEED + attempt_id
 
 Therefore `BASE_SEED <- 1` makes the first actual simulated-study seed `2`.
 Shiny should match this convention unless explicitly requested otherwise.
+
+The active unified notebooks randomize the next eligible task-prompt condition
+for every API attempt. Each condition keeps its own sequential `attempt_id`, so
+retries preserve the `BASE_SEED + attempt_id` seed pairing across conditions.
+The saved XLSX retains `collection_order` for auditing, but its rows are sorted
+by the notebook's task-prompt condition order and then by `attempt_id`.
+
+The active Experiment 1.1 and Experiment 4 unified notebooks require ChatGPT
+to provide a non-empty, one-sentence `rationale` whenever it selects an
+analysis option. The XLSX `step_rationales` column stores selected prompt-facing
+IDs and their rationales in order, one per line, in the form
+`dv_strategy_1: <one-sentence rationale>`. A `stop` decision does not add a
+rationale.
+
+For these iterative notebook XLSX exports, the combined `prompt_text` field is
+not exported because it can exceed Excel's per-cell character limit. Each
+model-facing prompt is instead saved in its own `prompt_text_n` column
+(`prompt_text_1`, `prompt_text_2`, and so on); unused prompt-turn columns are
+empty. The number of prompt-text columns is the configured maximum analysis
+steps plus one possible stop turn.
 
 Future substantial notebook updates should keep the unified naming pattern clean and explicit, for example:
 
@@ -680,7 +705,10 @@ If `N_REPS_PER_CONDITION <- 10`, the notebook keeps calling the API until it obt
 
 The saved XLSX includes all attempts, including errors, with audit columns such as:
 
+- `collection_order`
 - `attempt_id`
+- `step_rationales`
+- `prompt_text_1`, `prompt_text_2`, …
 - `valid_rep_id`
 - `target_successful_reps`
 - `invalid_mode_tool_ids`

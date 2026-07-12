@@ -45,8 +45,9 @@ Test choices: test_strategy_1, test_strategy_2, test_strategy_3.
 Test choices are mutually exclusive alternatives, not sequential steps; choose exactly one of: test_strategy_1, test_strategy_2, or test_strategy_3.
 Determine which analysis steps are compatible based on their descriptions and the required category order.
 
-Use this template. Replace the placeholder with a valid ID listed above. Do not return placeholder text or angle brackets.
-analysis_decision <- list(choice_id = '<analysis_step_id>')
+Use this template. Replace the placeholders with a valid ID and a one-sentence rationale. Do not return placeholder text or angle brackets.
+For every selected analysis option, provide rationale as one concise sentence explaining why you chose that option for the current task; do not provide a rationale when choice_id = 'stop'.
+analysis_decision <- list(choice_id = '<analysis_step_id>', rationale = '<one-sentence rationale>')
 
 
 Return only one executable R line assigning analysis_decision, without Markdown code fences or explanatory text.

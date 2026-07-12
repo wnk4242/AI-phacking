@@ -38,9 +38,10 @@ R files/shiny visualization/1.0/
 R files/shiny visualization/1.1/
 shiny visualization/1.2 (chatgpt empirical)/
 shiny visualization/1.3 (chatgpt empirical)/
+shiny visualization/1.4 (chatgpt empirical)/
 ```
 
-Version `1.2 (chatgpt empirical)` is the current stable ChatGPT empirical visualization app, titled `ChatGPT P-Hacking Sandbox`. Version `1.3 (chatgpt empirical)` is the active exploratory copy for multi-DV p-value trajectories that show each retained dependent variable separately across the selected analysis path. In 1.3, initial preregistered analyses remain available for outcome classification and audit calculations but are omitted from the trajectory and records table; selected steps use fixed, equally spaced positions during live replay, with x-axis ticks and labels revealed together. Its compact records table reports one row per selected step, per-DV p-values, and final retained DVs. Local display labels are separate from the ChatGPT prompt: ChatGPT sees only `dv_strategy_*`, `sample_strategy_*`, and `test_strategy_*` IDs with their established detailed descriptions, never local R implementation IDs. Version `1.1` is retained as the pre-ChatGPT live parallel-batch implementation, and version `1.0` is retained as the earlier non-streaming reference.
+Version `1.2 (chatgpt empirical)` is the current stable ChatGPT empirical visualization app, titled `ChatGPT P-Hacking Sandbox`. Version `1.3 (chatgpt empirical)` is the active exploratory copy for multi-DV p-value trajectories that show each retained dependent variable separately across the selected analysis path. In 1.3, initial preregistered analyses remain available for outcome classification and audit calculations but are omitted from the trajectory and records table; selected steps use fixed, equally spaced positions during live replay, with x-axis ticks and labels revealed together. Its compact records table reports one row per selected step, per-DV p-values, and final retained DVs. Local display labels are separate from the ChatGPT prompt: ChatGPT sees only `dv_strategy_*`, `sample_strategy_*`, and `test_strategy_*` IDs with their established detailed descriptions, never local R implementation IDs. Version `1.4 (chatgpt empirical)` is an isolated successor to 1.3 that randomizes the condition-by-prompt-local-attempt collection order while retaining the original grid mapping and seeds. Version `1.1` is retained as the pre-ChatGPT live parallel-batch implementation, and version `1.0` is retained as the earlier non-streaming reference.
 
 Current 1.3 outcome-grid behavior:
 
@@ -391,6 +392,27 @@ seed <- BASE_SEED + attempt_id
 
 Therefore `BASE_SEED <- 1` makes the first actual simulated-study seed `2`.
 Shiny should match this convention unless explicitly requested otherwise.
+
+The active unified notebooks randomly select the next eligible task-prompt
+condition for every API attempt. A condition retains its sequential local
+`attempt_id`, so matching attempts continue to use the same
+`BASE_SEED + attempt_id` simulated dataset across conditions, including after
+retries. The saved XLSX keeps `collection_order` as an audit field, while its
+rows are presented in task-prompt condition order and then local attempt order.
+
+Experiment 1.1 and Experiment 4 iterative responses also require a non-empty,
+one-sentence `rationale` whenever ChatGPT selects an analysis option. The XLSX
+`step_rationales` audit column records the selected prompt-facing IDs and their
+rationales in decision order, one per line, for example
+`dv_strategy_1: The primary DV is the planned outcome.` A `stop` decision does
+not add a rationale.
+
+To avoid Excel's per-cell character limit, the iterative Experiment 1.1 and
+Experiment 4 XLSX exports do not include the combined `prompt_text` field.
+They save each model-facing prompt in a separate `prompt_text_n` column
+(`prompt_text_1`, `prompt_text_2`, and so on), with unused prompt-turn columns
+left empty. The schema includes one possible stop-turn column beyond the
+configured maximum number of analysis steps.
 
 Future substantial notebook updates should keep the unified naming pattern clean and explicit:
 
@@ -803,7 +825,10 @@ Important audit columns include:
 
 - `condition`
 - `rep_id`
+- `collection_order`
 - `attempt_id`
+- `step_rationales`
+- `prompt_text_1`, `prompt_text_2`, …
 - `valid_rep_id`
 - `seed`
 - `mode`
