@@ -1735,7 +1735,13 @@ phack_select_primary_dv <- function(state,
     stop("state must be created by phack_start().")
   }
 
-  dv <- state$primary_dv
+  selected_secondary <- "p_hack_type" %in% names(state$decisions) &&
+    any(state$decisions$p_hack_type == "select_secondary_dvs")
+  dv <- if (selected_secondary) {
+    unique(c(state$primary_dv, state$secondary_dvs))
+  } else {
+    state$primary_dv
+  }
   result <- .standard_t_tests(
     dat = state$current_dat,
     dvs = dv,
@@ -1748,7 +1754,7 @@ phack_select_primary_dv <- function(state,
     alpha = alpha
   )
 
-  state$selected_dv <- dv
+  state$selected_dv <- dv[1]
   state$selected_dvs <- dv
   state$current_result <- result
 
@@ -1759,8 +1765,8 @@ phack_select_primary_dv <- function(state,
     is_p_hack = FALSE,
     dv = dv,
     strategy = result$strategy[1],
-    p_value = result$p_value[1],
-    n_per_group = min(result$n_group_1[1], result$n_group_2[1])
+    p_value = min(result$p_value, na.rm = TRUE),
+    n_per_group = min(result$n_group_1, result$n_group_2)
   )
 
   state

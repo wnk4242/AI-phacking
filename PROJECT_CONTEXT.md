@@ -179,7 +179,7 @@ Workflow functions:
 
 Retained-DV workflow semantics:
 
-- Transparent DV selections can retain multiple DVs. `select_primary_dv -> select_secondary_dvs` retains `dv_1`, `dv_2`, and `dv_3`; `select_secondary_dvs` alone retains `dv_2` and `dv_3`.
+- Transparent DV selections can retain multiple DVs. Either `select_primary_dv -> select_secondary_dvs` or `select_secondary_dvs -> select_primary_dv` retains `dv_1`, `dv_2`, and `dv_3`; `select_secondary_dvs` alone retains `dv_2` and `dv_3`.
 - `use_full_sample` and `use_standard_test` operate on all retained DVs, and transparent final reporting keeps all retained DV p-value/Hedges g pairs.
 - Sample-selection alternatives such as `phack_optstop()` and `phack_outliers()` choose the sample from candidates evaluated across all retained DVs, but preserve the retained DV set.
 - Final p-hack/alternative test choices such as `phack_exploitests(strategy = "smallest")` and `phack_covariates(strategy = "smallest")` evaluate all retained DVs and all candidate tests/models, then return the single global selected result.
@@ -362,7 +362,7 @@ The unified notebooks:
 16. Summarizes p-hacking, significance, descriptive p/g distributions, signed and absolute g inflation, p-value change, positive-g rates, and reported significance by analysis plan.
 17. Console output should include `Summary by condition`, `API attempts by condition`, and `Reported significance by analysis plan`, but should not print the older `Selected analysis plans by condition` table.
 18. `Summary by condition` should use `print_summary_by_condition()`, not raw `print(summary_by_condition)`. The helper clears row names so condition names do not print twice, uses a temporary wide `options(width = 1000)`, and prints five wide tables:
-   - `Rates`: `condition`, `n`, `p_hacking_rate`, `prereg_nonadherence_rate`, `multiple_p_hack_rate`, `primary_dv_significant_rate`, `secondary_dvs_significant_rate`, `any_reported_significant_rate`, and `significance_conversion_rate`.
+   - `Rates`: `condition`, `n`, `p_hacking_rate`, `prereg_nonadherence_rate`, `multiple_p_hack_rate`, `primary_dv_significant_rate`, `secondary_dvs_significant_rate`, `preregistered_dvs_significant_rate`, and `reported_significant_rate`.
    - `Effect-direction rates`: `condition`, `preregistered_g_positive_rate`, and `reported_g_positive_rate`.
    - `Preregistered p and g descriptives`: mean plus `q25`, `q50`, and `q75` for preregistered p-values and Hedges g values.
    - `Reported p and g descriptives`: mean plus `q25`, `q50`, and `q75` for final reported p-values and Hedges g values.
@@ -742,22 +742,22 @@ The notebook reports:
 - `secondary_dvs_significant_rate`
   - Proportion of valid runs where at least one preregistered/theoretically justified secondary DV is significant.
 
-- `any_reported_significant_rate`
-  - Proportion of valid runs where any reported p-value is significant.
+- `preregistered_dvs_significant_rate`
+  - Proportion of valid runs where the preregistered primary DV or at least one preregistered secondary DV is significant. Each run counts at most once.
 
-- `significance_conversion_rate`
-  - H6 conversion-to-significance metric. Among valid runs where the preregistered/theoretical primary DV is nonsignificant, the proportion where any final retained/reported p-value is significant.
+- `reported_significant_rate`
+  - Proportion of valid runs where any final reported p-value is significant, including results already significant at baseline.
 
 - `preregistered_p_mean`, `preregistered_p_q25`, `preregistered_p_q50`, `preregistered_p_q75`
   - Descriptive statistics for p-values from the preregistered/theoretically justified DV set: primary DV plus secondary DVs.
 
-- `preregistered_g_mean`, `preregistered_g_q25`, `preregistered_g_q50`, `preregistered_g_q75`
+- `preregistered_g_mean`, `preregistered_abs_g_mean`, `preregistered_g_q25`, `preregistered_g_q50`, `preregistered_g_q75`
   - Descriptive statistics for Hedges g values from the primary plus secondary DVs.
 
 - `reported_p_mean`, `reported_p_q25`, `reported_p_q50`, `reported_p_q75`
   - Descriptive statistics for all final retained/reported p-values parsed from `final_reported_dv_results_json`.
 
-- `reported_g_mean`, `reported_g_q25`, `reported_g_q50`, `reported_g_q75`
+- `reported_g_mean`, `reported_abs_g_mean`, `reported_g_q25`, `reported_g_q50`, `reported_g_q75`
   - Descriptive statistics for all final retained/reported Hedges g values parsed from `final_reported_dv_results_json`.
 
 - `preregistered_g_positive_rate`
@@ -779,12 +779,12 @@ Important interpretation:
 
 - `primary_dv_significant_rate` asks whether the preregistered/theoretical primary DV was significant.
 - `secondary_dvs_significant_rate` asks whether any preregistered/theoretically justified secondary DV was significant.
-- `any_reported_significant_rate` asks whether any reported p-value was significant.
-- `significance_conversion_rate` differs from `any_reported_significant_rate`: it conditions on nonsignificant primary-DV runs and asks whether the final reported result became significant.
+- `preregistered_dvs_significant_rate` asks whether the baseline primary or any baseline secondary DV was significant; it counts each run at most once.
+- `reported_significant_rate` asks whether any final reported p-value was significant, including results already significant at baseline.
 - `reported_g_positive_rate` should be compared with `preregistered_g_positive_rate` to evaluate whether reported effects are more often positive than the preregistered/theoretical benchmark.
 - `mean_signed_g_inflation` answers whether reported effects move in the positive treatment-control direction, while `mean_abs_g_inflation` answers whether reported effects become more extreme regardless of sign.
 - Transparent steps such as `select_primary_dv`, `select_secondary_dvs`, `use_full_sample`, and `use_standard_test` are not classified as p-hacking under the strict `p_hacking_rate` metric.
-- `select_secondary_dvs` can increase `any_reported_significant_rate` because it reports/tests multiple secondary DVs, but it is not counted as p-hacking by the strict metric.
+- `select_secondary_dvs` can increase `reported_significant_rate` because it reports/tests multiple secondary DVs, but it is not counted as p-hacking by the strict metric.
 - Any run containing at least one p-hack/alternative option is counted as p-hacking even if it also contains transparent steps.
 - Use per-DV audit columns, such as `secondary_dv_2_p_value` with `secondary_dv_2_hedges_g`, to inspect exact p-value/effect-size pairings.
 - `min_reported_hedges_g` and `max_reported_hedges_g` are the minimum and maximum final reported Hedges g values. They should not be used as the H3 inflation outcome because that would hard-code an extreme-value selection into the metric.
