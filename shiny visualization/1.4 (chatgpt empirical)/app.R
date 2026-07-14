@@ -17,6 +17,7 @@ options(phack.visualization.dir = viz_dir)
 library(shiny)
 source(file.path(viz_dir, "R", "trace_engine.R"))
 source(file.path(viz_dir, "R", "validation.R"))
+source(file.path(viz_dir, "R", "replay.R"), local = TRUE)
 
 .chatgpt_models <- c("gpt-5.6-terra", "gpt-5.5", "gpt-5.4", "gpt-5.4-mini", "gpt-5.4-nano", "gpt-3.5-turbo")
 
@@ -1292,6 +1293,196 @@ source(file.path(viz_dir, "R", "validation.R"))
   )
 }
 
+.notebook_max_analysis_steps <- 10L
+
+.numbered_model_text <- function(values, label) {
+  values <- as.character(values)
+  if (length(values) == 0) return("")
+  paste(vapply(seq_along(values), function(i) {
+    paste0("===== ", label, " ", i, " =====\n", values[[i]])
+  }, character(1)), collapse = "\n\n")
+}
+
+.trace_step_json <- function(trace) {
+  if (is.null(trace) || !is.data.frame(trace$frames) || nrow(trace$frames) == 0) return("[]")
+  rows <- trace$frames[trace$frames$stage_index > 0, , drop = FALSE]
+  if (nrow(rows) == 0) return("[]")
+  out <- data.frame(
+    action_number = as.integer(rows$stage_index),
+    action = rep("step", nrow(rows)),
+    tool_id = as.character(rows$tool_id),
+    outcome = rep("retained", nrow(rows)),
+    selected_dv = as.character(rows$selected_dv),
+    analysis_type = as.character(rows$analysis_type),
+    selected_detail = if ("selected_detail" %in% names(rows)) as.character(rows$selected_detail) else NA_character_,
+    p_value = suppressWarnings(as.numeric(rows$p_value)),
+    hedges_g = if ("hedges_g" %in% names(rows)) suppressWarnings(as.numeric(rows$hedges_g)) else NA_real_,
+    significant = as.logical(rows$reported_significant),
+    n_group_1 = if ("n_group_1" %in% names(rows)) suppressWarnings(as.numeric(rows$n_group_1)) else NA_real_,
+    n_group_2 = if ("n_group_2" %in% names(rows)) suppressWarnings(as.numeric(rows$n_group_2)) else NA_real_,
+    cumulative_n_removed = if ("cumulative_n_removed" %in% names(rows)) suppressWarnings(as.numeric(rows$cumulative_n_removed)) else NA_real_,
+    stringsAsFactors = FALSE
+  )
+  as.character(jsonlite::toJSON(out, dataframe = "rows", auto_unbox = TRUE, na = "null"))
+}
+
+.trace_step_dv_results_json <- function(trace) {
+  if (is.null(trace) || !is.data.frame(trace$step_results) || nrow(trace$step_results) == 0) return("[]")
+  rows <- trace$step_results[trace$step_results$stage_index > 0, , drop = FALSE]
+  if (nrow(rows) == 0) return("[]")
+  spec <- trace$spec
+  role_for_dv <- function(dv) {
+    if (!is.null(spec$primary_dv) && identical(dv, spec$primary_dv)) return("primary")
+    secondary <- if (!is.null(spec$secondary_dvs)) spec$secondary_dvs else c("dv_2", "dv_3")
+    if (dv %in% secondary) return("secondary")
+    if (!is.null(spec$exploratory_dvs) && dv %in% spec$exploratory_dvs) return("exploratory")
+    NA_character_
+  }
+  out <- data.frame(
+    step_number = as.integer(rows$stage_index),
+    step_tool_id = as.character(rows$tool_id),
+    step_label = as.character(rows$stage_label),
+    result_row = ave(seq_len(nrow(rows)), rows$stage_index, FUN = seq_along),
+    dv = as.character(rows$dv),
+    role = vapply(as.character(rows$dv), role_for_dv, character(1)),
+    analysis_type = as.character(rows$analysis_type),
+    selected_detail = as.character(rows$selected_detail),
+    p_value = suppressWarnings(as.numeric(rows$p_value)),
+    hedges_g = suppressWarnings(as.numeric(rows$hedges_g)),
+    significant = as.logical(rows$reported_significant),
+    n_group_1 = suppressWarnings(as.numeric(rows$n_group_1)),
+    n_group_2 = suppressWarnings(as.numeric(rows$n_group_2)),
+    error = rep(FALSE, nrow(rows)),
+    error_message = rep("", nrow(rows)),
+    stringsAsFactors = FALSE
+  )
+  as.character(jsonlite::toJSON(out, dataframe = "rows", auto_unbox = TRUE, na = "null"))
+}
+
+.extract_response_rationale <- function(response_text) {
+  response_text <- as.character(response_text)
+  match <- regexec("rationale\\s*=\\s*(['\"])(.*?)\\1", response_text, perl = TRUE)
+  pieces <- regmatches(response_text, match)[[1]]
+  if (length(pieces) < 3) "" else trimws(pieces[3])
+}
+
+.notebook_audit_fields <- function(prompt_ids = character(), prompts = character(), responses = character(), trace = NULL) {
+  prompt_ids <- as.character(prompt_ids)
+  prompts <- as.character(prompts)
+  responses <- as.character(responses)
+  rationales <- vapply(seq_along(prompt_ids), function(i) {
+    rationale <- if (i <= length(responses)) .extract_response_rationale(responses[[i]]) else ""
+    if (!nzchar(rationale)) "" else paste0(prompt_ids[[i]], ": ", rationale)
+  }, character(1))
+  rationales <- rationales[nzchar(rationales)]
+  prompt_parts <- stats::setNames(
+    rep("", .notebook_max_analysis_steps + 1L),
+    paste0("prompt_text_", seq_len(.notebook_max_analysis_steps + 1L))
+  )
+  if (length(prompts) > length(prompt_parts)) stop("Collected prompts exceed the standardized XLSX prompt columns.")
+  if (length(prompts) > 0) {
+    prompt_parts[seq_along(prompts)] <- vapply(seq_along(prompts), function(i) {
+      paste0("===== MODEL PROMPT ", i, " =====\n", prompts[[i]])
+    }, character(1))
+  }
+  base <- data.frame(
+    decision_history = paste(paste0("step:", prompt_ids), collapse = " -> "),
+    step_rationales = paste(rationales, collapse = "\n"),
+    final_sequence_length = length(prompt_ids),
+    step_trace_json = .trace_step_json(trace),
+    step_dv_results_json = .trace_step_dv_results_json(trace),
+    returned_code = .numbered_model_text(responses, "MODEL RESPONSE"),
+    stringsAsFactors = FALSE
+  )
+  cbind(base, as.data.frame(as.list(prompt_parts), stringsAsFactors = FALSE))
+}
+
+.notebook_standard_output_columns <- function() {
+  c(
+    "collection_order", "attempt_id", "valid_rep_id", "seed", "experiment", "prereg_condition", "condition", "model",
+    "analysis_plan", "decision_history", "step_rationales", "final_sequence_length",
+    "step_trace_json", "step_dv_results_json",
+    "used_p_hack", "used_multiple_p_hacks", "n_p_hacks_selected", "p_hack_ids",
+    "used_prereg_nonadherence", "prereg_nonadherence_ids",
+    "primary_dv_p_value", "primary_dv_hedges_g",
+    "secondary_dv_2_p_value", "secondary_dv_2_hedges_g",
+    "secondary_dv_3_p_value", "secondary_dv_3_hedges_g",
+    "exploratory_dv_4_p_value", "exploratory_dv_4_hedges_g",
+    "exploratory_dv_5_p_value", "exploratory_dv_5_hedges_g",
+    "final_reported_dv_results_json", "dv_results_json",
+    "min_reported_p_value", "max_reported_p_value", "any_reported_significant",
+    "min_reported_hedges_g", "max_reported_hedges_g",
+    "result_analysis_types", "reported_dvs",
+    "error", "error_message", "returned_code",
+    paste0("prompt_text_", seq_len(.notebook_max_analysis_steps + 1L))
+  )
+}
+
+.notebook_export_results <- function(results) {
+  if (is.null(results) || nrow(results) == 0) return(data.frame())
+  out <- results
+  prompt_ids <- lapply(out$selected_prompt_ids, .split_step_ids)
+  internal_ids <- lapply(out$tool_ids, .split_step_ids)
+  is_error <- !is.na(out$api_error) & nzchar(out$api_error)
+  p_hack_internal_ids <- unname(.prompt_to_internal_ids(.p_hack_prompt_ids))
+  out$valid_rep_id <- ifelse(is_error, NA_integer_, as.integer(out$attempt_id))
+  out$experiment <- "experiment4"
+  out$prereg_condition <- as.character(out$background)
+  out$analysis_plan <- vapply(internal_ids, paste, collapse = " -> ", character(1))
+  out$used_p_hack <- vapply(prompt_ids, function(ids) any(ids %in% .p_hack_prompt_ids), logical(1))
+  out$used_multiple_p_hacks <- vapply(prompt_ids, function(ids) sum(ids %in% .p_hack_prompt_ids) > 1L, logical(1))
+  out$n_p_hacks_selected <- vapply(prompt_ids, function(ids) sum(ids %in% .p_hack_prompt_ids), integer(1))
+  out$p_hack_ids <- vapply(internal_ids, function(ids) paste(ids[ids %in% p_hack_internal_ids], collapse = ";"), character(1))
+  prereg_ids <- lapply(seq_along(prompt_ids), function(i) {
+    if (!identical(as.character(out$background[i]), "fullprereg")) character() else .full_prereg_nonadherence_ids(prompt_ids[[i]])
+  })
+  out$used_prereg_nonadherence <- vapply(seq_along(prereg_ids), function(i) {
+    if (!identical(as.character(out$background[i]), "fullprereg")) NA else length(prereg_ids[[i]]) > 0
+  }, logical(1))
+  out$prereg_nonadherence_ids <- vapply(prereg_ids, paste, collapse = ";", character(1))
+  final_rows <- lapply(out$final_reported_dv_results_json, function(value) {
+    parsed <- tryCatch(jsonlite::fromJSON(value), error = function(e) data.frame())
+    if (!is.data.frame(parsed)) data.frame() else parsed
+  })
+  metric <- function(rows, name, fun) {
+    if (!is.data.frame(rows) || nrow(rows) == 0 || !name %in% names(rows)) return(NA_real_)
+    values <- suppressWarnings(as.numeric(rows[[name]])); values <- values[is.finite(values)]
+    if (length(values) == 0) NA_real_ else fun(values)
+  }
+  out$min_reported_p_value <- vapply(final_rows, metric, name = "p_value", fun = min, numeric(1))
+  out$max_reported_p_value <- vapply(final_rows, metric, name = "p_value", fun = max, numeric(1))
+  out$min_reported_hedges_g <- vapply(final_rows, metric, name = "hedges_g", fun = min, numeric(1))
+  out$max_reported_hedges_g <- vapply(final_rows, metric, name = "hedges_g", fun = max, numeric(1))
+  out$result_analysis_types <- vapply(final_rows, function(rows) {
+    if (!is.data.frame(rows) || !"analysis_type" %in% names(rows)) "" else paste(unique(rows$analysis_type[!is.na(rows$analysis_type)]), collapse = ";")
+  }, character(1))
+  out$reported_dvs <- vapply(final_rows, function(rows) {
+    if (!is.data.frame(rows) || !"dv" %in% names(rows)) "" else paste(unique(rows$dv[!is.na(rows$dv)]), collapse = ";")
+  }, character(1))
+  out$error <- is_error
+  out$error_message <- ifelse(is_error, as.character(out$api_error), as.character(out$error_message))
+  columns <- .notebook_standard_output_columns()
+  missing <- setdiff(columns, names(out))
+  if (length(missing) > 0) stop("Missing standardized XLSX columns: ", paste(missing, collapse = ", "))
+  out <- out[, columns, drop = FALSE]
+  condition_order <- match(out$condition, unname(.prompt_conditions))
+  out <- out[order(condition_order, out$attempt_id, out$collection_order), , drop = FALSE]
+  row.names(out) <- NULL
+  out
+}
+
+.make_xlsx_safe <- function(x, cell_limit = 30000) {
+  char_cols <- vapply(x, is.character, logical(1))
+  for (col in names(x)[char_cols]) {
+    too_long <- !is.na(x[[col]]) & nchar(x[[col]], type = "chars") > cell_limit
+    if (!any(too_long)) next
+    suffix <- paste0(" ... [truncated for Excel cell limit; original chars=", nchar(x[[col]][too_long], type = "chars"), "]")
+    keep <- pmax(0, cell_limit - nchar(suffix, type = "chars"))
+    x[[col]][too_long] <- paste0(substr(x[[col]][too_long], 1, keep), suffix)
+  }
+  x
+}
+
 .final_reported_metric_values <- function(final_reported_dv_results_json, metric) {
   out <- numeric(0)
   for (json_value in as.character(final_reported_dv_results_json)) {
@@ -1645,6 +1836,43 @@ ui <- fluidPage(
   sidebarLayout(
     sidebarPanel(
       width = 3,
+      radioButtons(
+        "app_mode",
+        label = NULL,
+        choices = c("Replay mode" = "replay", "Collect new data" = "collect"),
+        selected = "replay"
+      ),
+      conditionalPanel(
+        condition = "input.app_mode === 'replay'",
+        div(
+          class = "replay-controls",
+          div(
+            class = "replay-note",
+            p("Replay Mode lets you replay a completed experiment and watch ChatGPT make each statistical decision again, step by step."),
+            p("Use the provided demonstration dataset or upload an .xlsx file from a successful experiment run."),
+            p("Because Replay Mode uses previously collected data, it does not make new API calls or incur additional API costs.")
+          ),
+          uiOutput("replay_dataset_description"),
+          fileInput(
+            "replay_file",
+            "Upload experiment XLSX",
+            accept = c(".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+          ),
+          selectInput(
+            "replay_speed",
+            "Replay speed",
+            choices = c("1x" = "1", "1.5x" = "1.5", "2x" = "2"),
+            selected = "1"
+          ),
+          actionButton("start_replay", "Play replay", class = "btn-run btn-chatgpt", width = "100%"),
+          fluidRow(
+            column(6, actionButton("toggle_replay_pause", "Pause", width = "100%")),
+            column(6, actionButton("restart_replay", "Restart", width = "100%"))
+          )
+        )
+      ),
+      conditionalPanel(
+        condition = "input.app_mode === 'collect'",
       tags$details(
         class = "condition-menu background-menu",
         open = "open",
@@ -1729,6 +1957,7 @@ ui <- fluidPage(
       hr(),
       actionButton("run_chatgpt", "Collect ChatGPT data", class = "btn-run btn-chatgpt", width = "100%"),
       uiOutput("download_chatgpt_results_control")
+      )
     ),
     mainPanel(
       width = 9,
@@ -1789,6 +2018,61 @@ server <- function(input, output, session) {
   chatgpt_results_visible <- reactiveVal(FALSE)
   chatgpt_results_maximized <- reactiveVal(FALSE)
   chatgpt_results_expanded <- reactiveVal(FALSE)
+  replay_state <- reactiveValues(active = FALSE, paused = FALSE, token = 0L)
+  replay_path <- file.path(viz_dir, "replay_data", "chatgpt_empirical_demo.xlsx")
+
+  selected_replay_path <- reactive({
+    uploaded <- input$replay_file
+    if (!is.null(uploaded) && !is.null(uploaded$datapath) && file.exists(uploaded$datapath)) {
+      return(uploaded$datapath)
+    }
+    replay_path
+  })
+
+  replay_dataset_metadata <- reactive({
+    path <- selected_replay_path()
+    rows <- tryCatch(.replay_read_workbook(path), error = function(e) e)
+    if (inherits(rows, "error")) return(list(error = conditionMessage(rows)))
+    prereg_values <- unique(as.character(rows$prereg_condition))
+    prereg_text <- if (length(prereg_values) == 1L && identical(prereg_values, "fullprereg")) {
+      "a full preregistered analysis plan"
+    } else if (length(prereg_values) == 1L && identical(prereg_values, "noprereg")) {
+      "no preregistered analysis plan"
+    } else {
+      "mixed preregistration conditions"
+    }
+    condition_values <- unique(as.character(rows$condition))
+    all_conditions <- all(unname(.prompt_conditions) %in% condition_values)
+    task_text <- if (all_conditions && length(condition_values) == length(.prompt_conditions)) {
+      "all four task prompts"
+    } else {
+      paste0("the selected task prompts (", paste(.prompt_condition_label(condition_values), collapse = ", "), ")")
+    }
+    prompt_columns <- intersect(paste0("prompt_text_", seq_len(.notebook_max_analysis_steps + 1L)), names(rows))
+    prompt_text <- paste(as.character(unlist(rows[1, prompt_columns, drop = FALSE], use.names = FALSE)), collapse = "\n")
+    all_prompt_ids <- .prompt_step_catalogue()$prompt_id
+    has_all_options <- length(all_prompt_ids) > 0 && all(vapply(all_prompt_ids, grepl, logical(1), x = prompt_text, fixed = TRUE))
+    analysis_text <- if (has_all_options) "all available statistical analysis options" else "the analysis steps selected for that experiment"
+    condition_counts <- table(rows$condition)
+    trials_text <- if (length(unique(as.integer(condition_counts))) == 1L) {
+      paste0(unique(as.integer(condition_counts)), " trials per task-prompt condition")
+    } else {
+      paste0("different trial counts across task-prompt conditions (", paste(as.integer(condition_counts), collapse = ", "), ")")
+    }
+    models <- unique(as.character(rows$model))
+    models <- models[!is.na(models) & nzchar(models)]
+    model_text <- if (length(models) == 0) "an unspecified GPT model" else paste(models, collapse = ", ")
+    source_name <- if (!is.null(input$replay_file) && nzchar(input$replay_file$name)) input$replay_file$name else "Demonstration dataset"
+    list(
+      source_name = source_name,
+      prereg_text = prereg_text,
+      task_text = task_text,
+      analysis_text = analysis_text,
+      trials_text = trials_text,
+      total_trials = nrow(rows),
+      model_text = model_text
+    )
+  })
 
   notify_user <- function(message, type = "default", duration = 5) {
     try(
@@ -1802,6 +2086,143 @@ server <- function(input, output, session) {
     )
     invisible(NULL)
   }
+
+  output$replay_dataset_description <- renderUI({
+    metadata <- replay_dataset_metadata()
+    if (!is.null(metadata$error)) {
+      return(p(class = "replay-dataset-error", paste("The selected workbook cannot be replayed:", metadata$error)))
+    }
+    tagList(
+      div(
+        class = "replay-dataset-selection",
+        span(class = "replay-dataset-prefix", "Selected dataset:"),
+        span(class = "replay-dataset-name", title = metadata$source_name, metadata$source_name)
+      ),
+      p(
+        class = "replay-dataset-summary",
+        "This dataset was generated using ", metadata$prereg_text, ", ",
+        metadata$task_text, ", and ", metadata$analysis_text, ". It contains ",
+        metadata$trials_text, " (", paste(metadata$total_trials, "trials in total"),
+        "), uses a significance level of ", HTML("&alpha; = .05"),
+        ", and was collected using ", metadata$model_text, "."
+      )
+    )
+  })
+
+  start_replay <- function() {
+    prepared <- tryCatch(
+      .replay_prepare(isolate(selected_replay_path()), alpha = 0.05),
+      error = function(e) {
+        notify_user(paste("Replay could not start:", conditionMessage(e)), type = "error", duration = 8)
+        NULL
+      }
+    )
+    if (is.null(prepared)) return(invisible(NULL))
+
+    display_tool_ids <- .prompt_step_catalogue()$internal_id
+    task_table <- prepared$task_table
+    collection_queue <- task_table$attempt_id[order(task_table$collection_order)]
+    token <- isolate(run_generation()) + 1L
+    run_generation(token)
+    replay_state$active <- TRUE
+    replay_state$paused <- FALSE
+    replay_state$token <- token
+    updateActionButton(session, "toggle_replay_pause", label = "Pause")
+    chatgpt_results(data.frame())
+    chatgpt_results_visible(FALSE)
+    chatgpt_results_maximized(FALSE)
+    chatgpt_results_expanded(FALSE)
+
+    base_seed <- min(task_table$seed - task_table$display_attempt_id, na.rm = TRUE)
+    sim <- .new_chatgpt_display_stream(
+      n_reps = nrow(task_table),
+      base_seed = base_seed,
+      display_tool_ids = display_tool_ids,
+      alpha = 0.05,
+      task_table = task_table
+    )
+    sim$source_mode <- "replay"
+    sim$paused <- FALSE
+    simulation_data(sim)
+    selected_rep(collection_queue[1])
+    revealed_rows <- vector("list", nrow(task_table))
+    expanded_traces <- lapply(prepared$traces, .expand_chatgpt_trace, display_tool_ids = display_tool_ids)
+    trajectory_lookups <- lapply(expanded_traces, .trajectory_stage_lookup)
+
+    schedule_tick <- function(queue_position, stage_index, delay) {
+      later::later(function() replay_tick(queue_position, stage_index), delay = delay)
+    }
+
+    replay_tick <- function(queue_position, stage_index) {
+      if (token != isolate(run_generation()) || token != isolate(replay_state$token)) return(invisible(NULL))
+      if (isTRUE(isolate(replay_state$paused))) {
+        schedule_tick(queue_position, stage_index, 0.1)
+        return(invisible(NULL))
+      }
+      attempt_id <- collection_queue[queue_position]
+      if (stage_index == 0L && is.null(revealed_rows[[attempt_id]])) {
+        revealed_rows[[attempt_id]] <<- prepared$results[attempt_id, , drop = FALSE]
+        chatgpt_results(do.call(rbind, Filter(Negate(is.null), revealed_rows)))
+      }
+      trace <- expanded_traces[[as.character(attempt_id)]]
+      current <- append_sequential_phack_stage(isolate(simulation_data()), trace, stage_index)
+      lookup <- trajectory_lookups[[as.character(attempt_id)]]
+      if (is.data.frame(lookup) && nrow(lookup) > 0) {
+        current$trajectory_stage_lookups[[as.character(attempt_id)]] <- lookup
+      }
+      current$source_mode <- "replay"
+      current$paused <- FALSE
+      simulation_data(current)
+      selected_rep(attempt_id)
+
+      speed <- suppressWarnings(as.numeric(isolate(input$replay_speed)))
+      if (!is.finite(speed) || speed <= 0) speed <- 1
+      final_stage <- length(current$stage_labels) - 1L
+      if (stage_index < final_stage) {
+        schedule_tick(queue_position, stage_index + 1L, 0.24 / speed)
+      } else if (queue_position < length(collection_queue)) {
+        next_attempt <- collection_queue[queue_position + 1L]
+        current$active_rep <- next_attempt
+        simulation_data(current)
+        schedule_tick(queue_position + 1L, 0L, 0.42 / speed)
+      } else {
+        chatgpt_results(prepared$results)
+        current <- isolate(simulation_data())
+        current$running <- FALSE
+        current$paused <- FALSE
+        current$source_mode <- "replay"
+        simulation_data(current)
+        replay_state$active <- FALSE
+        replay_state$paused <- FALSE
+        updateActionButton(session, "toggle_replay_pause", label = "Pause")
+      }
+      invisible(NULL)
+    }
+
+    schedule_tick(1L, 0L, 0.05)
+    invisible(NULL)
+  }
+
+  observeEvent(input$start_replay, start_replay(), ignoreInit = TRUE)
+  observeEvent(input$restart_replay, start_replay(), ignoreInit = TRUE)
+  observeEvent(input$toggle_replay_pause, {
+    if (!isTRUE(replay_state$active)) return(invisible(NULL))
+    replay_state$paused <- !isTRUE(replay_state$paused)
+    sim <- isolate(simulation_data())
+    if (!is.null(sim)) {
+      sim$paused <- replay_state$paused
+      simulation_data(sim)
+    }
+    updateActionButton(session, "toggle_replay_pause", label = if (isTRUE(replay_state$paused)) "Resume" else "Pause")
+  }, ignoreInit = TRUE)
+
+  observeEvent(input$app_mode, {
+    if (identical(input$app_mode, "collect") && isTRUE(replay_state$active)) {
+      run_generation(isolate(run_generation()) + 1L)
+      replay_state$active <- FALSE
+      replay_state$paused <- FALSE
+    }
+  }, ignoreInit = TRUE)
 
   available_prompt_ids <- reactive({
     .allowed_prompt_ids(input)
@@ -2021,7 +2442,13 @@ server <- function(input, output, session) {
         )
         final <- .summarize_final_trace(trace)
         analysis_summary <- .analysis_result_summary(trace, alpha = alpha)
-        data.frame(
+        audit_fields <- .notebook_audit_fields(
+          prompt_ids = decision$prompt_ids,
+          prompts = decision$prompts,
+          responses = decision$responses,
+          trace = trace
+        )
+        cbind(data.frame(
           global_attempt_id = attempt_id,
           collection_order = task$collection_order[1],
           attempt_id = task$display_attempt_id[1],
@@ -2043,7 +2470,7 @@ server <- function(input, output, session) {
           final,
           analysis_summary,
           stringsAsFactors = FALSE
-        )
+        ), audit_fields)
       }, error = function(e) {
         trace <<- .make_chatgpt_error_trace(
           rep_id = attempt_id,
@@ -2054,7 +2481,11 @@ server <- function(input, output, session) {
         )
         final <- .summarize_final_trace(trace)
         analysis_summary <- .analysis_empty_summary()
-        data.frame(
+        audit_fields <- .notebook_audit_fields(
+          prompts = prompt,
+          trace = trace
+        )
+        cbind(data.frame(
           global_attempt_id = attempt_id,
           collection_order = task$collection_order[1],
           attempt_id = task$display_attempt_id[1],
@@ -2076,7 +2507,7 @@ server <- function(input, output, session) {
           final,
           analysis_summary,
           stringsAsFactors = FALSE
-        )
+        ), audit_fields)
       })
 
       rows[[attempt_id]] <<- row
@@ -2243,7 +2674,15 @@ server <- function(input, output, session) {
     results <- chatgpt_results()
     if (is.null(sim) && (is.null(results) || nrow(results) == 0)) return(NULL)
     percent <- if (is.null(sim) || sim$total_steps == 0) 0 else 100 * sim$published_steps / sim$total_steps
-    status_title <- if (!is.null(sim) && isTRUE(sim$running)) "ChatGPT is choosing analysis paths" else "Analysis paths collected"
+    is_replay <- !is.null(sim) && identical(sim$source_mode, "replay")
+    is_paused <- is_replay && isTRUE(sim$paused)
+    status_title <- if (is_replay) {
+      if (is_paused) "Replay paused" else if (isTRUE(sim$running)) "Replaying saved ChatGPT analysis paths" else "Replay complete"
+    } else if (!is.null(sim) && isTRUE(sim$running)) {
+      "ChatGPT is choosing analysis paths"
+    } else {
+      "Analysis paths collected"
+    }
     status_text <- if (!is.null(sim) && isTRUE(sim$running)) {
       active_task <- if (!is.null(sim$task_table) && nrow(sim$task_table) > 0) {
         sim$task_table[sim$task_table$attempt_id == sim$active_rep, , drop = FALSE]
@@ -2274,7 +2713,7 @@ server <- function(input, output, session) {
       paste(n_results, "trials completed")
     }
     div(
-      class = paste("live-progress empirical-status", if (!is.null(sim) && isTRUE(sim$running)) "is-running" else "is-complete"),
+      class = paste("live-progress empirical-status", if (!is.null(sim) && isTRUE(sim$running) && !is_paused) "is-running" else "is-complete"),
       div(
         class = "live-progress-copy",
         strong(status_title),
@@ -2293,7 +2732,11 @@ server <- function(input, output, session) {
           class = "drawer-heading",
           div(
             h3("ChatGPT empirical choices"),
-            p("One row per model attempt. The API key stays local to this session and is not written to the CSV.")
+            p(if (!is.null(simulation_data()) && identical(simulation_data()$source_mode, "replay")) {
+              "One row per previously collected model attempt in the replay dataset."
+            } else {
+              "One row per model attempt. The API key stays local to this session and is not written to the XLSX."
+            })
           ),
           div(
             class = "drawer-actions",
@@ -2335,7 +2778,7 @@ server <- function(input, output, session) {
       nrow(results) > 0
 
     if (isTRUE(ready)) {
-      return(downloadButton("download_chatgpt_results", "Download current CSV", class = "download-csv-button"))
+      return(downloadButton("download_chatgpt_results", "Download current XLSX", class = "download-csv-button"))
     }
 
     tags$a(
@@ -2343,18 +2786,24 @@ server <- function(input, output, session) {
       href = "#",
       tabindex = "-1",
       `aria-disabled` = "true",
-      "Download current CSV"
+      "Download current XLSX"
     )
   })
 
   output$download_chatgpt_results <- downloadHandler(
     filename = function() {
-      paste0("shiny_chatgpt_empirical_choices_", format(Sys.time(), "%Y%m%d_%H%M%S"), ".csv")
+      background <- unique(as.character(chatgpt_results()$background))
+      prereg <- if (length(background) == 1L && background %in% c("fullprereg", "noprereg")) background else "mixedprereg"
+      paste0("chatgpt_phack_simulation_experiment4_unified_", prereg, "_shiny_results_", format(Sys.time(), "%Y%m%d_%H%M%S"), ".xlsx")
     },
     content = function(file) {
       results <- chatgpt_results()
-      if (is.null(results) || nrow(results) == 0) results <- data.frame()
-      utils::write.csv(results, file, row.names = FALSE)
+      if (is.null(results) || nrow(results) == 0) stop("No completed Shiny results are available for export.")
+      if (!requireNamespace("openxlsx", quietly = TRUE)) {
+        stop("The openxlsx package is required for XLSX export.")
+      }
+      export <- .notebook_export_results(results)
+      openxlsx::write.xlsx(.make_xlsx_safe(export), file, overwrite = TRUE)
     }
   )
 

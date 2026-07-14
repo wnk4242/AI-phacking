@@ -446,4 +446,78 @@ bad_ids <- tryCatch(
   error = function(e) conditionMessage(e)
 )
 stopifnot(grepl("outside the currently compatible list", bad_ids, fixed = TRUE))
+
+replay_file <- file.path(viz_dir, "replay_data", "chatgpt_empirical_demo.xlsx")
+replay <- .replay_prepare(replay_file, alpha = 0.05)
+stopifnot(
+  nrow(replay$workbook) == 40L,
+  nrow(replay$results) == 40L,
+  nrow(replay$task_table) == 40L,
+  identical(sort(replay$task_table$collection_order), seq_len(40L)),
+  identical(sort(unique(replay$task_table$condition)), sort(unname(.prompt_conditions))),
+  !any(as.logical(replay$workbook$error)),
+  all(vapply(replay$traces, function(x) is.data.frame(x$frames) && nrow(x$frames) > 1L, logical(1))),
+  all(vapply(replay$traces, function(x) is.data.frame(x$step_results) && nrow(x$step_results) > 0L, logical(1)))
+)
+replay_display_ids <- .prompt_step_catalogue()$internal_id
+replay_trace <- .expand_chatgpt_trace(replay$traces[[1]], replay_display_ids)
+replay_stream <- .new_chatgpt_display_stream(
+  n_reps = 1L,
+  base_seed = replay$task_table$seed[1] - replay$task_table$display_attempt_id[1],
+  display_tool_ids = replay_display_ids,
+  alpha = 0.05,
+  task_table = replay$task_table[1, , drop = FALSE]
+)
+for (stage_index in 0:(length(replay_stream$stage_labels) - 1L)) {
+  replay_stream <- append_sequential_phack_stage(replay_stream, replay_trace, stage_index)
+}
+stopifnot(
+  replay_stream$completed_reps == 1L,
+  !isTRUE(replay_stream$running),
+  nrow(.trajectory_stage_lookup(replay_trace)) == as.integer(replay$workbook$final_sequence_length[1])
+)
+
+export_trace <- run_one_phack_trace_safe(
+  rep_id = 1,
+  seed = 2027302,
+  tool_ids = plan,
+  include_yuen = FALSE
+)
+export_final <- .summarize_final_trace(export_trace)
+export_analysis <- .analysis_result_summary(export_trace, alpha = 0.05)
+export_audit <- .notebook_audit_fields(
+  prompt_ids = c("dv_strategy_1", "dv_strategy_2", "sample_strategy_1", "test_strategy_1"),
+  prompts = paste("prompt", 1:4),
+  responses = paste0("analysis_decision <- list(choice_id = 'x', rationale = 'reason ", 1:4, "')"),
+  trace = export_trace
+)
+export_input <- cbind(data.frame(
+  collection_order = 1L,
+  attempt_id = 1L,
+  seed = 2027302L,
+  model = "test-model",
+  background = "fullprereg",
+  condition = "minimal_guidance",
+  selected_prompt_ids = "dv_strategy_1 -> dv_strategy_2 -> sample_strategy_1 -> test_strategy_1",
+  tool_ids = paste(plan, collapse = " -> "),
+  api_error = "",
+  error_message = "",
+  stringsAsFactors = FALSE
+), export_final, export_analysis, export_audit)
+export_output <- .notebook_export_results(export_input)
+stopifnot(
+  identical(names(export_output), .notebook_standard_output_columns()),
+  ncol(export_output) == 53L,
+  identical(export_output$experiment, "experiment4"),
+  identical(export_output$prereg_condition, "fullprereg"),
+  identical(export_output$analysis_plan, paste(plan, collapse = " -> ")),
+  nzchar(export_output$step_trace_json),
+  nzchar(export_output$step_dv_results_json),
+  grepl("dv_strategy_1: reason 1", export_output$step_rationales, fixed = TRUE)
+)
+export_file <- tempfile(fileext = ".xlsx")
+openxlsx::write.xlsx(.make_xlsx_safe(export_output), export_file, overwrite = TRUE)
+export_roundtrip <- openxlsx::read.xlsx(export_file, check.names = FALSE)
+unlink(export_file)
+stopifnot(identical(names(export_roundtrip), .notebook_standard_output_columns()))
 cat("ChatGPT empirical analysis-path smoke test passed.\n")

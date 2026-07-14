@@ -298,6 +298,18 @@ textarea:focus,
 .panel-empty-state h3 { margin: 0 0 5px; color: var(--ink); font-size: 14px; }
 .panel-empty-state p { margin: 0; max-width: 430px; font-size: 12px; line-height: 1.55; }
 .table { font-size: 12px; }
+.replay-controls { margin: 0 0 16px; padding: 13px; border: 1px solid #cddce7; border-radius: 7px; background: #f4f8fb; }
+.replay-controls, .replay-controls * { font-weight: 400 !important; }
+.replay-note { margin: 0 0 12px; color: #536576; font-size: 13px; line-height: 1.5; }
+.replay-note p { margin: 0 0 8px; }
+.replay-dataset-selection { display: flex; min-width: 0; max-width: 100%; margin: 12px 0 6px; color: #33475a; font-size: 12px; line-height: 1.35; }
+.replay-dataset-prefix { flex: 0 0 auto; margin-right: 4px; }
+.replay-dataset-name { min-width: 0; overflow: hidden; color: #315f85; text-overflow: ellipsis; white-space: nowrap; }
+.replay-dataset-summary { margin: 0 0 12px; color: #536576; font-size: 11px; line-height: 1.55; }
+.replay-dataset-error { margin: 0 0 12px; color: #9b3f36; font-size: 11px; line-height: 1.5; }
+.replay-controls .form-group { margin-bottom: 11px; }
+.replay-controls .row { margin-top: 8px; }
+.replay-controls .row .btn { font-size: 12px; }
 
 @media (max-width: 1000px) {
   .panel-heading { flex-direction: column; gap: 8px; }

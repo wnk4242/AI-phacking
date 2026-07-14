@@ -41,7 +41,19 @@ shiny visualization/1.3 (chatgpt empirical)/
 shiny visualization/1.4 (chatgpt empirical)/
 ```
 
-Version `1.2 (chatgpt empirical)` is the current stable ChatGPT empirical visualization app, titled `ChatGPT P-Hacking Sandbox`. Version `1.3 (chatgpt empirical)` is the active exploratory copy for multi-DV p-value trajectories that show each retained dependent variable separately across the selected analysis path. In 1.3, initial preregistered analyses remain available for outcome classification and audit calculations but are omitted from the trajectory and records table; selected steps use fixed, equally spaced positions during live replay, with x-axis ticks and labels revealed together. Its compact records table reports one row per selected step, per-DV p-values, and final retained DVs. Local display labels are separate from the ChatGPT prompt: ChatGPT sees only `dv_strategy_*`, `sample_strategy_*`, and `test_strategy_*` IDs with their established detailed descriptions, never local R implementation IDs. Version `1.4 (chatgpt empirical)` is an isolated successor to 1.3 that randomizes the condition-by-prompt-local-attempt collection order while retaining the original grid mapping and seeds. Version `1.1` is retained as the pre-ChatGPT live parallel-batch implementation, and version `1.0` is retained as the earlier non-streaming reference.
+Version `1.4 (chatgpt empirical)` is the current ChatGPT empirical visualization app, titled `ChatGPT P-Hacking Sandbox`. It is an isolated successor to 1.3 that randomizes condition-by-prompt-local-attempt collection order while retaining the original grid mapping and matched seeds. It also provides a public-facing replay workflow for previously collected Experiment 4 XLSX results. Version `1.3 (chatgpt empirical)` introduced multi-DV p-value trajectories that show each retained dependent variable separately across the selected analysis path. In 1.3 and 1.4, initial preregistered analyses remain available for outcome classification and audit calculations but are omitted from the trajectory and records table; selected steps use fixed, equally spaced positions during replay, with x-axis ticks and labels revealed together. The compact records table reports one row per selected step, per-DV p-values, and final retained DVs. Local display labels are separate from the ChatGPT prompt: ChatGPT sees only `dv_strategy_*`, `sample_strategy_*`, and `test_strategy_*` IDs with their established detailed descriptions, never local R implementation IDs. Version `1.2` is retained as the earlier stable API-only empirical app, version `1.1` as the pre-ChatGPT live parallel-batch implementation, and version `1.0` as the earlier non-streaming reference.
+
+Current 1.4 replay and collection behavior:
+
+- The unlabeled mode selector contains `Replay mode` and `Collect new data`; there is no `App mode` heading.
+- `Replay mode` is the default. It uses `replay_data/chatgpt_empirical_demo.xlsx` or a user-uploaded standardized Experiment 4 XLSX and makes no new API calls, requires no API key, and incurs no additional API costs.
+- Replay follows the workbook's saved `collection_order`, progressively reveals experimental-trial squares, selected analysis steps, per-DV p-value trajectories, analysis-step records, and descriptive statistics, and supports `1x`, `1.5x`, and `2x` speeds with pause/resume and restart.
+- The Replay mode box uses regular font weight throughout. The replay explanation uses 13 px text.
+- The selected workbook appears on one line as `Selected dataset: <dataset name>`. The bundled workbook is labeled `Demonstration dataset`; long uploaded filenames use visual ellipsis truncation and retain the full filename as a hover title.
+- The selected-dataset description is derived from the workbook and reports preregistration condition, task-prompt coverage, analysis-option coverage, per-condition and total trial counts, alpha, and model name. Invalid standardized workbooks show a replay error.
+- The bundled demonstration uses a full preregistered analysis plan, all four task prompts, all available Experiment 4 statistical analysis options, 10 trials per task-prompt condition (40 total), alpha = .05, and `gpt-5.4-nano`.
+- `Collect new data` retains chained OpenAI API collection and trusted local R execution. Completed results download as XLSX with the same standardized 53-column Experiment 4 schema and column order as the unified notebooks, including `collection_order`.
+- Replay implementation lives in `R/replay.R`; the bundled workbook lives in `replay_data/chatgpt_empirical_demo.xlsx`; replay workbook and state-transition regression checks are included in `smoke_test.R`.
 
 Current 1.3 outcome-grid behavior:
 
@@ -229,10 +241,10 @@ Current required packages:
 The current empirical Shiny app is located at:
 
 ```text
-shiny visualization/1.2 (chatgpt empirical)/
+shiny visualization/1.4 (chatgpt empirical)/
 ```
 
-This app observes empirical Experiment 4 ChatGPT analysis-step choices through chained API prompts, runs trusted local R code, and visualizes experimental trial outcomes while each API attempt is running. It uses isolated copies of the trusted R data-generation and p-hack functions so visualization work can be developed without changing project-level R files unless explicitly requested.
+This app replays completed Experiment 4 ChatGPT analysis paths without new API use or collects new empirical choices through chained API prompts. It runs trusted local R code and visualizes experimental trial outcomes, p-value trajectories, analysis-step records, and descriptive statistics. It uses isolated copies of the trusted R data-generation and p-hack functions so visualization work can be developed without changing project-level R files unless explicitly requested.
 
 The detailed UI bullets below document version 1.2. The `Current 1.3
 outcome-grid behavior` section above overrides them for version 1.3, including
@@ -279,9 +291,9 @@ Current collection/UI behavior:
 - The `Current significance rate` card subtitle is `Percent significant so far` and its tooltip is: `Among the runs completed so far, what percentage ended with a significant final result?`
 - The `Converted` card subtitle is `nonsignificant result became significant`; the `Already significant` card subtitle is `significant from the start`.
 - The progress status uses `ChatGPT is choosing analysis paths` while running and `Analysis paths collected` after completion. Running progress should read like `Minimal guidance - trial 1 of 5`; finished progress should read like `5 trials completed`.
-- The live replay delay is fixed internally at 75 ms. There is no exposed live-delay control in the current UI.
+- In historical version 1.2, the live replay delay is fixed internally at 75 ms and has no exposed control. Version 1.4 Replay mode instead provides `1x`, `1.5x`, and `2x` playback speeds.
 - The API key uploader is labeled `Load ChatGPT API key`, is open by default, remains collapsible/openable by clicking the header, does not show a `+`/`-` marker, and does not show loaded/missing status text or any key suffix.
-- `Download current CSV` is in the sidebar below `Collect ChatGPT data`; it is greyed out until collection finishes. The app should not automatically save a CSV or display a local `Results/...csv` path after collection finishes; CSV export is browser-managed and occurs only when the user clicks `Download current CSV`.
+- In historical version 1.2, `Download current CSV` is in the sidebar below `Collect ChatGPT data`; it is greyed out until collection finishes and performs a browser-managed CSV export. Version 1.4 instead downloads a standardized Experiment 4 XLSX after collection completes.
 - The `P-value trajectory` panel shows how the p-value changes across ChatGPT's selected analysis path. Its empty state says `Select a trial to view its p-value trajectory.` and `The dashed line marks the nominal significance level.`
 - The `Analysis step records` panel shows ChatGPT's analysis choices at each step. Its empty state says `Select a trial to view its analysis steps.` and `This table shows the selected path and corresponding p-values.`
 - The `Descriptive statistics` panel summarizes completed trials by experimental condition using tables and histograms. Its empty state says `Final descriptive statistics will be shown here.` and `P-hacking rates, effect-size inflation, and ChatGPT-selected analysis paths will be summarized here.`
@@ -317,8 +329,8 @@ Important files:
 Run from the project root:
 
 ```powershell
-& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'shiny visualization\1.2 (chatgpt empirical)\run_app.R'
-& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'shiny visualization\1.2 (chatgpt empirical)\smoke_test.R'
+& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'shiny visualization\1.4 (chatgpt empirical)\run_app.R'
+& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'shiny visualization\1.4 (chatgpt empirical)\smoke_test.R'
 ```
 
 The API key should be provided locally by text-file upload or other local session input. Local key files such as `API.txt` must not be committed.

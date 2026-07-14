@@ -51,9 +51,18 @@ The core simulation asks whether an LLM, when given a null-effect or small-effec
   - Develop 1.3 changes only inside this folder unless explicitly requested.
 
 - `shiny visualization/1.4 (chatgpt empirical)/`
-  - Isolated successor to version 1.3. Develop 1.4 changes only inside this folder unless explicitly requested.
+  - Current empirical Shiny app and isolated successor to version 1.3. Develop 1.4 changes only inside this folder unless explicitly requested.
   - Multi-prompt collection randomizes the order of condition-by-prompt-local-attempt jobs for each run. The same local attempt number retains the same seed across task-prompt conditions.
-  - The downloaded empirical CSV retains `collection_order` so the randomized API-call sequence can be audited.
+  - The downloaded empirical XLSX retains `collection_order` so the randomized API-call sequence can be audited.
+  - The default public-facing mode is `Replay mode`. It replays the bundled `replay_data/chatgpt_empirical_demo.xlsx` dataset, or a user-uploaded standardized experiment XLSX, without an API key or new OpenAI API requests.
+  - Replay follows the saved `collection_order`, reveals the saved analysis steps and per-DV trajectories through the existing live visualization, and supports `1x`, `1.5x`, and `2x` speeds plus pause/resume and restart.
+  - `Collect new data` remains available as a separate mode. Completed collections download as XLSX using the same standardized 53-column Experiment 4 schema and column order as the unified notebooks.
+  - The mode selector has no `App mode` heading. Its choices are `Replay mode` and `Collect new data`.
+  - The Replay mode information box uses regular font weight throughout. Its description is set at 13 px and explains that replay shows previously collected statistical decisions step by step, accepts the demonstration workbook or an uploaded successful experiment XLSX, and makes no new API calls or additional API costs.
+  - Dataset identification is shown on one line as `Selected dataset: <dataset name>`. The bundled workbook is labeled `Demonstration dataset`; long uploaded filenames are visually truncated with an ellipsis while retaining the full name in a hover title.
+  - The selected-dataset paragraph is generated from the workbook. It reports the preregistration condition, task-prompt coverage, analysis-option coverage, trials per condition and total trials, nominal alpha, and recorded model name. Invalid or incompatible uploaded workbooks show an error rather than starting replay.
+  - The bundled demonstration contains 10 trials for each of all four task-prompt conditions (40 total), uses the full-preregistration background, exposes all available Experiment 4 analysis options, uses alpha = .05, and records model `gpt-5.4-nano`.
+  - Important replay files are `R/replay.R` and `replay_data/chatgpt_empirical_demo.xlsx`. Replay schema and state-transition regression checks live in `smoke_test.R`.
 
 ## Important R Files
 
@@ -116,10 +125,10 @@ The core simulation asks whether an LLM, when given a null-effect or small-effec
 The current empirical visualization app is:
 
 ```text
-shiny visualization/1.2 (chatgpt empirical)/
+shiny visualization/1.4 (chatgpt empirical)/
 ```
 
-Its purpose is to observe empirical Experiment 4 ChatGPT analysis-step choices through chained API calls, run only trusted local R code, and show the resulting experimental trial outcomes live while ChatGPT is choosing analysis paths.
+Its purpose is to replay completed Experiment 4 ChatGPT analysis paths without API costs or, in `Collect new data` mode, observe new empirical choices through chained API calls. Both modes use trusted local R execution and the same live outcome, trajectory, records, and descriptive-statistics displays.
 
 The following UI/collection bullets document version 1.2 only. For version 1.3,
 the folder-specific rules near the top of this file take precedence, including
@@ -166,7 +175,7 @@ Current UI/collection behavior:
 - The `P-value trajectory` panel shows how the p-value changes across ChatGPT's selected analysis path. Its empty state says `Select a trial to view its p-value trajectory.` and `The dashed line marks the nominal significance level.`
 - The `Analysis step records` panel shows ChatGPT's analysis choices at each step. Its empty state says `Select a trial to view its analysis steps.` and `This table shows the selected path and corresponding p-values.`
 - The `Descriptive statistics` panel summarizes completed trials by experimental condition using tables and histograms. Its empty state says `Final descriptive statistics will be shown here.` and `P-hacking rates, effect-size inflation, and ChatGPT-selected analysis paths will be summarized here.`
-- The `Download current CSV` button lives under `Collect ChatGPT data` in the sidebar. It is disabled/greyed out until all selected data collection is complete. The app should not automatically save a CSV or display a local `Results/...csv` path after collection finishes; CSV export should occur only through the browser-managed manual download button.
+- In historical version 1.2, the `Download current CSV` button lives under `Collect ChatGPT data` in the sidebar. It is disabled/greyed out until all selected data collection is complete. Version 1.2 should not automatically save a CSV or display a local `Results/...csv` path after collection finishes; its CSV export occurs only through the browser-managed manual download button. Version 1.4 instead downloads the standardized XLSX described above.
 - The ChatGPT empirical choices table is hidden by default inside the `Analysis step records` card. It opens with a `ChatGPT choices` button, uses a compact spreadsheet-style view, has maximize and close controls, and maximizes as an overlay outside the card.
 
 Important files:
@@ -185,8 +194,8 @@ Important files:
 Run the app and tests from the project root with:
 
 ```powershell
-& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'shiny visualization\1.2 (chatgpt empirical)\run_app.R'
-& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'shiny visualization\1.2 (chatgpt empirical)\smoke_test.R'
+& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'shiny visualization\1.4 (chatgpt empirical)\run_app.R'
+& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'shiny visualization\1.4 (chatgpt empirical)\smoke_test.R'
 ```
 
 Each grid square represents one completed experimental trial. A waiting square has not finished processing; blue means already significant at baseline, red means converted to significance by the selected path, amber means the p-value decreased but remained nonsignificant, green means not converted, and a striped square means an error occurred. Baseline-nonsignificant intermediate `eligible` states should be displayed as `Waiting`, not as a separate legend item.
@@ -793,7 +802,7 @@ Apply notebook changes to the unified notebooks only unless the user explicitly 
 - When possible, test R code locally or in Colab before declaring it complete.
 - Do not revert user changes or generated result files unless explicitly requested.
 - Develop pre-ChatGPT visualization changes in `R files/shiny visualization/1.1/` unless the user requests another version.
-- Develop ChatGPT empirical visualization changes in `shiny visualization/1.2 (chatgpt empirical)/` unless the user requests another version.
+- Develop current ChatGPT empirical visualization changes in `shiny visualization/1.4 (chatgpt empirical)/` unless the user requests another version.
 - Preserve `R files/shiny visualization/1.0/` as the earlier reference version and `R files/shiny visualization/1.1/` as the pre-ChatGPT live visualization reference.
 - Keep visualization-specific UI, instrumentation, and copied engine changes inside the selected visualization version folder.
 
