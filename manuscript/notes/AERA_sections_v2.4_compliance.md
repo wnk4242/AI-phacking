@@ -6,10 +6,10 @@ Headings and table contents were excluded. Words were counted with a token rule 
 
 | Section | Words | Previous target | Current status |
 |---|---:|---:|---|
-| Objectives or Purposes | 212 | 180–220 | Within target |
-| Methods, Techniques, or Modes of Inquiry | 2,093 | 480–550 | Exceeds target by author instruction |
-| Data Sources, Evidence, Objects, or Materials | 227 | 220–280 | Within target |
-| **Combined** | **2,532** | Maximum 1,000 for these three sections | Exceeds previous limit by author instruction |
+| Objectives or Purposes | 308 | 180–220 | Exceeds target in expanded working draft |
+| Methods, Techniques, or Modes of Inquiry | 2,225 | 480–550 | Exceeds target by author instruction |
+| Data Sources, Evidence, Objects, or Materials | 244 | 220–280 | Within target |
+| **Combined** | **2,777** | Maximum 1,000 for these three sections | Exceeds previous limit by author instruction |
 
 ## Status
 
