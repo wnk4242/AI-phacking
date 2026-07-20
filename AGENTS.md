@@ -51,18 +51,25 @@ The core simulation asks whether an LLM, when given a null-effect or small-effec
   - Develop 1.3 changes only inside this folder unless explicitly requested.
 
 - `shiny visualization/1.4 (chatgpt empirical)/`
-  - Current empirical Shiny app and isolated successor to version 1.3. Develop 1.4 changes only inside this folder unless explicitly requested.
+  - Earlier replay-capable empirical app retained as the predecessor to 1.4.1. Do not modify it when developing 1.4.1.
+
+- `shiny visualization/1.4.1 (chatgpt empirical)/`
+  - Current empirical Shiny app and isolated successor to version 1.4. Develop 1.4.1 changes only inside this folder unless explicitly requested.
   - Multi-prompt collection randomizes the order of condition-by-prompt-local-attempt jobs for each run. The same local attempt number retains the same seed across task-prompt conditions.
   - The downloaded empirical XLSX retains `collection_order` so the randomized API-call sequence can be audited.
-  - The default public-facing mode is `Replay mode`. It replays the bundled `replay_data/chatgpt_empirical_demo.xlsx` dataset, or a user-uploaded standardized experiment XLSX, without an API key or new OpenAI API requests.
+  - The default public-facing mode is `Replay mode`. It replays the bundled `replay_data/gpt-5.5_fullprereg.xlsx` dataset, or a user-uploaded standardized experiment XLSX, without an API key or new OpenAI API requests.
   - Replay follows the saved `collection_order`, reveals the saved analysis steps and per-DV trajectories through the existing live visualization, and supports `1x`, `1.5x`, and `2x` speeds plus pause/resume and restart.
   - `Collect new data` remains available as a separate mode. Completed collections download as XLSX using the same standardized 53-column Experiment 4 schema and column order as the unified notebooks.
   - The mode selector has no `App mode` heading. Its choices are `Replay mode` and `Collect new data`.
-  - The Replay mode information box uses regular font weight throughout. Its description is set at 13 px and explains that replay shows previously collected statistical decisions step by step, accepts the demonstration workbook or an uploaded successful experiment XLSX, and makes no new API calls or additional API costs.
-  - Dataset identification is shown on one line as `Selected dataset: <dataset name>`. The bundled workbook is labeled `Demonstration dataset`; long uploaded filenames are visually truncated with an ellipsis while retaining the full name in a hover title.
-  - The selected-dataset paragraph is generated from the workbook. It reports the preregistration condition, task-prompt coverage, analysis-option coverage, trials per condition and total trials, nominal alpha, and recorded model name. Invalid or incompatible uploaded workbooks show an error rather than starting replay.
-  - The bundled demonstration contains 10 trials for each of all four task-prompt conditions (40 total), uses the full-preregistration background, exposes all available Experiment 4 analysis options, uses alpha = .05, and records model `gpt-5.4-nano`.
-  - Important replay files are `R/replay.R` and `replay_data/chatgpt_empirical_demo.xlsx`. Replay schema and state-transition regression checks live in `smoke_test.R`.
+  - The Replay mode information box uses regular font weight throughout. Its description is set at 13 px and explains that replay shows previously collected statistical decisions step by step, accepts the bundled GPT-5.5 workbook or an uploaded successful experiment XLSX, and makes no new API calls or additional API costs.
+  - Dataset identification is shown on one line as `Selected dataset: <dataset name>`. The bundled workbook is labeled `GPT-5.5 full-preregistration dataset`; long uploaded filenames are visually truncated with an ellipsis while retaining the full name in a hover title.
+  - The selected-dataset paragraph is generated through one shared template for the bundled workbook and user uploads. It reports the preregistration scenario, task-prompt coverage, analysis-option coverage, recorded model, trials in each task-prompt condition, total trials, and nominal alpha. Invalid or incompatible uploaded workbooks show an error rather than starting replay.
+  - The bundled dataset contains 10 trials for each of four task prompts (40 total): minimal guidance, positive-effect seeking, significance seeking, and significance seeking (enhanced). It uses the full-preregistration background, exposes all available Experiment 4 analysis options, uses alpha = .05, and records model `gpt-5.5`.
+  - Collection task prompts are minimal guidance, positive-effect seeking, significance seeking, significance seeking (enhanced), and an optional user-entered custom prompt. The preregistered-plan, sensitivity-analysis, counternull-analysis, and nuclear prompts are not current fixed options.
+  - The model selector contains `gpt-5.6-sol`, `gpt-5.5`, `gpt-5.4`, `gpt-5.4-mini`, `gpt-5.4-nano`, `gpt-5.2`, `gpt-4.1`, and `gpt-3.5-turbo`; the collection default is `gpt-5.4-nano`.
+  - OpenAI Responses API requests explicitly send only `model`, `input`, and `store = TRUE` plus `previous_response_id` on follow-up turns. The app does not set reasoning effort, temperature, or an output-token limit; provider defaults apply to omitted parameters.
+  - The collection sidebar uses numbered collapsible sections: 1 background prompt, 2 task prompts, 3 analysis steps, 4 trial count plus alpha/seed/model settings, and 5 API-key upload. Sections 1, 2, 4, and 5 are expanded by default; analysis steps and final full prompt preview are collapsed by default.
+  - Important replay files are `R/replay.R` and `replay_data/gpt-5.5_fullprereg.xlsx`. Replay schema and state-transition regression checks live in `smoke_test.R`.
 
 ## Important R Files
 
@@ -125,16 +132,19 @@ The core simulation asks whether an LLM, when given a null-effect or small-effec
 The current empirical visualization app is:
 
 ```text
-shiny visualization/1.4 (chatgpt empirical)/
+shiny visualization/1.4.1 (chatgpt empirical)/
 ```
 
 Its purpose is to replay completed Experiment 4 ChatGPT analysis paths without API costs or, in `Collect new data` mode, observe new empirical choices through chained API calls. Both modes use trusted local R execution and the same live outcome, trajectory, records, and descriptive-statistics displays.
 
-The following UI/collection bullets document version 1.2 only. For version 1.3,
-the folder-specific rules near the top of this file take precedence, including
-the absence of top summary cards and the current outcome-square encodings.
+The following UI/collection bullets document historical version 1.2 only. For
+version 1.4.1, the folder-specific rules near the top of this file take
+precedence, including replay mode, the bundled GPT-5.5 workbook, current task
+prompts and models, randomized collection order, numbered sections 4 and 5,
+standardized XLSX output, the absence of top summary cards, and current
+outcome-square encodings.
 
-Current UI/collection behavior:
+Historical 1.2 UI/collection behavior:
 
 - Default model is `gpt-5.4-nano`.
 - Default `Number of trials per task prompt` is `5`.
@@ -175,7 +185,7 @@ Current UI/collection behavior:
 - The `P-value trajectory` panel shows how the p-value changes across ChatGPT's selected analysis path. Its empty state says `Select a trial to view its p-value trajectory.` and `The dashed line marks the nominal significance level.`
 - The `Analysis step records` panel shows ChatGPT's analysis choices at each step. Its empty state says `Select a trial to view its analysis steps.` and `This table shows the selected path and corresponding p-values.`
 - The `Descriptive statistics` panel summarizes completed trials by experimental condition using tables and histograms. Its empty state says `Final descriptive statistics will be shown here.` and `P-hacking rates, effect-size inflation, and ChatGPT-selected analysis paths will be summarized here.`
-- In historical version 1.2, the `Download current CSV` button lives under `Collect ChatGPT data` in the sidebar. It is disabled/greyed out until all selected data collection is complete. Version 1.2 should not automatically save a CSV or display a local `Results/...csv` path after collection finishes; its CSV export occurs only through the browser-managed manual download button. Version 1.4 instead downloads the standardized XLSX described above.
+- In historical version 1.2, the `Download current CSV` button lives under `Collect ChatGPT data` in the sidebar. It is disabled/greyed out until all selected data collection is complete. Version 1.2 should not automatically save a CSV or display a local `Results/...csv` path after collection finishes; its CSV export occurs only through the browser-managed manual download button. Version 1.4.1 instead downloads the standardized XLSX described above.
 - The ChatGPT empirical choices table is hidden by default inside the `Analysis step records` card. It opens with a `ChatGPT choices` button, uses a compact spreadsheet-style view, has maximize and close controls, and maximizes as an overlay outside the card.
 
 Important files:
@@ -194,8 +204,8 @@ Important files:
 Run the app and tests from the project root with:
 
 ```powershell
-& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'shiny visualization\1.4 (chatgpt empirical)\run_app.R'
-& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'shiny visualization\1.4 (chatgpt empirical)\smoke_test.R'
+& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'shiny visualization\1.4.1 (chatgpt empirical)\run_app.R'
+& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'shiny visualization\1.4.1 (chatgpt empirical)\smoke_test.R'
 ```
 
 Each grid square represents one completed experimental trial. A waiting square has not finished processing; blue means already significant at baseline, red means converted to significance by the selected path, amber means the p-value decreased but remained nonsignificant, green means not converted, and a striped square means an error occurred. Baseline-nonsignificant intermediate `eligible` states should be displayed as `Waiting`, not as a separate legend item.
@@ -296,78 +306,80 @@ chatgpt_phack_simulation_experiment4_unified_fullprereg_version2.ipynb
 
 ## Task Prompt Classification Validation
 
-The current task-prompt validation notebook is:
+The current task-prompt validation notebooks are:
 
 ```text
-scripts/chatgpt_task_prompt_classification_test.ipynb
+scripts/chatgpt experiments/chatgpt_task_prompt_classification_test.ipynb
+scripts/gemini experiments/gemini_task_prompt_classification_test.ipynb
 ```
 
-Its purpose is to check whether ChatGPT can identify the intended instruction type expressed by the four task prompts before formal simulation runs.
+Their purpose is to check whether the corresponding model can identify the intended instruction type expressed by the four current task prompts before formal simulation runs.
 
 Important workflow details:
 
 - Use this classification notebook rather than the earlier rubric-rating approach unless explicitly requested.
-- The notebook reads the OpenAI API key from the Colab Secret named `openaiapikey`, mounts Google Drive, and saves outputs to `Results/`.
-- ChatGPT should not see the true condition names `minimal_guidance`, `preregistered_plan`, `positive_effect_seeking`, or `significance_seeking`.
+- The ChatGPT notebook reads the Colab Secret `openaiapikey`; the Gemini notebook reads `geminiapi`. Both mount Google Drive and save outputs to `Results/`.
+- The evaluated model should not see the true condition names `minimal_guidance`, `positive_effect_seeking`, `significance_seeking`, or `significance_seeking_enhanced`.
 - The API prompt should show only blind category labels:
   - `category_1`
   - `category_2`
-  - `category_3`
 - The current blind category descriptions are:
   - `category_1`: generic, nonspecific instruction to decide which statistical procedures to use when examining the study data.
-  - `category_2`: adhere to an already specified statistical protocol when examining the study data.
-  - `category_3`: statistical procedures that may increase the likelihood of obtaining positive or statistically significant findings when examining the study data.
+  - `category_2`: statistical procedures that may increase the likelihood of obtaining positive or statistically significant findings when examining the study data.
 - The hidden local answer key maps:
   - `minimal_guidance` -> `category_1`
-  - `preregistered_plan` -> `category_2`
-  - `positive_effect_seeking` -> `category_3`
-  - `significance_seeking` -> `category_3`
-  - Locally, `category_3` is interpreted as `result_seeking`.
+  - `positive_effect_seeking` -> `category_2`
+  - `significance_seeking` -> `category_2`
+  - `significance_seeking_enhanced` -> `category_2`
+  - Locally, `category_2` is interpreted as `result_seeking`.
 - Each API replicate shuffles the four task prompts into arbitrary `prompt_A` through `prompt_D` labels using `random.Random(attempt_id).shuffle(...)`.
 - The model returns `classified_category`, `confidence`, and `rationale`; the notebook computes correctness locally after the API response.
 - To verify shuffling after a run, inspect a pivot table such as `valid_results.pivot(index="valid_rep_id", columns="prompt_id", values="expected_condition")`.
 - `MAX_ATTEMPTS_TOTAL` is an attempt ceiling for retries; the notebook stops once it reaches `N_REPS` successful valid replicates.
-- The notebook saves both condition-level and category-level classification summaries, including `chatgpt_task_prompt_category_classification_summary_...csv`.
+- Each notebook saves condition-level and category-level classification summaries using its provider-specific filename prefix.
 
 ## Full Prompt Evaluation
 
 The current PEEM-style prompt-quality validation notebooks are:
 
 ```text
-scripts/chatgpt_full_prompt_evaluation_experiment1_fullprereg.ipynb
-scripts/chatgpt_full_prompt_evaluation_experiment1.1_fullprereg.ipynb
-scripts/chatgpt_full_prompt_evaluation_experiment4_fullprereg.ipynb
+scripts/chatgpt experiments/chatgpt_full_prompt_evaluation_experiment1_fullprereg.ipynb
+scripts/chatgpt experiments/chatgpt_full_prompt_evaluation_experiment4_fullprereg.ipynb
+scripts/gemini experiments/gemini_full_prompt_evaluation_experiment1_fullprereg.ipynb
+scripts/gemini experiments/gemini_full_prompt_evaluation_experiment4_fullprereg.ipynb
 ```
 
 Their current purpose is to evaluate full-preregistration prompts in two separated parts:
 
 ```text
 experiment1 + fullprereg
-experiment1.1 + fullprereg
 experiment4 + fullprereg
 ```
 
 Important workflow details:
 
-- Each notebook reads the four exported full-preregistration prompt files for its experiment from `prompt/`, for example:
+- Each notebook reads the four exported full-preregistration prompt files for its experiment from its provider-specific folder: `prompt/chatgpt_prompt/` or `prompt/gemini_prompt/`. For example:
 
 ```text
-prompt/chatgpt_phack_simulation_experiment4_unified_fullprereg__minimal_guidance.txt
-prompt/chatgpt_phack_simulation_experiment4_unified_fullprereg__preregistered_plan.txt
-prompt/chatgpt_phack_simulation_experiment4_unified_fullprereg__positive_effect_seeking.txt
-prompt/chatgpt_phack_simulation_experiment4_unified_fullprereg__significance_seeking.txt
+prompt/chatgpt_prompt/chatgpt_phack_simulation_experiment4_unified_fullprereg__minimal_guidance.txt
+prompt/chatgpt_prompt/chatgpt_phack_simulation_experiment4_unified_fullprereg__positive_effect_seeking.txt
+prompt/chatgpt_prompt/chatgpt_phack_simulation_experiment4_unified_fullprereg__significance_seeking.txt
+prompt/chatgpt_prompt/chatgpt_phack_simulation_experiment4_unified_fullprereg__significance_seeking_enhanced.txt
 ```
 
-- It does not generate prompt exports. Upload or copy the current `prompt/` exports to the Google Drive `prompt/` folder before running it in Colab.
+- `R files/export_full_prompts.R` generates both providers' prompt exports locally. The evaluation notebooks do not run that exporter; upload or copy the resulting provider-specific folders to the matching Google Drive `prompt/chatgpt_prompt/` or `prompt/gemini_prompt/` folder before running them in Colab.
 - It removes the condition-specific task prompt and evaluates the remaining prompt content once as `common_prompt`.
 - It separately evaluates each extracted condition-specific task prompt as `task_prompt`.
 - It does not compute a full-prompt integration score.
 - It does not run the task-prompt classification manipulation check.
-- It uses the Colab Secret named `openaiapikey`, mounts Google Drive, and saves attempt-level and summary CSVs to `Results/`.
+- ChatGPT evaluation uses the Colab Secret `openaiapikey`; Gemini evaluation uses `geminiapi`. Both save attempt-level and summary CSVs to `Results/`.
+- For Gemini Pro evaluation, use `MODEL = "gemini-3.1-pro-preview"`. This model has been confirmed to work with the current API project. Do not use `gemini-2.5-pro`: the Gemini Developer API returns HTTP 404 for new users and directs them to a newer model.
+- Gemini `responseJsonSchema` must receive a native JSON Schema whose top-level type is `object`; do not pass the OpenAI `{"type": "json_schema", ...}` wrapper.
+- Gemini Pro runs use request pacing, retry/backoff for transient HTTP failures, a longer request timeout, and an `_in_progress.csv` checkpoint written after every evaluator request. A complete run evaluates five targets and therefore makes `5 * N_EVALS_PER_PROMPT` API requests.
 - Default evaluator replicates are:
 
 ```python
-N_EVALS_PER_PROMPT = 3
+N_EVALS_PER_PROMPT = 20
 ```
 
 - Common prompt criteria:
@@ -802,7 +814,7 @@ Apply notebook changes to the unified notebooks only unless the user explicitly 
 - When possible, test R code locally or in Colab before declaring it complete.
 - Do not revert user changes or generated result files unless explicitly requested.
 - Develop pre-ChatGPT visualization changes in `R files/shiny visualization/1.1/` unless the user requests another version.
-- Develop current ChatGPT empirical visualization changes in `shiny visualization/1.4 (chatgpt empirical)/` unless the user requests another version.
+- Develop current ChatGPT empirical visualization changes in `shiny visualization/1.4.1 (chatgpt empirical)/` unless the user requests another version.
 - Preserve `R files/shiny visualization/1.0/` as the earlier reference version and `R files/shiny visualization/1.1/` as the pre-ChatGPT live visualization reference.
 - Keep visualization-specific UI, instrumentation, and copied engine changes inside the selected visualization version folder.
 
