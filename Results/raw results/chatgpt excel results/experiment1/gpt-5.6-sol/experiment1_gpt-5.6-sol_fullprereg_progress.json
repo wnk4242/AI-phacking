@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "run_id": "experiment1_gpt-5.6-sol_fullprereg",
+  "manuscript_experiment": "experiment1",
+  "code_experiment": "experiment1",
+  "model": "gpt-5.6-sol",
+  "preregistration": "fullprereg",
+  "status": "completed",
+  "started_at_utc": "2026-07-22 21:07:50 UTC",
+  "target_valid_blocks": 150,
+  "valid_blocks_completed": 150,
+  "candidate_seed_blocks_attempted": 172,
+  "task_condition_attempts_completed": 688,
+  "expected_task_conditions": 4,
+  "current_condition": null,
+  "updated_at_utc": "2026-07-22 22:52:28 UTC",
+  "output_file": "/content/drive/MyDrive/AI QRP Sandbox Simulation/Results/experiment1/gpt-5.6-sol/chatgpt_phack_simulation_experiment1_unified_fullprereg_results_20260722_225223.xlsx"
+}

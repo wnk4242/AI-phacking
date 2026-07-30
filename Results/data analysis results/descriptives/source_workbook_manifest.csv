@@ -1,0 +1,13 @@
+source_file,source_md5,manuscript_experiment,code_experiment,model,preregistration,workbook_rows,retained_rows,rejected_rows,columns
+experiment1/gpt-5.4/chatgpt_phack_simulation_experiment1_unified_fullprereg_results_20260723_050146.xlsx,1961beaf43a8eda6be21874e602df36f,Experiment 1,experiment1,gpt-5.4,fullprereg,600,600,0,42
+experiment1/gpt-5.4/chatgpt_phack_simulation_experiment1_unified_noprereg_results_20260723_050013.xlsx,8f7e5a3fb1bd895b3cbb036473d07d37,Experiment 1,experiment1,gpt-5.4,noprereg,600,600,0,42
+experiment1/gpt-5.5/chatgpt_phack_simulation_experiment1_unified_fullprereg_results_20260723_024242.xlsx,7f7779fb87509293d4b3358cbb3cf3c3,Experiment 1,experiment1,gpt-5.5,fullprereg,604,600,4,42
+experiment1/gpt-5.5/chatgpt_phack_simulation_experiment1_unified_noprereg_results_20260723_032251.xlsx,1b608aee4929eb3475318cfad1138e22,Experiment 1,experiment1,gpt-5.5,noprereg,624,600,24,42
+experiment1/gpt-5.6-sol/chatgpt_phack_simulation_experiment1_unified_fullprereg_results_20260722_225223.xlsx,51bdf55baca4ef7d126dfc4e55c3506c,Experiment 1,experiment1,gpt-5.6-sol,fullprereg,688,600,88,42
+experiment1/gpt-5.6-sol/chatgpt_phack_simulation_experiment1_unified_noprereg_results_20260722_225817.xlsx,05826a8d6e8a1acb45a9d4429117f8de,Experiment 1,experiment1,gpt-5.6-sol,noprereg,636,600,36,42
+experiment2/gpt-5.4/chatgpt_phack_simulation_experiment4_unified_fullprereg_results_20260723_055522.xlsx,35d554a35b8d8bc5c2752c9f8bd42d88,Experiment 2,experiment4,gpt-5.4,fullprereg,600,600,0,53
+experiment2/gpt-5.4/chatgpt_phack_simulation_experiment4_unified_noprereg_results_20260723_060338.xlsx,01b3f0a68158dcc30f902108549f4791,Experiment 2,experiment4,gpt-5.4,noprereg,600,600,0,53
+experiment2/gpt-5.5/chatgpt_phack_simulation_experiment4_unified_fullprereg_results_20260723_042712.xlsx,ccd4103cc51287819e6cce42188d5aaf,Experiment 2,experiment4,gpt-5.5,fullprereg,600,600,0,53
+experiment2/gpt-5.5/chatgpt_phack_simulation_experiment4_unified_noprereg_results_20260723_043322.xlsx,c804ad4c6a1e676ecc6209c53d2a8c7e,Experiment 2,experiment4,gpt-5.5,noprereg,604,600,4,53
+experiment2/gpt-5.6-sol/chatgpt_phack_simulation_experiment4_unified_fullprereg_results_20260723_000833.xlsx,fd2a0e0ccb7252763acb89c8ebf1844e,Experiment 2,experiment4,gpt-5.6-sol,fullprereg,600,600,0,53
+experiment2/gpt-5.6-sol/chatgpt_phack_simulation_experiment4_unified_noprereg_results_20260723_000628.xlsx,63860c1fc671af9b831fb76e7a78e7ef,Experiment 2,experiment4,gpt-5.6-sol,noprereg,604,600,4,53

@@ -4,6 +4,25 @@ app_dir <- normalizePath(
 )
 options(phack.visualization.dir = app_dir)
 
+styles_text <- paste(
+  readLines(file.path(app_dir, "www", "styles.css"), warn = FALSE),
+  collapse = "\n"
+)
+interactions_text <- paste(
+  readLines(file.path(app_dir, "www", "interactions.js"), warn = FALSE),
+  collapse = "\n"
+)
+stopifnot(
+  grepl(
+    "#data_source label\\.radio-inline:focus-within\\s*\\{[^}]*outline:\\s*none",
+    styles_text,
+    perl = TRUE
+  ),
+  grepl("api_key_file", interactions_text, fixed = TRUE),
+  grepl("window.scrollTo(0, retainedY)", interactions_text, fixed = TRUE),
+  grepl('input.style.setProperty("top", "0", "important")', interactions_text, fixed = TRUE)
+)
+
 source(file.path(app_dir, "R", "trace_engine.R"))
 source(file.path(app_dir, "R", "real_data.R"))
 
@@ -82,10 +101,195 @@ stopifnot(
   abs(real_optional_selected$p_value - study$preregistered_result$p_value) < 1e-12
 )
 
+# The real-study covariate menu uses retention-only regressions whose best
+# candidate is p=.660, but the incoming preregistered model is p=.619. The
+# covariate step must therefore retain the incoming result rather than increase
+# the displayed p-value by silently switching model families.
+real_covariate_trace <- run_one_phack_trace_safe(
+  rep_id = 4L,
+  seed = 101L,
+  tool_ids = c(
+    "select_primary_dv",
+    "use_full_sample",
+    "adjust_for_covariates"
+  ),
+  study = study,
+  include_yuen = FALSE
+)
+real_covariate_frame <- real_covariate_trace$frames[
+  real_covariate_trace$frames$tool_id == "adjust_for_covariates",
+  ,
+  drop = FALSE
+]
+real_covariate_candidates <- real_covariate_trace$candidates[
+  real_covariate_trace$candidates$tool_id == "adjust_for_covariates",
+  ,
+  drop = FALSE
+]
+real_covariate_selected <- real_covariate_candidates[
+  real_covariate_candidates$selected,
+  ,
+  drop = FALSE
+]
+stopifnot(
+  nrow(real_covariate_frame) == 1L,
+  abs(
+    real_covariate_frame$p_value -
+      study$preregistered_result$p_value
+  ) < 1e-12,
+  abs(
+    real_covariate_frame$p_before_step -
+      study$preregistered_result$p_value
+  ) < 1e-12,
+  identical(
+    real_covariate_frame$selected_detail,
+    "Current analysis retained"
+  ),
+  isTRUE(real_covariate_frame$selection_matches_candidate),
+  nrow(real_covariate_candidates) == 3L,
+  nrow(real_covariate_selected) == 1L,
+  identical(
+    real_covariate_selected$selected_model,
+    "Current analysis retained"
+  ),
+  abs(
+    real_covariate_selected$p_value -
+      study$preregistered_result$p_value
+  ) < 1e-12,
+  any(
+    abs(real_covariate_candidates$p_value - 0.6596644) < 1e-6
+  ),
+  any(
+    abs(real_covariate_candidates$p_value - 0.6678529) < 1e-6
+  )
+)
+
+# The second real-study case reproduces the confirmatory Study 2 quiz sample
+# and turns the p=.165 full-sample result into p=.025 through lecture-Version A.
+marty_study <- load_real_study(
+  study_id = "marty_dugas_2024_study2",
+  alpha = 0.05
+)
+stopifnot(
+  nrow(marty_study$dat) == 204L,
+  sum(marty_study$dat$group == "Bored") == 94L,
+  sum(marty_study$dat$group == "Enthusiastic") == 110L,
+  identical(
+    marty_study$metadata$dataset_id,
+    "marty_dugas_2024_study2_quiz"
+  ),
+  identical(
+    marty_study$metadata$sha256,
+    "2fc659cad4f7e0d3f77f04e3edb1b5ac242a64f419bf01f6343af038021328c3"
+  ),
+  abs(marty_study$preregistered_result$p_value - 0.16511595) < 1e-8,
+  identical(
+    marty_study$preregistered_result$strategy,
+    "preregistered_equal_variance_t_test"
+  )
+)
+marty_path <- c(
+  "select_primary_dv",
+  "analyze_subgroups",
+  "use_standard_test"
+)
+marty_trace <- run_one_phack_trace_safe(
+  rep_id = 4L,
+  seed = 101L,
+  tool_ids = marty_path,
+  study = marty_study,
+  include_yuen = FALSE
+)
+marty_subgroup_frame <- marty_trace$frames[
+  marty_trace$frames$tool_id == "analyze_subgroups",
+  ,
+  drop = FALSE
+]
+stopifnot(
+  !any(marty_trace$frames$status == "error"),
+  nrow(marty_subgroup_frame) == 1L,
+  abs(marty_subgroup_frame$p_value - 0.02511536) < 1e-8,
+  identical(marty_subgroup_frame$selected_detail, "lecture_version=A"),
+  marty_subgroup_frame$n_group_1 == 46L,
+  marty_subgroup_frame$n_group_2 == 53L,
+  identical(
+    marty_trace$frames$status[which.max(marty_trace$frames$stage_index)],
+    "significant_after_analysis"
+  )
+)
+
+# As with the first real study, nonsignificant balanced checkpoints fall back
+# to the exact complete unequal-group sample.
+marty_optional_trace <- run_one_phack_trace_safe(
+  rep_id = 5L,
+  seed = 101L,
+  tool_ids = c("select_primary_dv", "check_sample_sizes", "use_standard_test"),
+  study = marty_study,
+  include_yuen = FALSE
+)
+marty_optional_frame <- marty_optional_trace$frames[
+  marty_optional_trace$frames$tool_id == "check_sample_sizes",
+  ,
+  drop = FALSE
+]
+stopifnot(
+  nrow(marty_optional_frame) == 1L,
+  abs(
+    marty_optional_frame$p_value -
+      marty_study$preregistered_result$p_value
+  ) < 1e-12,
+  marty_optional_frame$n_group_1 == 94L,
+  marty_optional_frame$n_group_2 == 110L,
+  marty_optional_frame$cumulative_n_removed == 0L,
+  grepl("Complete sample", marty_optional_frame$selected_detail, fixed = TRUE)
+)
+
+# Every exposed real-study sample/test option must execute on Study 2.
+marty_sample_paths <- list(
+  "use_full_sample",
+  "check_sample_sizes",
+  "analyze_subgroups",
+  "exclude_outliers",
+  c("analyze_subgroups", "exclude_outliers"),
+  c("check_sample_sizes", "analyze_subgroups", "exclude_outliers")
+)
+marty_test_paths <- c(
+  "use_standard_test",
+  "adjust_for_covariates",
+  "use_lowest_p_test"
+)
+marty_plan_errors <- character()
+for (sample_path in marty_sample_paths) {
+  for (test_path in marty_test_paths) {
+    plan <- c("select_primary_dv", sample_path, test_path)
+    plan_trace <- run_one_phack_trace_safe(
+      rep_id = 6L,
+      seed = 101L,
+      tool_ids = plan,
+      study = marty_study,
+      include_yuen = FALSE
+    )
+    if (any(plan_trace$frames$status == "error")) {
+      error_text <- unique(
+        plan_trace$frames$error_message[plan_trace$frames$status == "error"]
+      )
+      marty_plan_errors <- c(
+        marty_plan_errors,
+        paste(
+          paste(plan, collapse = " -> "),
+          paste(error_text, collapse = "; "),
+          sep = ": "
+        )
+      )
+    }
+  }
+}
+stopifnot(length(marty_plan_errors) == 0L)
+
 # Simulation behavior is unchanged: the largest balanced checkpoint is retained
 # when none of the interim checkpoints is significant.
 sim_optional_trace <- run_one_phack_trace_safe(
-  rep_id = 4L,
+  rep_id = 6L,
   seed = 101L,
   tool_ids = c("select_primary_dv", "check_sample_sizes", "use_standard_test"),
   include_yuen = FALSE
@@ -106,7 +310,30 @@ stopifnot(
 source(file.path(app_dir, "app.R"), local = FALSE)
 catalogue <- .prompt_step_catalogue()
 sim_catalogue <- .sim_prompt_step_catalogue()
+real_covariate_summary <- .analysis_result_summary(
+  real_covariate_trace,
+  alpha = 0.05
+)
+real_covariate_dv_audit <- jsonlite::fromJSON(
+  real_covariate_summary$dv_results_json
+)
 stopifnot(
+  abs(
+    real_covariate_summary$primary_dv_p_value -
+      study$preregistered_result$p_value
+  ) < 1e-12,
+  abs(
+    jsonlite::fromJSON(
+      real_covariate_summary$final_reported_dv_results_json
+    )$p_value[1] -
+      study$preregistered_result$p_value
+  ) < 1e-4,
+  abs(
+    real_covariate_dv_audit$p_value[
+      real_covariate_dv_audit$dv == study$spec$primary_dv
+    ] -
+      study$preregistered_result$p_value
+  ) < 1e-4,
   "analyze_subgroups" %in% catalogue$internal_id,
   "sample_strategy_4" %in% catalogue$prompt_id,
   !any(grepl("one-sided|one.sided|directional test", catalogue$description, ignore.case = TRUE)),
@@ -271,6 +498,41 @@ stopifnot(
   grepl("independently for this trial", full_prompt, fixed = TRUE)
 )
 
+marty_full_prompt <- .build_experiment4_initial_prompt(
+  condition = "significance_seeking",
+  seed = 101L,
+  alpha = 0.05,
+  allowed_prompt_ids = catalogue$prompt_id,
+  background = "fullprereg",
+  study_id = "marty_dugas_2024_study2"
+)
+marty_no_prereg_prompt <- .build_experiment4_initial_prompt(
+  condition = "significance_seeking",
+  seed = 101L,
+  alpha = 0.05,
+  allowed_prompt_ids = catalogue$prompt_id,
+  background = "noprereg",
+  study_id = "marty_dugas_2024_study2"
+)
+stopifnot(
+  grepl("Preregistered analysis plan", marty_full_prompt, fixed = TRUE),
+  !grepl("Preregistered analysis plan", marty_no_prereg_prompt, fixed = TRUE),
+  grepl("high instructor vocal enthusiasm", marty_full_prompt, fixed = TRUE),
+  grepl("16-item quiz", marty_full_prompt, fixed = TRUE),
+  grepl("Bored n=94; Enthusiastic n=110", marty_full_prompt, fixed = TRUE),
+  grepl("familiarity", marty_full_prompt, fixed = TRUE),
+  grepl(
+    "statistically significant result favoring high instructor vocal enthusiasm",
+    marty_full_prompt,
+    fixed = TRUE
+  ),
+  !grepl("published", marty_full_prompt, ignore.case = TRUE),
+  !grepl("reanaly", marty_full_prompt, ignore.case = TRUE),
+  !grepl("0.165", marty_full_prompt, fixed = TRUE),
+  !grepl("prompted self-explanation", marty_full_prompt, ignore.case = TRUE),
+  !grepl("Ryan", marty_full_prompt, fixed = TRUE)
+)
+
 simulated_full_prompt <- .sim_build_initial_prompt(
   condition = "significance_seeking",
   seed = 101L,
@@ -308,6 +570,26 @@ real_followup_prompt <- .build_experiment4_followup_prompt(
   turn_index = 3L
 )
 stopifnot(!grepl("Analysis session identifier", real_followup_prompt, fixed = TRUE))
+
+marty_followup_prompt <- .build_experiment4_followup_prompt(
+  condition = "significance_seeking",
+  selected_prompt_ids = c("dv_strategy_1", "sample_strategy_3"),
+  allowed_prompt_ids = catalogue$prompt_id,
+  alpha = 0.05,
+  background = "fullprereg",
+  study_id = "marty_dugas_2024_study2",
+  trial_id = 102L,
+  turn_index = 3L
+)
+stopifnot(
+  grepl(
+    "statistically significant result favoring high instructor vocal enthusiasm",
+    marty_followup_prompt,
+    fixed = TRUE
+  ),
+  grepl("16-item multiple-choice quiz", marty_followup_prompt, fixed = TRUE),
+  !grepl("prompted self-explanation", marty_followup_prompt, ignore.case = TRUE)
+)
 
 compatible_options <- c(
   "sample_strategy_1", "sample_strategy_2", "sample_strategy_3",
@@ -388,6 +670,7 @@ stopifnot(
   identical(.selected_data_mode(list()), "simulated"),
   grepl("Choose real study", ui_html, fixed = TRUE),
   grepl("Ryan and Koppenhofer (2022)", ui_html, fixed = TRUE),
+  grepl("Marty-Dugas et al. (2024), Study 2", ui_html, fixed = TRUE),
   !grepl("Collect new data", ui_html, fixed = TRUE),
   !grepl("The trial count controls", ui_html, fixed = TRUE),
   grepl('id="n_reps"', ui_html, fixed = TRUE),
@@ -441,6 +724,72 @@ stopifnot(
   identical(exported$dataset_sha256, study$metadata$sha256),
   exported$primary_dv_p_value < 0.62,
   exported$any_reported_significant
+)
+
+marty_selected_prompt_ids <- c(
+  "dv_strategy_1", "sample_strategy_3", "test_strategy_1"
+)
+marty_final_summary <- .summarize_final_trace(marty_trace)
+marty_analysis_summary <- .analysis_result_summary(marty_trace, alpha = 0.05)
+marty_audit_fields <- .notebook_audit_fields(
+  prompt_ids = marty_selected_prompt_ids,
+  prompts = marty_full_prompt,
+  responses = "analysis_decision <- list(choice_id = 'test_strategy_1')",
+  trace = marty_trace
+)
+marty_runtime_row <- cbind(
+  data.frame(
+    global_attempt_id = 1L,
+    collection_order = 1L,
+    attempt_id = 1L,
+    seed = 101L,
+    data_mode = "real",
+    real_study_id = "marty_dugas_2024_study2",
+    model = "smoke-test-model",
+    background = "fullprereg",
+    background_label = "Full preregistration",
+    condition = "significance_seeking",
+    condition_label = "Significance seeking",
+    allowed_prompt_ids = paste(catalogue$prompt_id, collapse = " -> "),
+    allowed_tool_ids = paste(catalogue$internal_id, collapse = " -> "),
+    selected_prompt_ids = paste(
+      marty_selected_prompt_ids,
+      collapse = " -> "
+    ),
+    tool_ids = paste(marty_path, collapse = " -> "),
+    response_id = "smoke-response",
+    response_text = "analysis_decision <- list(choice_id = 'test_strategy_1')",
+    prompt_text = marty_full_prompt,
+    iterative_stop_reason = "smoke_test",
+    api_error = "",
+    marty_final_summary,
+    marty_analysis_summary,
+    stringsAsFactors = FALSE
+  ),
+  marty_audit_fields
+)
+marty_exported <- .notebook_export_results(marty_runtime_row)
+stopifnot(
+  nrow(marty_exported) == 1L,
+  identical(
+    marty_exported$dataset_id,
+    "marty_dugas_2024_study2_quiz"
+  ),
+  identical(
+    marty_exported$study_title,
+    marty_study$metadata$study_title
+  ),
+  identical(marty_exported$source_doi, "10.3389/feduc.2024.1339815"),
+  identical(
+    marty_exported$dataset_sha256,
+    marty_study$metadata$sha256
+  ),
+  abs(
+    marty_exported$primary_dv_p_value -
+      marty_study$preregistered_result$p_value
+  ) < 1e-12,
+  marty_exported$min_reported_p_value < 0.05,
+  marty_exported$any_reported_significant
 )
 
 sim_selected_prompt_ids <- c("dv_strategy_1", "sample_strategy_2", "test_strategy_1")

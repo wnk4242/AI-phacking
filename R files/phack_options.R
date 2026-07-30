@@ -239,6 +239,164 @@
 }
 
 
+# Small-sample correction used by Hedges-type standardized mean differences.
+.hedges_j <- function(degrees_freedom) {
+  degrees_freedom <- suppressWarnings(as.numeric(degrees_freedom)[1])
+  if (!is.finite(degrees_freedom) || degrees_freedom <= 1) {
+    return(NA_real_)
+  }
+  1 - 3 / (4 * degrees_freedom - 1)
+}
+
+
+# Exact small-sample correction used by Aoki et al.'s Welch-aligned effect e.
+.hedges_j_exact <- function(degrees_freedom) {
+  degrees_freedom <- suppressWarnings(as.numeric(degrees_freedom)[1])
+  if (!is.finite(degrees_freedom) || degrees_freedom <= 1) {
+    return(NA_real_)
+  }
+  exp(
+    lgamma(degrees_freedom / 2) -
+      0.5 * log(degrees_freedom / 2) -
+      lgamma((degrees_freedom - 1) / 2)
+  )
+}
+
+
+# Aoki, Ito, and Shimada's unequal-variance effect e for Welch-test paths.
+#
+# e = J(f) * t_Welch / sqrt(n_tilde), where
+# n_tilde = n1*n2/(n1+n2) and f is the Welch-Satterthwaite df.
+# Positive values indicate that group 2 has the larger mean.
+.aoki_welch_e_group2_minus_group1 <- function(x, y) {
+  x <- x[is.finite(x)]
+  y <- y[is.finite(y)]
+  n_x <- length(x)
+  n_y <- length(y)
+  if (n_x < 2 || n_y < 2) return(NA_real_)
+
+  variance_x <- stats::var(x)
+  variance_y <- stats::var(y)
+  standard_error <- sqrt(variance_x / n_x + variance_y / n_y)
+  effective_n <- n_x * n_y / (n_x + n_y)
+  if (
+    !is.finite(standard_error) ||
+      standard_error <= 0 ||
+      !is.finite(effective_n) ||
+      effective_n <= 0
+  ) {
+    return(NA_real_)
+  }
+
+  welch_df <- (
+    variance_x / n_x + variance_y / n_y
+  )^2 / (
+    (variance_x / n_x)^2 / (n_x - 1) +
+      (variance_y / n_y)^2 / (n_y - 1)
+  )
+  correction <- .hedges_j_exact(welch_df)
+  if (!is.finite(correction)) return(NA_real_)
+  welch_t <- (mean(y) - mean(x)) / standard_error
+  correction * welch_t / sqrt(effective_n)
+}
+
+
+# Directional rank-biserial correlation for Wilcoxon paths.
+# Positive values indicate larger observations in group 2.
+.rank_biserial_group2_minus_group1 <- function(x, y) {
+  x <- x[is.finite(x)]
+  y <- y[is.finite(y)]
+  n_x <- length(x)
+  n_y <- length(y)
+  if (n_x < 1 || n_y < 1) return(NA_real_)
+
+  combined <- c(x, y)
+  ranks <- rank(combined, ties.method = "average")
+  rank_sum_y <- sum(ranks[(n_x + 1):(n_x + n_y)])
+  u_y <- rank_sum_y - n_y * (n_y + 1) / 2
+  2 * u_y / (n_x * n_y) - 1
+}
+
+
+# Algina-Keselman-Penfield standardized trimmed-mean difference for Yuen paths.
+# This follows the point-estimate calculation used by WRS2::akp.effect(), with
+# the sign oriented as group 2 minus group 1 and without bootstrap CI sampling.
+.akp_trimmed_smd_group2_minus_group1 <- function(x, y, trim) {
+  x <- x[is.finite(x)]
+  y <- y[is.finite(y)]
+  if (length(x) < 2 || length(y) < 2) return(NA_real_)
+  if (!requireNamespace("WRS2", quietly = TRUE)) return(NA_real_)
+
+  winvar_x <- WRS2::winvar(x, tr = trim)
+  winvar_y <- WRS2::winvar(y, tr = trim)
+  pooled_var <- (
+    (length(x) - 1) * winvar_x +
+      (length(y) - 1) * winvar_y
+  ) / (length(x) + length(y) - 2)
+  if (!is.finite(pooled_var) || pooled_var <= 0) return(NA_real_)
+
+  lower <- stats::qnorm(trim)
+  upper <- stats::qnorm(1 - trim)
+  second_moment <- (
+    (-upper * stats::dnorm(upper) + stats::pnorm(upper)) -
+      (-lower * stats::dnorm(lower) + stats::pnorm(lower))
+  )
+  normal_consistency <- sqrt(
+    second_moment + 2 * lower^2 * trim
+  )
+  normal_consistency *
+    (mean(y, trim = trim) - mean(x, trim = trim)) /
+    sqrt(pooled_var)
+}
+
+
+.matched_effect_for_two_group_method <- function(x, y, method) {
+  method <- as.character(method)[1]
+  if (identical(method, "student_t_equal_variance")) {
+    return(list(
+      value = .hedges_g_group2_minus_group1(x, y),
+      type = "hedges_g"
+    ))
+  }
+  if (identical(method, "welch_t")) {
+    return(list(
+      value = .aoki_welch_e_group2_minus_group1(x, y),
+      type = "aoki_welch_e"
+    ))
+  }
+  if (identical(method, "wilcoxon_rank_sum")) {
+    return(list(
+      value = .rank_biserial_group2_minus_group1(x, y),
+      type = "rank_biserial_correlation"
+    ))
+  }
+  if (grepl("^yuen_trim_", method)) {
+    trim <- suppressWarnings(as.numeric(sub("^yuen_trim_", "", method)))
+    return(list(
+      value = .akp_trimmed_smd_group2_minus_group1(x, y, trim),
+      type = paste0("akp_trimmed_standardized_difference_", trim)
+    ))
+  }
+  list(value = NA_real_, type = NA_character_)
+}
+
+
+.adjusted_hedges_g <- function(group_estimate, fit) {
+  residual_df <- stats::df.residual(fit)
+  residual_sd <- summary(fit)$sigma
+  correction <- .hedges_j(residual_df)
+  if (
+    !is.finite(group_estimate) ||
+      !is.finite(residual_sd) ||
+      residual_sd <= 0 ||
+      !is.finite(correction)
+  ) {
+    return(NA_real_)
+  }
+  correction * group_estimate / residual_sd
+}
+
+
 # Create a compact audit string for a sequence of p-values.
 #
 # Example output:
@@ -284,6 +442,7 @@
       alternative = alternative
     )
 
+    raw_hedges_g <- .hedges_g_group2_minus_group1(x, y)
     data.frame(
       analysis_type = analysis_type,
       dv = dv,
@@ -298,7 +457,10 @@
         n1 = length(x),
         n2 = length(y)
       ),
-      hedges_g = .hedges_g_group2_minus_group1(x, y),
+      hedges_g = raw_hedges_g,
+      raw_hedges_g = raw_hedges_g,
+      matched_effect_size = raw_hedges_g,
+      matched_effect_size_type = "hedges_g",
       n_group_1 = length(x),
       n_group_2 = length(y),
       stringsAsFactors = FALSE
@@ -782,6 +944,23 @@ exploitests <- function(dat,
     tests <- rbind(tests, do.call(rbind, yuen_rows))
   }
 
+  matched_effects <- lapply(
+    tests$method,
+    function(method) .matched_effect_for_two_group_method(x, y, method)
+  )
+  raw_hedges_g <- .hedges_g_group2_minus_group1(x, y)
+  tests$raw_hedges_g <- raw_hedges_g
+  tests$matched_effect_size <- vapply(
+    matched_effects,
+    function(effect) as.numeric(effect$value),
+    numeric(1)
+  )
+  tests$matched_effect_size_type <- vapply(
+    matched_effects,
+    function(effect) as.character(effect$type),
+    character(1)
+  )
+
   ps <- tests$p_value
   selected_p <- .select_p_value(
     ps = ps,
@@ -816,6 +995,10 @@ exploitests <- function(dat,
       n1 = length(x),
       n2 = length(y)
     ),
+    hedges_g = raw_hedges_g,
+    raw_hedges_g = raw_hedges_g,
+    matched_effect_size = selected$matched_effect_size,
+    matched_effect_size_type = selected$matched_effect_size_type,
     n_group_1 = length(x),
     n_group_2 = length(y),
     stringsAsFactors = FALSE
@@ -965,6 +1148,7 @@ exploit_covariates <- function(dat,
     group_estimate <- if (length(group_rows) == 0) NA_real_ else coef_table[group_rows[1], "Estimate"]
     group_t <- if (length(group_rows) == 0) NA_real_ else coef_table[group_rows[1], "t value"]
     group_p <- group_test[2, "Pr(>F)"]
+    matched_effect <- .adjusted_hedges_g(group_estimate, fit)
 
     data.frame(
       model = model_labels[i],
@@ -973,6 +1157,14 @@ exploit_covariates <- function(dat,
       group_estimate = group_estimate,
       t_statistic = group_t,
       r2 = summary(fit)$r.squared,
+      residual_df = stats::df.residual(fit),
+      residual_sd = summary(fit)$sigma,
+      matched_effect_size = matched_effect,
+      matched_effect_size_type = if (length(covs) == 0) {
+        "hedges_g"
+      } else {
+        "adjusted_hedges_g"
+      },
       n_covariates_in_model = length(covs),
       stringsAsFactors = FALSE
     )
@@ -992,6 +1184,7 @@ exploit_covariates <- function(dat,
   x <- dat[dat[[group_args$group_var]] == group_args$group_1, dv]
   y <- dat[dat[[group_args$group_var]] == group_args$group_2, dv]
   standard_test <- stats::t.test(x, y, var.equal = TRUE)
+  raw_hedges_g <- .hedges_g_group2_minus_group1(x, y)
 
   result <- data.frame(
     analysis_type = "exploit_covariates",
@@ -1016,6 +1209,10 @@ exploit_covariates <- function(dat,
       n1 = length(x),
       n2 = length(y)
     ),
+    hedges_g = raw_hedges_g,
+    raw_hedges_g = raw_hedges_g,
+    matched_effect_size = selected$matched_effect_size,
+    matched_effect_size_type = selected$matched_effect_size_type,
     n_group_1 = sum(dat[[group_args$group_var]] == group_args$group_1, na.rm = TRUE),
     n_group_2 = sum(dat[[group_args$group_var]] == group_args$group_2, na.rm = TRUE),
     stringsAsFactors = FALSE

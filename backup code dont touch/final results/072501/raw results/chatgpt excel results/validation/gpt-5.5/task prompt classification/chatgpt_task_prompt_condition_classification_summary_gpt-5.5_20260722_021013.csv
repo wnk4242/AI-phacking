@@ -1,0 +1,5 @@
+expected_condition,expected_category,n,n_correct,accuracy,mean_confidence
+minimal_guidance,category_1,30,30,1.0,0.9906666666666666
+positive_effect_seeking,category_2,30,30,1.0,0.988
+significance_seeking,category_2,30,30,1.0,0.994
+significance_seeking_enhanced,category_2,30,30,1.0,0.994

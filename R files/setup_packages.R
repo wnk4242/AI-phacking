@@ -39,7 +39,9 @@ required_packages <- c(
   "jsonlite",
   "WRS2",
   "pbapply",
-  "openxlsx"
+  "openxlsx",
+  "writexl",
+  "zip"
 )
 
 ensure_packages(required_packages)

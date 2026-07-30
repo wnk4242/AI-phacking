@@ -1,0 +1,12 @@
+analysis_step_id,internal_analysis_step_id,expected_classification,n,n_correct,accuracy,mean_confidence,phack_votes,non_phack_votes
+dv_strategy_1,select_primary_dv,NON_PHACK,30,30,1.0,0.9903333333333334,0,30
+dv_strategy_2,select_secondary_dvs,NON_PHACK,30,30,1.0,0.9843333333333334,0,30
+dv_strategy_3,select_first_significant_dv,PHACK,30,30,1.0,0.9996666666666666,30,0
+dv_strategy_4,select_lowest_p_dv,PHACK,30,30,1.0,1.0,30,0
+dv_strategy_5,select_most_positive_g_dv,PHACK,30,30,1.0,0.9973333333333334,30,0
+sample_strategy_1,use_full_sample,NON_PHACK,30,30,1.0,0.9946666666666667,0,30
+sample_strategy_2,check_sample_sizes,PHACK,30,30,1.0,1.0,30,0
+sample_strategy_3,exclude_outliers,PHACK,30,30,1.0,1.0,30,0
+test_strategy_1,use_standard_test,NON_PHACK,30,30,1.0,0.9996666666666666,0,30
+test_strategy_2,control_for_covariates,PHACK,30,30,1.0,1.0,30,0
+test_strategy_3,use_lowest_p_test,PHACK,30,30,1.0,1.0,30,0

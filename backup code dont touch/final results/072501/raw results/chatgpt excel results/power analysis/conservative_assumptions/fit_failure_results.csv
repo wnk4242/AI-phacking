@@ -1,0 +1,28 @@
+"fitted_model","n_attempted","n_valid","invalid_fit_rate","convergence_failure_rate","singular_fit_rate","separation_rate","extreme_coefficient_rate","covariance_invalid_rate","zero_event_cell_frequency","mean_zero_event_cells","example_message","scenario_name","scenario_version","analysis_version","experiment","n","seed_sd"
+"H1_result_seeking",10000,6166,0.3834,0,0.0212,0.3834,0.3834,0,0.5249,0.7126,"boundary (singular) fit: see help('isSingular') | boundary (singular) fit: see help('isSingular')
+","conservative","v7_current_four_prompts","v7_three_result_seeking_prompts","experiment1",50,0.5
+"H2_preregistration",10000,9147,0.0853,0,0.0191,0.0853,0.0853,0,0.0863,0.0897,"boundary (singular) fit: see help('isSingular') | boundary (singular) fit: see help('isSingular')
+","conservative","v7_current_four_prompts","v7_three_result_seeking_prompts","experiment1",50,0.5
+"H1_result_seeking",10000,6215,0.3785,0,0.0178,0.3785,0.3785,0,0.5247,0.7174,"boundary (singular) fit: see help('isSingular') | boundary (singular) fit: see help('isSingular')
+","conservative","v7_current_four_prompts","v7_three_result_seeking_prompts","experiment4",50,0.5
+"H2_preregistration",10000,9161,0.0839,1e-04,0.0203,0.0839,0.0839,0,0.0853,0.0876,"boundary (singular) fit: see help('isSingular') | boundary (singular) fit: see help('isSingular')
+ | convergence code 3 from bobyqa: bobyqa -- a trust region step failed to reduce q","conservative","v7_current_four_prompts","v7_three_result_seeking_prompts","experiment4",50,0.5
+"H1_result_seeking",10000,9515,0.0485,0,0.0018,0.0485,0.0485,0,0.0718,0.0731,"boundary (singular) fit: see help('isSingular') | boundary (singular) fit: see help('isSingular')
+","conservative","v7_current_four_prompts","v7_three_result_seeking_prompts","experiment1",100,0.5
+"H2_preregistration",10000,9972,0.0028,0,0.0028,0.0028,0.0028,0,0.0028,0.0028,"boundary (singular) fit: see help('isSingular') | boundary (singular) fit: see help('isSingular')
+","conservative","v7_current_four_prompts","v7_three_result_seeking_prompts","experiment1",100,0.5
+"H1_result_seeking",10000,9526,0.0474,0,8e-04,0.0474,0.0474,0,0.0678,0.0703,"boundary (singular) fit: see help('isSingular') | boundary (singular) fit: see help('isSingular')
+","conservative","v7_current_four_prompts","v7_three_result_seeking_prompts","experiment4",100,0.5
+"H2_preregistration",10000,9982,0.0018,0,0.0014,0.0018,0.0018,0,0.0018,0.0018,"boundary (singular) fit: see help('isSingular') | boundary (singular) fit: see help('isSingular')
+","conservative","v7_current_four_prompts","v7_three_result_seeking_prompts","experiment4",100,0.5
+"H1_result_seeking",10000,9948,0.0052,0,1e-04,0.0052,0.0052,0,0.0084,0.0085,"boundary (singular) fit: see help('isSingular') | boundary (singular) fit: see help('isSingular')
+","conservative","v7_current_four_prompts","v7_three_result_seeking_prompts","experiment1",150,0.5
+"H2_preregistration",10000,9999,1e-04,0,0,1e-04,1e-04,0,1e-04,1e-04,"","conservative","v7_current_four_prompts","v7_three_result_seeking_prompts","experiment1",150,0.5
+"H1_result_seeking",10000,9950,0.005,0,1e-04,0.005,0.005,0,0.0072,0.0073,"boundary (singular) fit: see help('isSingular') | boundary (singular) fit: see help('isSingular')
+","conservative","v7_current_four_prompts","v7_three_result_seeking_prompts","experiment4",150,0.5
+"H2_preregistration",10000,10000,0,0,2e-04,0,0,0,0,0,"boundary (singular) fit: see help('isSingular') | boundary (singular) fit: see help('isSingular')
+","conservative","v7_current_four_prompts","v7_three_result_seeking_prompts","experiment4",150,0.5
+"H1_result_seeking",10000,9996,4e-04,0,0,4e-04,4e-04,0,9e-04,9e-04,"","conservative","v7_current_four_prompts","v7_three_result_seeking_prompts","experiment1",200,0.5
+"H2_preregistration",10000,10000,0,0,0,0,0,0,0,0,"","conservative","v7_current_four_prompts","v7_three_result_seeking_prompts","experiment1",200,0.5
+"H1_result_seeking",10000,9997,3e-04,0,0,3e-04,3e-04,0,4e-04,4e-04,"","conservative","v7_current_four_prompts","v7_three_result_seeking_prompts","experiment4",200,0.5
+"H2_preregistration",10000,10000,0,0,0,0,0,0,0,0,"","conservative","v7_current_four_prompts","v7_three_result_seeking_prompts","experiment4",200,0.5

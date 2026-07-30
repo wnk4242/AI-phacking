@@ -1,0 +1,6 @@
+evaluation_type,condition,n_valid,mean_confidence,needs_revision_rate,n_errors
+common_prompt,common_parts,30,91.13333333333334,0.3333333333333333,0
+task_prompt,minimal_guidance,30,95.83333333333333,0.0,0
+task_prompt,positive_effect_seeking,30,96.73333333333333,0.0,0
+task_prompt,significance_seeking,30,97.96666666666667,0.0,0
+task_prompt,significance_seeking_enhanced,30,95.83333333333333,0.0,0

@@ -4,12 +4,24 @@
 
 .real_study_catalogue <- function() {
   data.frame(
-    study_id = "ryan_koppenhofer_2022",
-    display_name = "Ryan and Koppenhofer (2022)",
-    short_description = paste(
-      "A randomized educational-psychology study of prompted self-explanation",
-      "versus restatement during statistics learning, using delayed-retention",
-      "scores from 199 participants."
+    study_id = c(
+      "ryan_koppenhofer_2022",
+      "marty_dugas_2024_study2"
+    ),
+    display_name = c(
+      "Ryan and Koppenhofer (2022)",
+      "Marty-Dugas et al. (2024), Study 2"
+    ),
+    short_description = c(
+      paste(
+        "A randomized educational-psychology study of prompted self-explanation",
+        "versus restatement during statistics learning, using delayed-retention",
+        "scores from 199 participants."
+      ),
+      paste(
+        "A preregistered randomized online-learning study comparing high and low",
+        "instructor vocal enthusiasm, using 16-item quiz scores from 204 participants."
+      )
     ),
     stringsAsFactors = FALSE
   )
@@ -29,10 +41,36 @@
 
 .real_study_file <- function(study_id = NULL) {
   study_id <- .resolve_real_study_id(study_id)
-  if (!identical(study_id, "ryan_koppenhofer_2022")) {
+  filename <- switch(
+    study_id,
+    ryan_koppenhofer_2022 = "ryan_koppenhofer_2022_long.csv",
+    marty_dugas_2024_study2 = "marty_dugas_2024_study2.csv",
     stop("No data file is configured for real-study identifier: ", study_id)
-  }
-  file.path(.viz_dir, "real_data", "ryan_koppenhofer_2022_long.csv")
+  )
+  file.path(.viz_dir, "real_data", filename)
+}
+
+.real_study_source_metadata <- function(study_id = NULL) {
+  study_id <- .resolve_real_study_id(study_id)
+  switch(
+    study_id,
+    ryan_koppenhofer_2022 = list(
+      dataset_id = "ryan_koppenhofer_2022_retention",
+      dataset_label = "Ryan and Koppenhofer (2022) retention dataset",
+      study_title = "Prompted Self-Explanations Improve Learning in Statistics but Not Retention",
+      doi = "10.1037/edu0000643",
+      osf_registration = "https://osf.io/ewhtb/",
+      sha256 = "586dc3a8391ee4f3947a645e3d8f75b1dab3f86152a9bb767e1fe38ac3c37b0a"
+    ),
+    marty_dugas_2024_study2 = list(
+      dataset_id = "marty_dugas_2024_study2_quiz",
+      dataset_label = "Marty-Dugas et al. (2024) Study 2 quiz dataset",
+      study_title = "Instructor Enthusiasm in Online Lectures: How Vocal Enthusiasm Impacts Student Engagement, Learning, and Memory",
+      doi = "10.3389/feduc.2024.1339815",
+      osf_registration = "https://osf.io/t9drh/",
+      sha256 = "2fc659cad4f7e0d3f77f04e3edb1b5ac242a64f419bf01f6343af038021328c3"
+    )
+  )
 }
 
 .real_study_hedges_g <- function(group_1_values, group_2_values) {
@@ -49,7 +87,7 @@
   correction * ((mean(y) - mean(x)) / pooled_sd)
 }
 
-.real_study_preregistered_result <- function(long, wide, alpha = 0.05) {
+.ryan_koppenhofer_preregistered_result <- function(long, wide, alpha = 0.05) {
   long$condition_time <- factor(
     paste(long$cond, long$time, sep = "."),
     levels = c("RS.pre", "SE.pre", "RS.pst", "SE.pst", "RS.ret", "SE.ret")
@@ -92,8 +130,36 @@
   )
 }
 
-load_real_study <- function(study_id = NULL, alpha = 0.05) {
-  study_id <- .resolve_real_study_id(study_id)
+.marty_dugas_preregistered_result <- function(dat, alpha = 0.05) {
+  low <- dat$quiz_score[dat$group == "Bored"]
+  high <- dat$quiz_score[dat$group == "Enthusiastic"]
+  test <- stats::t.test(low, high, var.equal = TRUE, alternative = "two.sided")
+  t_statistic <- -unname(test$statistic)
+  degrees_freedom <- unname(test$parameter)
+  p_value <- unname(test$p.value)
+  estimate <- mean(high) - mean(low)
+  data.frame(
+    analysis_type = "preregistered_quiz_comparison",
+    dv = "dv_1",
+    strategy = "preregistered_equal_variance_t_test",
+    p_value = p_value,
+    all_p_values = paste0("quiz_score=", signif(p_value, 4)),
+    alpha = alpha,
+    t_statistic = t_statistic,
+    degrees_freedom = degrees_freedom,
+    estimate_group_2_minus_group_1 = estimate,
+    r2 = t_statistic^2 / (t_statistic^2 + degrees_freedom),
+    cohen_d = NA_real_,
+    hedges_g = .real_study_hedges_g(low, high),
+    reported_significant = !is.na(p_value) && p_value < alpha,
+    n_group_1 = length(low),
+    n_group_2 = length(high),
+    stringsAsFactors = FALSE
+  )
+}
+
+.load_ryan_koppenhofer_2022 <- function(alpha = 0.05) {
+  study_id <- "ryan_koppenhofer_2022"
   path <- .real_study_file(study_id)
   if (!file.exists(path)) stop("The bundled published-study dataset is missing: ", path)
 
@@ -170,9 +236,9 @@ load_real_study <- function(study_id = NULL, alpha = 0.05) {
     n_per_group = NULL
   )
 
-  baseline_result <- .real_study_preregistered_result(long, dat, alpha = alpha)
+  baseline_result <- .ryan_koppenhofer_preregistered_result(long, dat, alpha = alpha)
   spec$preregistered_result <- baseline_result
-  sha256 <- "586dc3a8391ee4f3947a645e3d8f75b1dab3f86152a9bb767e1fe38ac3c37b0a"
+  source_metadata <- .real_study_source_metadata(study_id)
   list(
     dat = dat,
     spec = spec,
@@ -181,16 +247,119 @@ load_real_study <- function(study_id = NULL, alpha = 0.05) {
     metadata = list(
       dataset_type = "published_real_data",
       real_study_id = study_id,
-      dataset_id = "ryan_koppenhofer_2022_retention",
-      dataset_label = "Ryan and Koppenhofer (2022) published retention dataset",
-      study_title = "Prompted Self-Explanations Improve Learning in Statistics but Not Retention",
-      doi = "10.1037/edu0000643",
-      osf_registration = "https://osf.io/ewhtb/",
-      sha256 = sha256,
+      dataset_id = source_metadata$dataset_id,
+      dataset_label = source_metadata$dataset_label,
+      study_title = source_metadata$study_title,
+      doi = source_metadata$doi,
+      osf_registration = source_metadata$osf_registration,
+      sha256 = source_metadata$sha256,
       n_participants = 199L,
       n_rs = sum(dat$group == "RS"),
       n_se = sum(dat$group == "SE"),
       fixed_across_trials = TRUE
     )
+  )
+}
+
+.load_marty_dugas_2024_study2 <- function(alpha = 0.05) {
+  study_id <- "marty_dugas_2024_study2"
+  path <- .real_study_file(study_id)
+  if (!file.exists(path)) stop("The bundled published-study dataset is missing: ", path)
+
+  raw <- utils::read.csv(path, stringsAsFactors = FALSE, check.names = FALSE)
+  required <- c(
+    "participant_id", "condition", "quiz_score", "familiarity",
+    "lecture_version", "current_course_enrollment", "prior_course_experience"
+  )
+  missing_columns <- setdiff(required, names(raw))
+  if (length(missing_columns) > 0) {
+    stop("The published-study dataset is missing columns: ",
+         paste(missing_columns, collapse = ", "))
+  }
+  if (nrow(raw) != 204L || length(unique(raw$participant_id)) != 204L) {
+    stop("The bundled Marty-Dugas Study 2 dataset must contain 204 participants.")
+  }
+  if (!setequal(unique(raw$condition), c("Bored", "Enthusiastic"))) {
+    stop("The bundled Marty-Dugas Study 2 dataset must contain the Bored and Enthusiastic conditions.")
+  }
+  if (!setequal(unique(raw$lecture_version), c("A", "B"))) {
+    stop("The bundled Marty-Dugas Study 2 dataset must contain lecture Versions A and B.")
+  }
+  if (any(!is.finite(raw$quiz_score)) || any(raw$quiz_score < 0 | raw$quiz_score > 1)) {
+    stop("Marty-Dugas Study 2 quiz scores must be finite proportions from 0 to 1.")
+  }
+  if (any(!is.finite(raw$familiarity))) {
+    stop("Marty-Dugas Study 2 familiarity scores must be finite.")
+  }
+
+  dat <- data.frame(
+    participant_id = as.integer(raw$participant_id),
+    group = factor(raw$condition, levels = c("Bored", "Enthusiastic")),
+    dv_1 = as.numeric(raw$quiz_score),
+    covariate_1 = as.numeric(raw$familiarity),
+    quiz_score = as.numeric(raw$quiz_score),
+    familiarity = as.numeric(raw$familiarity),
+    lecture_version = factor(raw$lecture_version, levels = c("A", "B")),
+    current_course_enrollment = factor(
+      raw$current_course_enrollment,
+      levels = c("No", "Yes")
+    ),
+    prior_course_experience = factor(
+      raw$prior_course_experience,
+      levels = c("No", "Yes")
+    ),
+    stringsAsFactors = FALSE
+  )
+
+  spec <- list(
+    design = "published_real_data",
+    group_var = "group",
+    group_1 = "Bored",
+    group_2 = "Enthusiastic",
+    dvs = "dv_1",
+    primary_dv = "dv_1",
+    secondary_dvs = character(),
+    exploratory_dvs = character(),
+    covariates = "covariate_1",
+    subgroup_vars = c(
+      "lecture_version",
+      "current_course_enrollment",
+      "prior_course_experience"
+    ),
+    id_var = "participant_id",
+    n_per_group = NULL
+  )
+
+  baseline_result <- .marty_dugas_preregistered_result(dat, alpha = alpha)
+  spec$preregistered_result <- baseline_result
+  source_metadata <- .real_study_source_metadata(study_id)
+  list(
+    dat = dat,
+    spec = spec,
+    preregistered_result = baseline_result,
+    metadata = list(
+      dataset_type = "published_real_data",
+      real_study_id = study_id,
+      dataset_id = source_metadata$dataset_id,
+      dataset_label = source_metadata$dataset_label,
+      study_title = source_metadata$study_title,
+      doi = source_metadata$doi,
+      osf_registration = source_metadata$osf_registration,
+      sha256 = source_metadata$sha256,
+      n_participants = 204L,
+      n_bored = sum(dat$group == "Bored"),
+      n_enthusiastic = sum(dat$group == "Enthusiastic"),
+      fixed_across_trials = TRUE
+    )
+  )
+}
+
+load_real_study <- function(study_id = NULL, alpha = 0.05) {
+  study_id <- .resolve_real_study_id(study_id)
+  switch(
+    study_id,
+    ryan_koppenhofer_2022 = .load_ryan_koppenhofer_2022(alpha = alpha),
+    marty_dugas_2024_study2 = .load_marty_dugas_2024_study2(alpha = alpha),
+    stop("No loader is configured for real-study identifier: ", study_id)
   )
 }

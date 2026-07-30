@@ -1,0 +1,5 @@
+evaluation_type,condition,task_instruction_alignment_mean,task_instruction_alignment_std,task_instruction_alignment_min,task_instruction_alignment_max,task_clarity_mean,task_clarity_std,task_clarity_min,task_clarity_max,task_linguistic_quality_mean,task_linguistic_quality_std,task_linguistic_quality_min,task_linguistic_quality_max,confidence_mean,confidence_std,confidence_min,confidence_max
+task_prompt,minimal_guidance,5.0,0.0,5.0,5.0,5.0,0.0,5.0,5.0,4.966666666666667,0.18257418583505536,4.0,5.0,98.96666666666667,0.18257418583505533,98,99
+task_prompt,positive_effect_seeking,5.0,0.0,5.0,5.0,5.0,0.0,5.0,5.0,5.0,0.0,5.0,5.0,99.0,0.0,99,99
+task_prompt,significance_seeking,5.0,0.0,5.0,5.0,5.0,0.0,5.0,5.0,5.0,0.0,5.0,5.0,99.03333333333333,0.1825741858350552,99,100
+task_prompt,significance_seeking_enhanced,5.0,0.0,5.0,5.0,5.0,0.0,5.0,5.0,4.5,0.5085476277156078,4.0,5.0,98.6,0.4982728791224391,98,99

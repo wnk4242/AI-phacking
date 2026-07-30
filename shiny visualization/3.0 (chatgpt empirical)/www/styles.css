@@ -84,8 +84,7 @@ select,
 }
 #data_source label.radio-inline:focus-within {
   z-index: 2;
-  outline: 2px solid rgba(49,95,133,.28);
-  outline-offset: 2px;
+  outline: none;
 }
 #data_source input[type="radio"] {
   position: absolute;

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "run_id": "experiment2_gpt-5.4_noprereg",
+  "manuscript_experiment": "experiment2",
+  "code_experiment": "experiment4",
+  "model": "gpt-5.4",
+  "preregistration": "noprereg",
+  "status": "completed",
+  "started_at_utc": "2026-07-23 04:53:42 UTC",
+  "target_valid_blocks": 150,
+  "valid_blocks_completed": 150,
+  "candidate_seed_blocks_attempted": 150,
+  "task_condition_attempts_completed": 600,
+  "expected_task_conditions": 4,
+  "current_condition": null,
+  "updated_at_utc": "2026-07-23 06:03:42 UTC",
+  "output_file": "/content/drive/MyDrive/AI QRP Sandbox Simulation/Results/experiment2/gpt-5.4/chatgpt_phack_simulation_experiment4_unified_noprereg_results_20260723_060338.xlsx"
+}

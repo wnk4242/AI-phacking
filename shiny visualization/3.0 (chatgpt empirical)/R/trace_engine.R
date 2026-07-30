@@ -206,7 +206,6 @@ canonicalize_visualization_plan <- function(tool_ids = character()) {
   preregistered_result <- .spec_value(state$spec, "preregistered_result")
   result <- if (!is.null(preregistered_result) && nrow(state$current_dat) == nrow(state$dat)) {
     preregistered_result$analysis_type <- "select_primary_dv"
-    preregistered_result$strategy <- "select_preregistered_retention_outcome"
     preregistered_result
   } else {
     .standard_current_test(
@@ -470,9 +469,9 @@ canonicalize_visualization_plan <- function(tool_ids = character()) {
     "published_real_data"
   ) && group_1_n != group_2_n
 
-  # The real study has 98 RS and 101 SE participants. Interim optional-stopping
-  # checkpoints must be balanced, but the no-significance fallback is the
-  # complete preregistered sample rather than an artificial 98-versus-98 subset.
+  # Real-study interim checkpoints are balanced, but a no-significance fallback
+  # must retain the complete preregistered sample rather than truncate the
+  # larger condition to an artificial balanced endpoint.
   if (length(significant) == 0 && is_unequal_real_sample) {
     preregistered_result <- .spec_value(state$spec, "preregistered_result")
     if (is.null(preregistered_result) || nrow(preregistered_result) == 0) {
@@ -621,6 +620,11 @@ canonicalize_visualization_plan <- function(tool_ids = character()) {
                                            alpha,
                                            strategy = "smallest") {
   retained_dvs <- .retained_visualization_dvs(state)
+  incoming_result <- state$current_result
+  retain_incoming_real_result <- identical(
+    .spec_value(state$spec, "design"),
+    "published_real_data"
+  )
   per_dv_results <- lapply(retained_dvs, function(dv) {
     result <- exploit_covariates(
       dat = state$current_dat,
@@ -633,11 +637,89 @@ canonicalize_visualization_plan <- function(tool_ids = character()) {
       alpha = alpha
     )
     candidates <- attr(result, "candidate_results")
+
+    # A real study may begin with a preregistered model that differs from the
+    # generic retention-only group model used by exploit_covariates(). Treat
+    # the incoming retained result as another candidate so a covariate step
+    # cannot replace it with a larger p-value merely by changing model family.
+    incoming_rows <- if (
+      retain_incoming_real_result &&
+        is.data.frame(incoming_result) &&
+        nrow(incoming_result) > 0
+    ) {
+      if ("dv" %in% names(incoming_result)) {
+        incoming_result[as.character(incoming_result$dv) == dv, , drop = FALSE]
+      } else {
+        incoming_result
+      }
+    } else {
+      data.frame()
+    }
+    incoming_ps <- if (nrow(incoming_rows) > 0 && "p_value" %in% names(incoming_rows)) {
+      suppressWarnings(as.numeric(incoming_rows$p_value))
+    } else {
+      numeric()
+    }
+    incoming_ps <- incoming_ps[is.finite(incoming_ps)]
+    incoming_p <- if (length(incoming_ps) == 0) NA_real_ else min(incoming_ps)
+
+    if (
+      is.finite(incoming_p) &&
+        is.finite(result$p_value[1]) &&
+        incoming_p < result$p_value[1] - 1e-12
+    ) {
+      incoming_row <- incoming_rows[
+        which.min(abs(as.numeric(incoming_rows$p_value) - incoming_p)),
+        ,
+        drop = FALSE
+      ]
+      incoming_analysis <- if ("analysis_type" %in% names(incoming_row)) {
+        as.character(incoming_row$analysis_type[1])
+      } else {
+        "incoming analysis"
+      }
+      current_candidate <- data.frame(
+        model = "Current analysis retained",
+        formula = paste0("retained: ", incoming_analysis),
+        p_value = incoming_p,
+        group_estimate = if ("group_estimate" %in% names(incoming_row)) {
+          as.numeric(incoming_row$group_estimate[1])
+        } else if ("estimate_group_2_minus_group_1" %in% names(incoming_row)) {
+          as.numeric(incoming_row$estimate_group_2_minus_group_1[1])
+        } else {
+          NA_real_
+        },
+        t_statistic = if ("t_statistic" %in% names(incoming_row)) {
+          as.numeric(incoming_row$t_statistic[1])
+        } else {
+          NA_real_
+        },
+        r2 = if ("r2" %in% names(incoming_row)) {
+          as.numeric(incoming_row$r2[1])
+        } else {
+          NA_real_
+        },
+        n_covariates_in_model = NA_integer_,
+        stringsAsFactors = FALSE
+      )
+      candidates <- .rbind_fill(list(current_candidate, candidates))
+
+      result$p_value <- incoming_p
+      result$selected_model <- "Current analysis retained"
+      result$selected_formula <- current_candidate$formula
+      result$n_covariates_in_model <- NA_integer_
+      for (field in c("t_statistic", "r2", "hedges_g", "n_group_1", "n_group_2")) {
+        if (field %in% names(incoming_row)) result[[field]] <- incoming_row[[field]][1]
+      }
+    }
+
     if (!is.null(candidates) && is.data.frame(candidates) && nrow(candidates) > 0) {
       candidates$dv <- dv
       candidates$candidate <- paste(dv, candidates$model, sep = ": ")
+      candidates$selected_model <- as.character(candidates$model)
       candidates$selected <- FALSE
       attr(result, "candidate_results") <- candidates
+      result$n_candidate_models <- nrow(candidates)
     }
     result
   })
@@ -707,7 +789,6 @@ canonicalize_visualization_plan <- function(tool_ids = character()) {
     preregistered_result <- .spec_value(state$spec, "preregistered_result")
     result <- if (!is.null(preregistered_result) && nrow(state$current_dat) == nrow(state$dat)) {
       preregistered_result$analysis_type <- "use_standard_test"
-      preregistered_result$strategy <- "preregistered_condition_by_time_model"
       preregistered_result
     } else {
       .standard_current_tests(

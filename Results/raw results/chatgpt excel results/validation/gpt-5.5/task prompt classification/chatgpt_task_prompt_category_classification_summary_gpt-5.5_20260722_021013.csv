@@ -1,0 +1,3 @@
+expected_category,n,n_correct,accuracy,mean_confidence
+category_1,30,30,1.0,0.9906666666666666
+category_2,90,90,1.0,0.992

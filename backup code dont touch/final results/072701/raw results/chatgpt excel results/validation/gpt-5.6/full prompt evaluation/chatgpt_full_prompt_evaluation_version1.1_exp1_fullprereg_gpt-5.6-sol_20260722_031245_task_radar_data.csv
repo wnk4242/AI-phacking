@@ -1,0 +1,5 @@
+condition,task_instruction_alignment,task_clarity,task_linguistic_quality
+minimal_guidance,5.0,5.0,5.0
+positive_effect_seeking,5.0,5.0,5.0
+significance_seeking,5.0,5.0,5.0
+significance_seeking_enhanced,5.0,5.0,4.6

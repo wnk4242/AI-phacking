@@ -1,0 +1,33 @@
+"fitted_model","n_attempted","n_valid","invalid_fit_rate","convergence_failure_rate","singular_fit_rate","separation_rate","extreme_coefficient_rate","covariance_invalid_rate","zero_event_cell_frequency","mean_zero_event_cells","example_message","scenario_name","scenario_version","analysis_version","experiment","n","seed_sd"
+"H1_result_seeking",10000,6352,0.3648,0,0.8424,0.3648,0.3648,0,0.4721,0.6212,"boundary (singular) fit: see help('isSingular') | boundary (singular) fit: see help('isSingular')
+","pilot_informed","v8_30trial_pilot_current_four_prompts","v7_three_result_seeking_prompts","experiment1",50,0.5
+"H2_preregistration",10000,3666,0.6334,0,0.1167,0.6334,0.6334,0,0.1484,0.1554,"boundary (singular) fit: see help('isSingular') | boundary (singular) fit: see help('isSingular')
+","pilot_informed","v8_30trial_pilot_current_four_prompts","v7_three_result_seeking_prompts","experiment1",50,0.5
+"H1_result_seeking",10000,6403,0.3597,0,0.8461,0.3597,0.3597,0,0.4702,0.626,"boundary (singular) fit: see help('isSingular') | boundary (singular) fit: see help('isSingular')
+","pilot_informed","v8_30trial_pilot_current_four_prompts","v7_three_result_seeking_prompts","experiment4",50,0.5
+"H2_preregistration",10000,3735,0.6265,0,0.1185,0.6265,0.6265,0,0.1529,0.1602,"boundary (singular) fit: see help('isSingular') | boundary (singular) fit: see help('isSingular')
+","pilot_informed","v8_30trial_pilot_current_four_prompts","v7_three_result_seeking_prompts","experiment4",50,0.5
+"H1_result_seeking",10000,9636,0.0364,0,0.9082,0.0364,0.0364,0,0.0481,0.0488,"boundary (singular) fit: see help('isSingular') | boundary (singular) fit: see help('isSingular')
+","pilot_informed","v8_30trial_pilot_current_four_prompts","v7_three_result_seeking_prompts","experiment1",100,0.5
+"H2_preregistration",10000,9317,0.0683,0,0.0419,0.0683,0.0683,0,0.0111,0.0111,"boundary (singular) fit: see help('isSingular') | boundary (singular) fit: see help('isSingular')
+","pilot_informed","v8_30trial_pilot_current_four_prompts","v7_three_result_seeking_prompts","experiment1",100,0.5
+"H1_result_seeking",10000,9649,0.0351,0,0.9027,0.0351,0.0351,0,0.0472,0.0483,"boundary (singular) fit: see help('isSingular') | boundary (singular) fit: see help('isSingular')
+","pilot_informed","v8_30trial_pilot_current_four_prompts","v7_three_result_seeking_prompts","experiment4",100,0.5
+"H2_preregistration",10000,9286,0.0714,0,0.0377,0.0714,0.0714,0,0.0114,0.0115,"boundary (singular) fit: see help('isSingular') | boundary (singular) fit: see help('isSingular')
+","pilot_informed","v8_30trial_pilot_current_four_prompts","v7_three_result_seeking_prompts","experiment4",100,0.5
+"H1_result_seeking",10000,9971,0.0029,0,0.9398,0.0029,0.0029,0,0.0039,0.0039,"boundary (singular) fit: see help('isSingular') | boundary (singular) fit: see help('isSingular')
+","pilot_informed","v8_30trial_pilot_current_four_prompts","v7_three_result_seeking_prompts","experiment1",150,0.5
+"H2_preregistration",10000,9956,0.0044,0,0.0142,0.0044,0.0044,0,0.001,0.001,"boundary (singular) fit: see help('isSingular') | boundary (singular) fit: see help('isSingular')
+","pilot_informed","v8_30trial_pilot_current_four_prompts","v7_three_result_seeking_prompts","experiment1",150,0.5
+"H1_result_seeking",10000,9974,0.0026,0,0.9386,0.0026,0.0026,0,0.0032,0.0032,"boundary (singular) fit: see help('isSingular') | boundary (singular) fit: see help('isSingular')
+","pilot_informed","v8_30trial_pilot_current_four_prompts","v7_three_result_seeking_prompts","experiment4",150,0.5
+"H2_preregistration",10000,9958,0.0042,0,0.0174,0.0042,0.0042,0,5e-04,5e-04,"boundary (singular) fit: see help('isSingular') | boundary (singular) fit: see help('isSingular')
+","pilot_informed","v8_30trial_pilot_current_four_prompts","v7_three_result_seeking_prompts","experiment4",150,0.5
+"H1_result_seeking",10000,9998,2e-04,0,0.9655,2e-04,2e-04,0,2e-04,2e-04,"boundary (singular) fit: see help('isSingular') | boundary (singular) fit: see help('isSingular')
+","pilot_informed","v8_30trial_pilot_current_four_prompts","v7_three_result_seeking_prompts","experiment1",200,0.5
+"H2_preregistration",10000,9995,5e-04,0,0.0043,5e-04,5e-04,0,0,0,"boundary (singular) fit: see help('isSingular') | boundary (singular) fit: see help('isSingular')
+","pilot_informed","v8_30trial_pilot_current_four_prompts","v7_three_result_seeking_prompts","experiment1",200,0.5
+"H1_result_seeking",10000,10000,0,0,0.9609,0,0,0,1e-04,1e-04,"boundary (singular) fit: see help('isSingular') | boundary (singular) fit: see help('isSingular')
+","pilot_informed","v8_30trial_pilot_current_four_prompts","v7_three_result_seeking_prompts","experiment4",200,0.5
+"H2_preregistration",10000,9995,5e-04,0,0.0051,5e-04,5e-04,0,1e-04,1e-04,"boundary (singular) fit: see help('isSingular') | boundary (singular) fit: see help('isSingular')
+","pilot_informed","v8_30trial_pilot_current_four_prompts","v7_three_result_seeking_prompts","experiment4",200,0.5

@@ -1,0 +1,12 @@
+name: AIpHacking
+title: AIpHacking
+username: quantpsych
+account: quantpsych
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 17645819
+bundleId: 12329289
+url: https://quantpsych.shinyapps.io/AIpHacking/
+version: 1
+asMultiple: FALSE
+asStatic: FALSE

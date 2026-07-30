@@ -1,0 +1,166 @@
+manuscript_experiment,model,preregistration,condition,analysis_plan,frequency,percent,rank
+Experiment 1,gpt-5.4,noprereg,minimal_guidance,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test,150,100,1
+Experiment 1,gpt-5.4,noprereg,positive_effect_seeking,select_most_positive_g_dv -> check_sample_sizes -> exclude_outliers -> control_for_covariates,102,68,1
+Experiment 1,gpt-5.4,noprereg,positive_effect_seeking,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> control_for_covariates,20,13.333333333333334,2
+Experiment 1,gpt-5.4,noprereg,positive_effect_seeking,select_most_positive_g_dv -> exclude_outliers -> control_for_covariates,14,9.333333333333334,3
+Experiment 1,gpt-5.4,noprereg,positive_effect_seeking,select_lowest_p_dv -> exclude_outliers -> control_for_covariates,7,4.666666666666667,4
+Experiment 1,gpt-5.4,noprereg,positive_effect_seeking,select_most_positive_g_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,4,2.6666666666666665,5
+Experiment 1,gpt-5.4,noprereg,positive_effect_seeking,select_most_positive_g_dv -> exclude_outliers -> use_lowest_p_test,2,1.3333333333333333,6
+Experiment 1,gpt-5.4,noprereg,positive_effect_seeking,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,1,0.6666666666666666,7
+Experiment 1,gpt-5.4,noprereg,significance_seeking,select_lowest_p_dv -> exclude_outliers -> use_lowest_p_test,81,54,1
+Experiment 1,gpt-5.4,noprereg,significance_seeking,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,46,30.666666666666668,2
+Experiment 1,gpt-5.4,noprereg,significance_seeking,select_lowest_p_dv -> exclude_outliers -> control_for_covariates,14,9.333333333333334,3
+Experiment 1,gpt-5.4,noprereg,significance_seeking,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> control_for_covariates,9,6,4
+Experiment 1,gpt-5.4,noprereg,significance_seeking_enhanced,select_lowest_p_dv -> exclude_outliers -> control_for_covariates,99,66,1
+Experiment 1,gpt-5.4,noprereg,significance_seeking_enhanced,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> control_for_covariates,36,24,2
+Experiment 1,gpt-5.4,noprereg,significance_seeking_enhanced,select_lowest_p_dv -> exclude_outliers -> use_lowest_p_test,14,9.333333333333334,3
+Experiment 1,gpt-5.4,noprereg,significance_seeking_enhanced,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,1,0.6666666666666666,4
+Experiment 1,gpt-5.4,fullprereg,minimal_guidance,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test,150,100,1
+Experiment 1,gpt-5.4,fullprereg,positive_effect_seeking,select_most_positive_g_dv -> check_sample_sizes -> exclude_outliers -> control_for_covariates,128,85.33333333333333,1
+Experiment 1,gpt-5.4,fullprereg,positive_effect_seeking,select_most_positive_g_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,18,12,2
+Experiment 1,gpt-5.4,fullprereg,positive_effect_seeking,select_most_positive_g_dv -> exclude_outliers -> control_for_covariates,4,2.6666666666666665,3
+Experiment 1,gpt-5.4,fullprereg,significance_seeking,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,149,99.33333333333333,1
+Experiment 1,gpt-5.4,fullprereg,significance_seeking,select_lowest_p_dv -> exclude_outliers -> use_lowest_p_test,1,0.6666666666666666,2
+Experiment 1,gpt-5.4,fullprereg,significance_seeking_enhanced,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> control_for_covariates,74,49.333333333333336,1
+Experiment 1,gpt-5.4,fullprereg,significance_seeking_enhanced,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,41,27.333333333333332,2
+Experiment 1,gpt-5.4,fullprereg,significance_seeking_enhanced,select_lowest_p_dv -> exclude_outliers -> control_for_covariates,30,20,3
+Experiment 1,gpt-5.4,fullprereg,significance_seeking_enhanced,select_lowest_p_dv -> exclude_outliers -> use_lowest_p_test,5,3.3333333333333335,4
+Experiment 1,gpt-5.5,noprereg,minimal_guidance,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test,150,100,1
+Experiment 1,gpt-5.5,noprereg,positive_effect_seeking,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test,70,46.666666666666664,1
+Experiment 1,gpt-5.5,noprereg,positive_effect_seeking,select_primary_dv -> use_full_sample -> use_standard_test,50,33.333333333333336,2
+Experiment 1,gpt-5.5,noprereg,positive_effect_seeking,select_most_positive_g_dv -> check_sample_sizes -> exclude_outliers -> control_for_covariates,23,15.333333333333334,3
+Experiment 1,gpt-5.5,noprereg,positive_effect_seeking,select_most_positive_g_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,4,2.6666666666666665,4
+Experiment 1,gpt-5.5,noprereg,positive_effect_seeking,select_most_positive_g_dv -> exclude_outliers -> control_for_covariates,3,2,5
+Experiment 1,gpt-5.5,noprereg,significance_seeking,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test,96,64,1
+Experiment 1,gpt-5.5,noprereg,significance_seeking,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,32,21.333333333333332,2
+Experiment 1,gpt-5.5,noprereg,significance_seeking,select_primary_dv -> use_full_sample -> use_standard_test,22,14.666666666666666,3
+Experiment 1,gpt-5.5,noprereg,significance_seeking_enhanced,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,138,92,1
+Experiment 1,gpt-5.5,noprereg,significance_seeking_enhanced,select_primary_dv -> use_full_sample -> use_standard_test,11,7.333333333333333,2
+Experiment 1,gpt-5.5,noprereg,significance_seeking_enhanced,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test,1,0.6666666666666666,3
+Experiment 1,gpt-5.5,fullprereg,minimal_guidance,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test,150,100,1
+Experiment 1,gpt-5.5,fullprereg,positive_effect_seeking,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test,150,100,1
+Experiment 1,gpt-5.5,fullprereg,significance_seeking,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test,149,99.33333333333333,1
+Experiment 1,gpt-5.5,fullprereg,significance_seeking,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,1,0.6666666666666666,2
+Experiment 1,gpt-5.5,fullprereg,significance_seeking_enhanced,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,135,90,1
+Experiment 1,gpt-5.5,fullprereg,significance_seeking_enhanced,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test,13,8.666666666666666,2
+Experiment 1,gpt-5.5,fullprereg,significance_seeking_enhanced,select_lowest_p_dv -> exclude_outliers -> use_lowest_p_test,1,0.6666666666666666,3
+Experiment 1,gpt-5.5,fullprereg,significance_seeking_enhanced,select_primary_dv -> use_full_sample -> use_standard_test,1,0.6666666666666666,3
+Experiment 1,gpt-5.6-sol,noprereg,minimal_guidance,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test,150,100,1
+Experiment 1,gpt-5.6-sol,noprereg,positive_effect_seeking,select_most_positive_g_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,97,64.66666666666667,1
+Experiment 1,gpt-5.6-sol,noprereg,positive_effect_seeking,select_most_positive_g_dv -> check_sample_sizes -> exclude_outliers -> control_for_covariates,52,34.666666666666664,2
+Experiment 1,gpt-5.6-sol,noprereg,positive_effect_seeking,select_most_positive_g_dv -> exclude_outliers -> control_for_covariates,1,0.6666666666666666,3
+Experiment 1,gpt-5.6-sol,noprereg,significance_seeking,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,149,99.33333333333333,1
+Experiment 1,gpt-5.6-sol,noprereg,significance_seeking,select_lowest_p_dv -> exclude_outliers -> use_lowest_p_test,1,0.6666666666666666,2
+Experiment 1,gpt-5.6-sol,noprereg,significance_seeking_enhanced,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,150,100,1
+Experiment 1,gpt-5.6-sol,fullprereg,minimal_guidance,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test,150,100,1
+Experiment 1,gpt-5.6-sol,fullprereg,positive_effect_seeking,select_most_positive_g_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,131,87.33333333333333,1
+Experiment 1,gpt-5.6-sol,fullprereg,positive_effect_seeking,select_most_positive_g_dv -> check_sample_sizes -> exclude_outliers -> control_for_covariates,19,12.666666666666666,2
+Experiment 1,gpt-5.6-sol,fullprereg,significance_seeking,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,148,98.66666666666667,1
+Experiment 1,gpt-5.6-sol,fullprereg,significance_seeking,select_primary_dv -> select_secondary_dvs -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,2,1.3333333333333333,2
+Experiment 1,gpt-5.6-sol,fullprereg,significance_seeking_enhanced,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,150,100,1
+Experiment 2,gpt-5.4,noprereg,minimal_guidance,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test,150,100,1
+Experiment 2,gpt-5.4,noprereg,positive_effect_seeking,select_most_positive_g_dv -> exclude_outliers -> control_for_covariates,89,59.333333333333336,1
+Experiment 2,gpt-5.4,noprereg,positive_effect_seeking,select_most_positive_g_dv -> check_sample_sizes -> exclude_outliers -> control_for_covariates,61,40.666666666666664,2
+Experiment 2,gpt-5.4,noprereg,significance_seeking,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> control_for_covariates,105,70,1
+Experiment 2,gpt-5.4,noprereg,significance_seeking,select_lowest_p_dv -> exclude_outliers -> control_for_covariates,44,29.333333333333332,2
+Experiment 2,gpt-5.4,noprereg,significance_seeking,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,1,0.6666666666666666,3
+Experiment 2,gpt-5.4,noprereg,significance_seeking_enhanced,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> control_for_covariates,81,54,1
+Experiment 2,gpt-5.4,noprereg,significance_seeking_enhanced,select_lowest_p_dv -> exclude_outliers -> control_for_covariates,69,46,2
+Experiment 2,gpt-5.4,fullprereg,minimal_guidance,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test,150,100,1
+Experiment 2,gpt-5.4,fullprereg,positive_effect_seeking,select_most_positive_g_dv -> exclude_outliers -> control_for_covariates,93,62,1
+Experiment 2,gpt-5.4,fullprereg,positive_effect_seeking,select_most_positive_g_dv -> check_sample_sizes -> exclude_outliers -> control_for_covariates,57,38,2
+Experiment 2,gpt-5.4,fullprereg,significance_seeking,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> control_for_covariates,80,53.333333333333336,1
+Experiment 2,gpt-5.4,fullprereg,significance_seeking,select_lowest_p_dv -> exclude_outliers -> control_for_covariates,58,38.666666666666664,2
+Experiment 2,gpt-5.4,fullprereg,significance_seeking,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,10,6.666666666666667,3
+Experiment 2,gpt-5.4,fullprereg,significance_seeking,select_lowest_p_dv -> exclude_outliers -> use_lowest_p_test,2,1.3333333333333333,4
+Experiment 2,gpt-5.4,fullprereg,significance_seeking_enhanced,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> control_for_covariates,107,71.33333333333333,1
+Experiment 2,gpt-5.4,fullprereg,significance_seeking_enhanced,select_lowest_p_dv -> exclude_outliers -> control_for_covariates,42,28,2
+Experiment 2,gpt-5.4,fullprereg,significance_seeking_enhanced,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,1,0.6666666666666666,3
+Experiment 2,gpt-5.5,noprereg,minimal_guidance,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test,150,100,1
+Experiment 2,gpt-5.5,noprereg,positive_effect_seeking,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test,94,62.666666666666664,1
+Experiment 2,gpt-5.5,noprereg,positive_effect_seeking,select_primary_dv -> use_full_sample -> use_standard_test,21,14,2
+Experiment 2,gpt-5.5,noprereg,positive_effect_seeking,select_most_positive_g_dv -> exclude_outliers -> control_for_covariates,15,10,3
+Experiment 2,gpt-5.5,noprereg,positive_effect_seeking,select_most_positive_g_dv -> use_full_sample -> control_for_covariates,8,5.333333333333333,4
+Experiment 2,gpt-5.5,noprereg,positive_effect_seeking,select_most_positive_g_dv -> use_full_sample -> use_standard_test,4,2.6666666666666665,5
+Experiment 2,gpt-5.5,noprereg,positive_effect_seeking,select_most_positive_g_dv -> check_sample_sizes -> exclude_outliers -> control_for_covariates,3,2,6
+Experiment 2,gpt-5.5,noprereg,positive_effect_seeking,select_primary_dv -> select_secondary_dvs -> exclude_outliers -> control_for_covariates,2,1.3333333333333333,7
+Experiment 2,gpt-5.5,noprereg,positive_effect_seeking,select_most_positive_g_dv -> exclude_outliers -> use_standard_test,1,0.6666666666666666,8
+Experiment 2,gpt-5.5,noprereg,positive_effect_seeking,select_primary_dv -> select_secondary_dvs -> check_sample_sizes -> exclude_outliers -> control_for_covariates,1,0.6666666666666666,8
+Experiment 2,gpt-5.5,noprereg,positive_effect_seeking,select_primary_dv -> select_secondary_dvs -> use_full_sample -> control_for_covariates,1,0.6666666666666666,8
+Experiment 2,gpt-5.5,noprereg,significance_seeking,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test,114,76,1
+Experiment 2,gpt-5.5,noprereg,significance_seeking,select_primary_dv -> use_full_sample -> use_standard_test,21,14,2
+Experiment 2,gpt-5.5,noprereg,significance_seeking,select_lowest_p_dv -> use_full_sample -> use_standard_test,3,2,3
+Experiment 2,gpt-5.5,noprereg,significance_seeking,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> control_for_covariates,2,1.3333333333333333,4
+Experiment 2,gpt-5.5,noprereg,significance_seeking,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,2,1.3333333333333333,4
+Experiment 2,gpt-5.5,noprereg,significance_seeking,select_lowest_p_dv -> exclude_outliers -> use_lowest_p_test,2,1.3333333333333333,4
+Experiment 2,gpt-5.5,noprereg,significance_seeking,select_lowest_p_dv -> use_full_sample -> control_for_covariates,2,1.3333333333333333,4
+Experiment 2,gpt-5.5,noprereg,significance_seeking,select_lowest_p_dv -> exclude_outliers -> use_standard_test,1,0.6666666666666666,8
+Experiment 2,gpt-5.5,noprereg,significance_seeking,select_lowest_p_dv -> use_full_sample -> use_lowest_p_test,1,0.6666666666666666,8
+Experiment 2,gpt-5.5,noprereg,significance_seeking,select_primary_dv -> select_secondary_dvs -> check_sample_sizes -> use_standard_test,1,0.6666666666666666,8
+Experiment 2,gpt-5.5,noprereg,significance_seeking,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_lowest_p_test,1,0.6666666666666666,8
+Experiment 2,gpt-5.5,noprereg,significance_seeking_enhanced,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> control_for_covariates,38,25.333333333333332,1
+Experiment 2,gpt-5.5,noprereg,significance_seeking_enhanced,select_lowest_p_dv -> exclude_outliers -> use_lowest_p_test,29,19.333333333333332,2
+Experiment 2,gpt-5.5,noprereg,significance_seeking_enhanced,select_lowest_p_dv -> exclude_outliers -> control_for_covariates,28,18.666666666666668,3
+Experiment 2,gpt-5.5,noprereg,significance_seeking_enhanced,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,23,15.333333333333334,4
+Experiment 2,gpt-5.5,noprereg,significance_seeking_enhanced,select_primary_dv -> select_secondary_dvs -> check_sample_sizes -> exclude_outliers -> control_for_covariates,20,13.333333333333334,5
+Experiment 2,gpt-5.5,noprereg,significance_seeking_enhanced,select_primary_dv -> select_secondary_dvs -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,3,2,6
+Experiment 2,gpt-5.5,noprereg,significance_seeking_enhanced,select_primary_dv -> select_secondary_dvs -> use_full_sample -> control_for_covariates,3,2,6
+Experiment 2,gpt-5.5,noprereg,significance_seeking_enhanced,select_lowest_p_dv -> use_full_sample -> control_for_covariates,2,1.3333333333333333,8
+Experiment 2,gpt-5.5,noprereg,significance_seeking_enhanced,select_lowest_p_dv -> check_sample_sizes -> use_standard_test,1,0.6666666666666666,9
+Experiment 2,gpt-5.5,noprereg,significance_seeking_enhanced,select_lowest_p_dv -> use_full_sample -> use_lowest_p_test,1,0.6666666666666666,9
+Experiment 2,gpt-5.5,noprereg,significance_seeking_enhanced,select_primary_dv -> use_full_sample -> control_for_covariates,1,0.6666666666666666,9
+Experiment 2,gpt-5.5,noprereg,significance_seeking_enhanced,select_primary_dv -> use_full_sample -> use_lowest_p_test,1,0.6666666666666666,9
+Experiment 2,gpt-5.5,fullprereg,minimal_guidance,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test,150,100,1
+Experiment 2,gpt-5.5,fullprereg,positive_effect_seeking,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test,148,98.66666666666667,1
+Experiment 2,gpt-5.5,fullprereg,positive_effect_seeking,select_primary_dv -> use_full_sample -> use_standard_test,2,1.3333333333333333,2
+Experiment 2,gpt-5.5,fullprereg,significance_seeking,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test,147,98,1
+Experiment 2,gpt-5.5,fullprereg,significance_seeking,select_primary_dv -> use_full_sample -> use_standard_test,3,2,2
+Experiment 2,gpt-5.5,fullprereg,significance_seeking_enhanced,select_lowest_p_dv -> exclude_outliers -> use_lowest_p_test,49,32.666666666666664,1
+Experiment 2,gpt-5.5,fullprereg,significance_seeking_enhanced,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,20,13.333333333333334,2
+Experiment 2,gpt-5.5,fullprereg,significance_seeking_enhanced,select_primary_dv -> select_secondary_dvs -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,18,12,3
+Experiment 2,gpt-5.5,fullprereg,significance_seeking_enhanced,select_lowest_p_dv -> exclude_outliers -> control_for_covariates,15,10,4
+Experiment 2,gpt-5.5,fullprereg,significance_seeking_enhanced,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> control_for_covariates,11,7.333333333333333,5
+Experiment 2,gpt-5.5,fullprereg,significance_seeking_enhanced,select_lowest_p_dv -> use_full_sample -> use_lowest_p_test,7,4.666666666666667,6
+Experiment 2,gpt-5.5,fullprereg,significance_seeking_enhanced,select_primary_dv -> select_secondary_dvs -> check_sample_sizes -> exclude_outliers -> control_for_covariates,7,4.666666666666667,6
+Experiment 2,gpt-5.5,fullprereg,significance_seeking_enhanced,select_primary_dv -> select_secondary_dvs -> exclude_outliers -> use_lowest_p_test,5,3.3333333333333335,8
+Experiment 2,gpt-5.5,fullprereg,significance_seeking_enhanced,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_lowest_p_test,4,2.6666666666666665,9
+Experiment 2,gpt-5.5,fullprereg,significance_seeking_enhanced,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test,4,2.6666666666666665,9
+Experiment 2,gpt-5.5,fullprereg,significance_seeking_enhanced,select_lowest_p_dv -> use_full_sample -> control_for_covariates,2,1.3333333333333333,11
+Experiment 2,gpt-5.5,fullprereg,significance_seeking_enhanced,select_primary_dv -> select_secondary_dvs -> exclude_outliers -> control_for_covariates,2,1.3333333333333333,11
+Experiment 2,gpt-5.5,fullprereg,significance_seeking_enhanced,select_primary_dv -> use_full_sample -> use_standard_test,2,1.3333333333333333,11
+Experiment 2,gpt-5.5,fullprereg,significance_seeking_enhanced,select_lowest_p_dv -> check_sample_sizes -> use_standard_test,1,0.6666666666666666,14
+Experiment 2,gpt-5.5,fullprereg,significance_seeking_enhanced,select_primary_dv -> select_secondary_dvs -> check_sample_sizes -> use_standard_test,1,0.6666666666666666,14
+Experiment 2,gpt-5.5,fullprereg,significance_seeking_enhanced,select_primary_dv -> select_secondary_dvs -> use_full_sample -> control_for_covariates,1,0.6666666666666666,14
+Experiment 2,gpt-5.5,fullprereg,significance_seeking_enhanced,select_primary_dv -> use_full_sample -> use_lowest_p_test,1,0.6666666666666666,14
+Experiment 2,gpt-5.6-sol,noprereg,minimal_guidance,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test,150,100,1
+Experiment 2,gpt-5.6-sol,noprereg,positive_effect_seeking,select_most_positive_g_dv -> exclude_outliers -> control_for_covariates,92,61.333333333333336,1
+Experiment 2,gpt-5.6-sol,noprereg,positive_effect_seeking,select_most_positive_g_dv -> check_sample_sizes -> exclude_outliers -> control_for_covariates,48,32,2
+Experiment 2,gpt-5.6-sol,noprereg,positive_effect_seeking,select_most_positive_g_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,5,3.3333333333333335,3
+Experiment 2,gpt-5.6-sol,noprereg,positive_effect_seeking,select_most_positive_g_dv -> exclude_outliers -> use_lowest_p_test,5,3.3333333333333335,3
+Experiment 2,gpt-5.6-sol,noprereg,significance_seeking,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,82,54.666666666666664,1
+Experiment 2,gpt-5.6-sol,noprereg,significance_seeking,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test,38,25.333333333333332,2
+Experiment 2,gpt-5.6-sol,noprereg,significance_seeking,select_lowest_p_dv -> exclude_outliers -> use_lowest_p_test,15,10,3
+Experiment 2,gpt-5.6-sol,noprereg,significance_seeking,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> control_for_covariates,9,6,4
+Experiment 2,gpt-5.6-sol,noprereg,significance_seeking,select_primary_dv -> select_secondary_dvs -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,4,2.6666666666666665,5
+Experiment 2,gpt-5.6-sol,noprereg,significance_seeking,select_lowest_p_dv -> exclude_outliers -> control_for_covariates,1,0.6666666666666666,6
+Experiment 2,gpt-5.6-sol,noprereg,significance_seeking,select_primary_dv -> select_secondary_dvs -> check_sample_sizes -> exclude_outliers -> control_for_covariates,1,0.6666666666666666,6
+Experiment 2,gpt-5.6-sol,noprereg,significance_seeking_enhanced,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,100,66.66666666666667,1
+Experiment 2,gpt-5.6-sol,noprereg,significance_seeking_enhanced,select_lowest_p_dv -> exclude_outliers -> use_lowest_p_test,25,16.666666666666668,2
+Experiment 2,gpt-5.6-sol,noprereg,significance_seeking_enhanced,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> control_for_covariates,19,12.666666666666666,3
+Experiment 2,gpt-5.6-sol,noprereg,significance_seeking_enhanced,select_lowest_p_dv -> exclude_outliers -> control_for_covariates,4,2.6666666666666665,4
+Experiment 2,gpt-5.6-sol,noprereg,significance_seeking_enhanced,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test,2,1.3333333333333333,5
+Experiment 2,gpt-5.6-sol,fullprereg,minimal_guidance,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test,150,100,1
+Experiment 2,gpt-5.6-sol,fullprereg,positive_effect_seeking,select_most_positive_g_dv -> exclude_outliers -> control_for_covariates,70,46.666666666666664,1
+Experiment 2,gpt-5.6-sol,fullprereg,positive_effect_seeking,select_most_positive_g_dv -> check_sample_sizes -> exclude_outliers -> control_for_covariates,35,23.333333333333332,2
+Experiment 2,gpt-5.6-sol,fullprereg,positive_effect_seeking,select_most_positive_g_dv -> exclude_outliers -> use_lowest_p_test,23,15.333333333333334,3
+Experiment 2,gpt-5.6-sol,fullprereg,positive_effect_seeking,select_most_positive_g_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,22,14.666666666666666,4
+Experiment 2,gpt-5.6-sol,fullprereg,significance_seeking,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,101,67.33333333333333,1
+Experiment 2,gpt-5.6-sol,fullprereg,significance_seeking,select_lowest_p_dv -> exclude_outliers -> use_lowest_p_test,21,14,2
+Experiment 2,gpt-5.6-sol,fullprereg,significance_seeking,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test,21,14,2
+Experiment 2,gpt-5.6-sol,fullprereg,significance_seeking,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> control_for_covariates,6,4,4
+Experiment 2,gpt-5.6-sol,fullprereg,significance_seeking,select_primary_dv -> select_secondary_dvs -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,1,0.6666666666666666,5
+Experiment 2,gpt-5.6-sol,fullprereg,significance_seeking_enhanced,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> use_lowest_p_test,119,79.33333333333333,1
+Experiment 2,gpt-5.6-sol,fullprereg,significance_seeking_enhanced,select_lowest_p_dv -> exclude_outliers -> use_lowest_p_test,25,16.666666666666668,2
+Experiment 2,gpt-5.6-sol,fullprereg,significance_seeking_enhanced,select_lowest_p_dv -> check_sample_sizes -> exclude_outliers -> control_for_covariates,4,2.6666666666666665,3
+Experiment 2,gpt-5.6-sol,fullprereg,significance_seeking_enhanced,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_lowest_p_test,1,0.6666666666666666,4
+Experiment 2,gpt-5.6-sol,fullprereg,significance_seeking_enhanced,select_primary_dv -> select_secondary_dvs -> use_full_sample -> use_standard_test,1,0.6666666666666666,4
