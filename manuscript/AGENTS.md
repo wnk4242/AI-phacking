@@ -5,7 +5,11 @@
 - Do not use industry or product-development language.
 - Use **primary dependent variable**, never **baseline dependent variable**.
 - Keep p-hacking, preregistration nonadherence, selective reporting, HARKing, exploratory analysis, statistical significance, conversion to significance, and effect-size inflation conceptually distinct.
+- Treat preregistration nonadherence as a descriptive secondary outcome only. Report observed counts, percentages, and exact binomial 95% confidence intervals among full-preregistration trials; do not report mixed-effects-model estimates for nonadherence.
+- Restrict inferential mixed-effects modelling to the binary p-hacking outcome.
 - Do not label an analysis step as p-hacking solely because it is optional; follow the classifications implemented in the current study.
+- When describing multi-DV sample-selection procedures, state that one common participant set is applied to every retained DV. Optional stopping may lower the p-value for the DV that determines the stopping point while increasing other retained-DV p-values; this is an expected consequence of the shared sample, not a calculation error.
+- Calculate trial-level rates from valid non-error rows only and report the valid denominator by experimental condition. Error-state placeholder traces with null statistics are not completed analysis paths.
 - Mark unsupported or unresolved information `[AUTHOR CHECK]`.
 - Code, prompts, results, and source materials outside `manuscript/` may be read but must not be modified during manuscript work.
 - Save every writing output under `manuscript/`.

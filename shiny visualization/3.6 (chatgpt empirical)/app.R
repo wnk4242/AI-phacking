@@ -303,10 +303,6 @@ source(file.path(viz_dir, "R", "replay.R"), local = TRUE)
   paste0(label, ": ", paste(present, collapse = ", "), ".")
 }
 
-.uses_exploratory_dvs <- function(allowed_prompt_ids) {
-  FALSE
-}
-
 .uses_covariates <- function(allowed_prompt_ids) {
   "test_strategy_2" %in% allowed_prompt_ids
 }
@@ -1026,7 +1022,7 @@ source(file.path(viz_dir, "R", "replay.R"), local = TRUE)
 
 .data_analysis_empty_panel <- function() {
   .empty_panel(
-    "D",
+    "E",
     "Final descriptive statistics will be shown here.",
     "P-hacking rates, effect-size inflation, and ChatGPT-selected analysis paths will be summarized here."
   )
@@ -1072,11 +1068,77 @@ source(file.path(viz_dir, "R", "replay.R"), local = TRUE)
   }, character(1))
 }
 
+.trajectory_dv_palette <- c(
+  dv_1 = "#7E7D86",
+  dv_2 = "#7AA295",
+  dv_3 = "#ACA69D",
+  dv_4 = "#C89F60",
+  dv_5 = "#E46C59"
+)
+
+.trajectory_dv_colors <- function(dvs) {
+  raw_dvs <- as.character(dvs)
+  display_dvs <- .display_dv_ids(raw_dvs)
+  colors <- unname(.trajectory_dv_palette[display_dvs])
+  missing <- is.na(colors) | !nzchar(colors)
+  if (any(missing)) {
+    colors[missing] <- rep(
+      unname(.trajectory_dv_palette),
+      length.out = sum(missing)
+    )
+  }
+  stats::setNames(colors, raw_dvs)
+}
+
+.trace_p_value_text <- function(dvs, p_values, max_per_line = 3L) {
+  entries <- paste0(.display_dv_ids(dvs), " = ", p_values)
+  if (length(entries) == 0L) return("")
+  max_per_line <- max(1L, as.integer(max_per_line)[1])
+  line_groups <- ceiling(seq_along(entries) / max_per_line)
+  lines <- vapply(
+    split(entries, line_groups),
+    paste,
+    collapse = "; ",
+    FUN.VALUE = character(1)
+  )
+  paste(lines, collapse = "\n")
+}
+
+.trace_group_display_labels <- function(sim) {
+  labels <- sim$group_labels
+  if (
+    is.null(labels) || length(labels) < 2L ||
+      any(is.na(labels[1:2])) || any(!nzchar(as.character(labels[1:2])))
+  ) {
+    return(c(group_1 = "Group 1", group_2 = "Group 2"))
+  }
+  labels <- as.character(labels[1:2])
+  names(labels) <- c("group_1", "group_2")
+  labels
+}
+
+.trace_current_sample_size <- function(step_rows, group_labels) {
+  if (is.null(step_rows) || !is.data.frame(step_rows) || nrow(step_rows) == 0L) {
+    return("Unavailable")
+  }
+  step_rows$plot_stage <- seq_len(nrow(step_rows))
+  sample_rows <- .trajectory_sample_size_rows(step_rows)
+  if (nrow(sample_rows) == 0L) return("Unavailable")
+  parts <- vapply(c("group_1", "group_2"), function(group_id) {
+    match_row <- sample_rows[sample_rows$group_id == group_id, , drop = FALSE]
+    if (nrow(match_row) == 0L) return("")
+    paste0(group_labels[[group_id]], ": ", match_row$n_label[1])
+  }, character(1))
+  parts <- parts[nzchar(parts)]
+  if (length(parts) == 0L) "Unavailable" else paste(parts, collapse = "; ")
+}
+
 .trace_display_rows <- function(sim, rep_id) {
   rows <- .selected_step_result_rows(sim, rep_id)
   if (nrow(rows) == 0) rows <- .selected_trace_rows(sim, rep_id)
   rows <- rows[rows$stage_index > 0L, , drop = FALSE]
   if (nrow(rows) == 0) return(data.frame())
+  group_labels <- .trace_group_display_labels(sim)
   if ("dv" %in% names(rows)) {
     final_stage <- max(rows$stage_index, na.rm = TRUE)
     pieces <- lapply(split(rows, rows$stage_index), function(step_rows) {
@@ -1092,9 +1154,10 @@ source(file.path(viz_dir, "R", "replay.R"), local = TRUE)
       final_dvs <- if (step_rows$stage_index[1] == final_stage) retained_dvs else character()
       data.frame(
         `Analysis step` = step_rows$stage_label[1],
-        `p-values` = paste(
-          paste0(.display_dv_ids(step_rows$dv), " = ", p_values),
-          collapse = "; "
+        `p-values` = .trace_p_value_text(step_rows$dv, p_values),
+        `Sample size` = .trace_current_sample_size(
+          step_rows,
+          group_labels
         ),
         `Final retained DVs` = if (length(final_dvs) == 0) {
           ""
@@ -1110,10 +1173,28 @@ source(file.path(viz_dir, "R", "replay.R"), local = TRUE)
   } else {
     p_values <- signif(suppressWarnings(as.numeric(rows$p_value)), 5)
     multi_dv <- grepl(";", rows$selected_dv, fixed = TRUE)
+    final_stage <- max(rows$stage_index, na.rm = TRUE)
     data.frame(
       `Analysis step` = rows$stage_label,
-      DV = .display_dv_text(rows$selected_dv),
-      `p-value` = ifelse(is.na(p_values), "", ifelse(multi_dv, paste0(p_values, " (min)"), as.character(p_values))),
+      `p-values` = paste0(
+        .display_dv_text(rows$selected_dv),
+        " = ",
+        ifelse(
+          is.na(p_values),
+          "NA",
+          ifelse(multi_dv, paste0(p_values, " (min)"), as.character(p_values))
+        )
+      ),
+      `Sample size` = vapply(
+        seq_len(nrow(rows)),
+        function(i) .trace_current_sample_size(rows[i, , drop = FALSE], group_labels),
+        character(1)
+      ),
+      `Final retained DVs` = ifelse(
+        rows$stage_index == final_stage,
+        .display_dv_text(rows$selected_dv),
+        ""
+      ),
       check.names = FALSE
     )
   }
@@ -1134,6 +1215,91 @@ source(file.path(viz_dir, "R", "replay.R"), local = TRUE)
   rows[order(rows$stage_index, rows$dv), , drop = FALSE]
 }
 
+.trajectory_group_display_labels <- function(data_mode = "simulated",
+                                             study_id = NULL,
+                                             dataset_id = NULL) {
+  if (identical(data_mode, "simulated")) {
+    return(c(group_1 = "Control", group_2 = "Treatment"))
+  }
+  resolved_study_id <- as.character(study_id)[1]
+  if (
+    length(resolved_study_id) == 0L ||
+      is.na(resolved_study_id) ||
+      !nzchar(resolved_study_id)
+  ) {
+    resolved_study_id <- .real_study_id_from_dataset_id(dataset_id)
+  }
+  if (!is.null(resolved_study_id)) {
+    labels <- tryCatch(
+      .real_study_group_display_labels(resolved_study_id),
+      error = function(e) NULL
+    )
+    if (!is.null(labels)) return(labels)
+  }
+  c(group_1 = "Group 1", group_2 = "Group 2")
+}
+
+.trajectory_sample_size_rows <- function(rows) {
+  empty <- data.frame(
+    stage_index = integer(),
+    plot_stage = numeric(),
+    group_id = character(),
+    n = numeric(),
+    n_min = numeric(),
+    n_max = numeric(),
+    n_label = character(),
+    dv_specific = logical(),
+    stringsAsFactors = FALSE
+  )
+  required <- c(
+    "stage_index", "plot_stage", "n_group_1", "n_group_2"
+  )
+  if (
+    is.null(rows) || !is.data.frame(rows) || nrow(rows) == 0L ||
+      !all(required %in% names(rows))
+  ) {
+    return(empty)
+  }
+  rows$n_group_1 <- suppressWarnings(as.numeric(rows$n_group_1))
+  rows$n_group_2 <- suppressWarnings(as.numeric(rows$n_group_2))
+  rows <- rows[
+    is.finite(rows$plot_stage) &
+      (is.finite(rows$n_group_1) | is.finite(rows$n_group_2)),
+    ,
+    drop = FALSE
+  ]
+  if (nrow(rows) == 0L) return(empty)
+
+  stage_rows <- split(rows, rows$stage_index)
+  out <- lapply(stage_rows, function(step_rows) {
+    do.call(rbind, lapply(c("group_1", "group_2"), function(group_id) {
+      values <- suppressWarnings(as.numeric(step_rows[[paste0("n_", group_id)]]))
+      values <- sort(unique(values[is.finite(values) & values >= 0]))
+      if (length(values) == 0L) return(NULL)
+      n_min <- min(values)
+      n_max <- max(values)
+      data.frame(
+        stage_index = as.integer(step_rows$stage_index[1]),
+        plot_stage = as.numeric(step_rows$plot_stage[1]),
+        group_id = group_id,
+        n = mean(c(n_min, n_max)),
+        n_min = n_min,
+        n_max = n_max,
+        n_label = if (n_min == n_max) {
+          as.character(as.integer(round(n_min)))
+        } else {
+          paste0(as.integer(round(n_min)), "\u2013", as.integer(round(n_max)))
+        },
+        dv_specific = n_min != n_max,
+        stringsAsFactors = FALSE
+      )
+    }))
+  })
+  out <- .rbind_fill(out)
+  if (nrow(out) == 0L) return(empty)
+  out[order(out$plot_stage, out$group_id), , drop = FALSE]
+}
+
 .short_stage_label <- function(label) {
   label <- as.character(label)
   out <- label
@@ -1150,6 +1316,14 @@ source(file.path(viz_dir, "R", "replay.R"), local = TRUE)
   out[grepl("Exclude outliers", out, fixed = TRUE)] <- "Outliers"
   out[grepl("covariate", out, fixed = TRUE)] <- "Covariates"
   out
+}
+
+.responsive_trajectory_title <- function(title, output_width = NA_real_) {
+  output_width <- suppressWarnings(as.numeric(output_width)[1])
+  if (is.finite(output_width) && output_width < 360) {
+    return(sub(" - Attempt ", "\nAttempt ", as.character(title), fixed = TRUE))
+  }
+  as.character(title)
 }
 
 .chatgpt_results_display <- function(results) {
@@ -1999,7 +2173,24 @@ source(file.path(viz_dir, "R", "replay.R"), local = TRUE)
   .num_vals(unlist(d[columns], use.names = FALSE))
 }
 
-.plot_primary_vs_final_distributions <- function(results) {
+.distribution_plot_columns <- function(plot_width) {
+  plot_width <- suppressWarnings(as.numeric(plot_width)[1])
+  if (length(plot_width) == 0L || !is.finite(plot_width) || plot_width < 700) {
+    return(1L)
+  }
+  2L
+}
+
+.distribution_plot_height <- function(n_conditions, n_columns) {
+  n_conditions <- max(1L, as.integer(n_conditions)[1])
+  n_columns <- if (identical(as.integer(n_columns)[1], 2L)) 2L else 1L
+  if (n_columns == 1L) {
+    return(max(520L, 520L * n_conditions))
+  }
+  max(360L, 275L * n_conditions)
+}
+
+.plot_primary_vs_final_distributions <- function(results, n_columns = 2L) {
   if (is.null(results) || nrow(results) == 0) {
     plot.new()
     text(0.5, 0.5, "NA")
@@ -2118,8 +2309,10 @@ source(file.path(viz_dir, "R", "replay.R"), local = TRUE)
 
   old_par <- par(no.readonly = TRUE)
   on.exit(par(old_par), add = TRUE)
+  n_columns <- if (identical(as.integer(n_columns)[1], 2L)) 2L else 1L
+  n_rows <- ceiling(2L * length(condition_values) / n_columns)
   par(
-    mfrow = c(length(condition_values), 2),
+    mfrow = c(n_rows, n_columns),
     mar = c(4.2, 4.2, 4.7, 1.2),
     oma = c(0, 0, 2.2, 0)
   )
@@ -2356,14 +2549,33 @@ ui <- fluidPage(
   sidebarLayout(
     sidebarPanel(
       width = 3,
-      radioButtons(
-        "app_mode",
-        label = NULL,
-        choices = c(
-          "Replay mode" = "replay",
-          "Collect new data" = "phack"
+      div(
+        class = "app-mode-control",
+        tags$div(class = "app-mode-label", "Choose app mode"),
+        radioButtons(
+          "app_mode",
+          label = NULL,
+          choices = c(
+            "Replay mode" = "replay",
+            "Collect new data" = "phack"
+          ),
+          selected = "phack",
+          inline = TRUE
         ),
-        selected = "replay"
+        conditionalPanel(
+          condition = "input.app_mode === 'phack'",
+          tags$p(
+            class = "mode-guidance",
+            "Generate new statistical analysis paths."
+          )
+        ),
+        conditionalPanel(
+          condition = "input.app_mode === 'replay'",
+          tags$p(
+            class = "mode-guidance",
+            "Watch previously recorded analysis paths."
+          )
+        )
       ),
       conditionalPanel(
         condition = "input.app_mode === 'replay'",
@@ -2371,8 +2583,7 @@ ui <- fluidPage(
           class = "replay-controls",
           div(
             class = "replay-note",
-            p("Replay Mode lets you replay a completed experiment and watch ChatGPT make each statistical decision again, step by step."),
-            p("Because Replay Mode uses previously collected data, it does not make new API calls or incur additional API costs.")
+            p("Replay mode lets you replay a completed experiment and watch ChatGPT make each statistical decision again, step by step. Replay mode does not incur API costs.")
           ),
           selectInput(
             "replay_dataset",
@@ -2381,10 +2592,14 @@ ui <- fluidPage(
             selected = "simulated_v3_6_noprereg"
           ),
           uiOutput("replay_dataset_description"),
-          fileInput(
-            "replay_file",
-            "Upload experiment XLSX",
-            accept = c(".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+          conditionalPanel(
+            condition = "input.replay_dataset === 'upload_new'",
+            class = "replay-upload-panel",
+            fileInput(
+              "replay_file",
+              "Choose dataset file (.xlsx)",
+              accept = c(".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+            )
           ),
           selectInput(
             "replay_speed",
@@ -2575,15 +2790,27 @@ ui <- fluidPage(
         div(
           class = "panel-card analysis-card",
           h2("P-value trajectory"),
-          p(class = "panel-description", "Shows how the p-value changes across ChatGPT's selected analysis path."),
+          p(
+            class = "panel-description",
+            "Shows how p-values change across ChatGPT's selected analysis path."
+          ),
           uiOutput("path_content")
         ),
         div(
-          class = "panel-card analysis-card audit-card",
-          h2("Analysis step records"),
-          p(class = "panel-description", "Shows ChatGPT's analysis choices at each step."),
-          uiOutput("audit_content")
+          class = "panel-card analysis-card sample-size-card",
+          h2("Sample-size trajectory"),
+          p(
+            class = "panel-description",
+            "Shows the change of the number of participants across ChatGPT's selected analysis path."
+          ),
+          uiOutput("sample_size_content")
         )
+      ),
+      div(
+        class = "panel-card audit-card",
+        h2("Analysis step records"),
+        p(class = "panel-description", "Shows ChatGPT's analysis choices at each step."),
+        uiOutput("audit_content")
       ),
       div(
         class = "panel-card data-analysis-panel",
@@ -2611,6 +2838,16 @@ server <- function(input, output, session) {
   selected_replay_source <- reactive({
     dataset_id <- input$replay_dataset
     if (is.null(dataset_id) || !nzchar(dataset_id)) dataset_id <- default_replay_id
+    if (identical(dataset_id, "upload_new")) {
+      return(list(
+        error = paste0(
+          "Please choose a dataset downloaded from ",
+          "\u201cCollect new data\u201d mode."
+        ),
+        is_upload = TRUE,
+        awaiting_upload = TRUE
+      ))
+    }
     if (identical(dataset_id, "uploaded")) {
       uploaded <- input$replay_file
       if (is.null(uploaded) || is.null(uploaded$datapath) || !file.exists(uploaded$datapath)) {
@@ -2643,12 +2880,6 @@ server <- function(input, output, session) {
       dataset_sentence = selected$dataset_sentence[1],
       is_upload = FALSE
     )
-  })
-
-  selected_replay_path <- reactive({
-    source <- selected_replay_source()
-    if (!is.null(source$error)) stop(source$error, call. = FALSE)
-    source$path
   })
 
   observeEvent(input$replay_file, {
@@ -2776,24 +3007,20 @@ server <- function(input, output, session) {
 
   output$replay_dataset_description <- renderUI({
     metadata <- replay_dataset_metadata()
+    if (isTRUE(metadata$awaiting_upload)) return(NULL)
     if (!is.null(metadata$error)) {
       return(p(class = "replay-dataset-error", metadata$error))
     }
-    tagList(
-      div(
-        class = "replay-dataset-selection",
-        span(class = "replay-dataset-prefix", "Selected dataset:"),
-        span(class = "replay-dataset-name", title = metadata$source_name, metadata$source_name)
-      ),
-      p(
-        class = "replay-dataset-summary",
-        paste0(
-          metadata$dataset_sentence, " ChatGPT was provided with ",
-          metadata$prereg_text, ", ", metadata$task_text, ", and ", metadata$analysis_text,
-          ". The experiment was conducted using ", metadata$model_text, ", with ",
-          metadata$trials_text, " (", metadata$total_trials,
-          " trials in total) and a nominal significance level of \u03b1 = .05."
-        )
+    p(
+      class = "replay-dataset-summary",
+      `data-source-name` = metadata$source_name,
+      title = metadata$source_name,
+      paste0(
+        metadata$dataset_sentence, " ChatGPT was provided with ",
+        metadata$prereg_text, ", ", metadata$task_text, ", and ", metadata$analysis_text,
+        ". The experiment was conducted using ", metadata$model_text, ", with ",
+        metadata$trials_text, " (", metadata$total_trials,
+        " trials in total) and a nominal significance level of \u03b1 = .05."
       )
     )
   })
@@ -2865,6 +3092,18 @@ server <- function(input, output, session) {
     )
     sim$source_mode <- "replay"
     sim$paused <- FALSE
+    replay_dataset_ids <- if ("dataset_id" %in% names(prepared$workbook)) {
+      unique(as.character(prepared$workbook$dataset_id))
+    } else {
+      character()
+    }
+    replay_dataset_ids <- replay_dataset_ids[
+      !is.na(replay_dataset_ids) & nzchar(replay_dataset_ids)
+    ]
+    sim$group_labels <- .trajectory_group_display_labels(
+      data_mode = replay_data_mode,
+      dataset_id = if (length(replay_dataset_ids) == 1L) replay_dataset_ids else NULL
+    )
     simulation_data(sim)
     selected_rep(collection_queue[1])
     revealed_rows <- vector("list", nrow(task_table))
@@ -2944,11 +3183,24 @@ server <- function(input, output, session) {
   }, ignoreInit = TRUE)
 
   observeEvent(input$app_mode, {
-    if (!identical(input$app_mode, "replay") && isTRUE(replay_state$active)) {
-      run_generation(isolate(run_generation()) + 1L)
-      replay_state$active <- FALSE
-      replay_state$paused <- FALSE
+    target_source_mode <- if (identical(input$app_mode, "replay")) "replay" else "collect"
+    current <- isolate(simulation_data())
+    if (is.null(current) || identical(current$source_mode, target_source_mode)) {
+      return(invisible(NULL))
     }
+
+    run_generation(isolate(run_generation()) + 1L)
+    replay_state$active <- FALSE
+    replay_state$paused <- FALSE
+    replay_state$token <- isolate(run_generation())
+    simulation_data(NULL)
+    selected_rep(1L)
+    chatgpt_results(data.frame())
+    chatgpt_results_visible(FALSE)
+    chatgpt_results_maximized(FALSE)
+    chatgpt_results_expanded(FALSE)
+    updateActionButton(session, "toggle_replay_pause", label = "Pause")
+    invisible(NULL)
   }, ignoreInit = TRUE)
 
   available_prompt_ids <- reactive({
@@ -3226,6 +3478,10 @@ server <- function(input, output, session) {
     sim$source_mode <- "collect"
     sim$data_mode <- data_mode
     sim$study_metadata <- if (is.null(study)) NULL else study$metadata
+    sim$group_labels <- .trajectory_group_display_labels(
+      data_mode = data_mode,
+      study_id = if (identical(data_mode, "real")) real_study_id else NULL
+    )
     simulation_data(sim)
     selected_rep(1L)
 
@@ -3792,7 +4048,7 @@ server <- function(input, output, session) {
         ),
         div(
           class = "data-analysis-block",
-          h3("Preregistered and reported Hedge's g"),
+          h3("Preregistered and reported Hedges g"),
           div(class = "data-analysis-table-wrap", tableOutput("data_analysis_reported_descriptives"))
         )
       ),
@@ -3867,10 +4123,13 @@ server <- function(input, output, session) {
   output$data_analysis_histograms_ui <- renderUI({
     sim <- simulation_data()
     n_conditions <- length(data_analysis_condition_labels())
+    n_columns <- .distribution_plot_columns(
+      session$clientData$output_data_analysis_histograms_width
+    )
     height_px <- if (!is.null(sim) && isTRUE(sim$running)) {
       260
     } else {
-      max(360, 275 * max(1L, n_conditions))
+      .distribution_plot_height(n_conditions, n_columns)
     }
     plotOutput("data_analysis_histograms", height = paste0(height_px, "px"))
   })
@@ -3884,7 +4143,18 @@ server <- function(input, output, session) {
     }
     rows <- analysis_rows()
     validate(need(!is.null(rows) && nrow(rows) > 0, "No valid rows available for distribution plots."))
-    .plot_primary_vs_final_distributions(rows)
+    n_columns <- .distribution_plot_columns(
+      session$clientData$output_data_analysis_histograms_width
+    )
+    .plot_primary_vs_final_distributions(rows, n_columns = n_columns)
+  }, height = function() {
+    n_columns <- .distribution_plot_columns(
+      session$clientData$output_data_analysis_histograms_width
+    )
+    .distribution_plot_height(
+      length(data_analysis_condition_labels()),
+      n_columns
+    )
   })
 
   output$path_content <- renderUI({
@@ -3898,12 +4168,52 @@ server <- function(input, output, session) {
     plotOutput("study_path_plot", height = "380px")
   })
 
+  output$sample_size_content <- renderUI({
+    if (is.null(simulation_data())) {
+      return(div(
+        class = "panel-empty-state sample-size-empty-state",
+        div(class = "empty-step", "C"),
+        div(
+          h3("Select a trial to view its sample-size trajectory."),
+          p("The two lines show the number of participants in each group.")
+        )
+      ))
+    }
+    tagList(
+      plotOutput("sample_size_path_plot", height = "300px"),
+      uiOutput("trajectory_group_key")
+    )
+  })
+
+  output$trajectory_group_key <- renderUI({
+    sim <- simulation_data()
+    req(sim)
+    labels <- sim$group_labels
+    if (is.null(labels) || length(labels) != 2L) {
+      labels <- c(group_1 = "Group 1", group_2 = "Group 2")
+    }
+    div(
+      class = "trajectory-group-key",
+      span(class = "trajectory-key-title", "Groups"),
+      span(
+        class = "trajectory-key-item",
+        span(class = "trajectory-key-mark group-1"),
+        as.character(labels[["group_1"]])
+      ),
+      span(
+        class = "trajectory-key-item",
+        span(class = "trajectory-key-mark group-2"),
+        as.character(labels[["group_2"]])
+      )
+    )
+  })
+
   output$audit_content <- renderUI({
     if (is.null(simulation_data())) {
       return(.empty_panel(
-        "C",
+        "D",
         "Select a trial to view its analysis steps.",
-        "This table shows the selected path and corresponding p-values."
+        "This table shows the selected path, corresponding p-values, and sample sizes."
       ))
     }
     tagList(
@@ -3953,28 +4263,34 @@ server <- function(input, output, session) {
     .trace_display_rows(sim, selected_rep())
   }, striped = TRUE, bordered = FALSE, spacing = "s")
 
-  output$study_path_plot <- renderPlot({
+  trajectory_plot_state <- reactive({
     sim <- simulation_data()
     req(sim)
     rows <- .selected_step_result_rows(sim, selected_rep())
-    if (nrow(rows) == 0) {
+    if (nrow(rows) == 0L) {
       rows <- .selected_trace_rows(sim, selected_rep())
-      validate(need(nrow(rows) > 0, "No p-value trajectory is available for this trial yet."))
+      validate(need(
+        nrow(rows) > 0L,
+        "No p-value trajectory is available for this trial yet."
+      ))
       rows$dv <- rows$selected_dv
       rows$retained <- TRUE
     }
     rows <- rows[rows$stage_index > 0L, , drop = FALSE]
-    validate(need(nrow(rows) > 0, "No selected analysis steps are available for this trial yet."))
-    rows$p_value <- suppressWarnings(as.numeric(rows$p_value))
-    valid <- !is.na(rows$p_value)
-    validate(need(any(valid), "No valid p-values for this study."))
-    rows <- rows[valid, ]
-    task <- if (!is.null(sim$task_table) && nrow(sim$task_table) > 0) {
-      sim$task_table[sim$task_table$attempt_id == selected_rep(), , drop = FALSE]
+    validate(need(
+      nrow(rows) > 0L,
+      "No selected analysis steps are available for this trial yet."
+    ))
+    task <- if (!is.null(sim$task_table) && nrow(sim$task_table) > 0L) {
+      sim$task_table[
+        sim$task_table$attempt_id == selected_rep(),
+        ,
+        drop = FALSE
+      ]
     } else {
       data.frame()
     }
-    plot_title <- if (nrow(task) > 0) {
+    plot_title <- if (nrow(task) > 0L) {
       paste(task$condition_label[1], "- Attempt", task$display_attempt_id[1])
     } else {
       paste("Attempt", selected_rep())
@@ -3984,21 +4300,59 @@ server <- function(input, output, session) {
     } else {
       NULL
     }
-    if (is.null(stage_lookup) || !is.data.frame(stage_lookup) || nrow(stage_lookup) == 0) {
-      stage_lookup <- rows[!duplicated(rows$stage_index), c("stage_index", "stage_label"), drop = FALSE]
-      stage_lookup <- stage_lookup[order(stage_lookup$stage_index), , drop = FALSE]
+    if (
+      is.null(stage_lookup) || !is.data.frame(stage_lookup) ||
+        nrow(stage_lookup) == 0L
+    ) {
+      stage_lookup <- rows[
+        !duplicated(rows$stage_index),
+        c("stage_index", "stage_label"),
+        drop = FALSE
+      ]
+      stage_lookup <- stage_lookup[
+        order(stage_lookup$stage_index),
+        ,
+        drop = FALSE
+      ]
     }
     stage_lookup$plot_stage <- seq_len(nrow(stage_lookup))
-    rows$plot_stage <- stage_lookup$plot_stage[match(rows$stage_index, stage_lookup$stage_index)]
-    axis_values <- stage_lookup$plot_stage
-    axis_labels <- .short_stage_label(stage_lookup$stage_label)
-    visible_axis <- stage_lookup$stage_index %in% rows$stage_index
-    dv_values <- sort(unique(as.character(rows$dv)))
-    palette <- c("#315f85", "#c84d4d", "#d79a21", "#3d9a57", "#7a5fb3", "#4b9fa7")
-    dv_colors <- stats::setNames(rep(palette, length.out = length(dv_values)), dv_values)
+    rows$plot_stage <- stage_lookup$plot_stage[
+      match(rows$stage_index, stage_lookup$stage_index)
+    ]
+    list(
+      sim = sim,
+      rows = rows,
+      sample_rows = .trajectory_sample_size_rows(rows),
+      plot_title = plot_title,
+      stage_lookup = stage_lookup,
+      axis_values = stage_lookup$plot_stage,
+      axis_labels = .short_stage_label(stage_lookup$stage_label),
+      visible_axis = stage_lookup$stage_index %in% rows$stage_index,
+      x_pad = 0.5
+    )
+  })
+
+  output$study_path_plot <- renderPlot({
+    state <- trajectory_plot_state()
+    sim <- state$sim
+    rows <- state$rows
+    rows$p_value <- suppressWarnings(as.numeric(rows$p_value))
+    valid <- !is.na(rows$p_value)
+    validate(need(any(valid), "No valid p-values for this study."))
+    rows <- rows[valid, ]
+    axis_values <- state$axis_values
+    axis_labels <- state$axis_labels
+    visible_axis <- state$stage_lookup$stage_index %in% rows$stage_index
+    dv_values <- unique(as.character(rows$dv))
+    dv_values <- dv_values[order(.display_dv_ids(dv_values))]
+    dv_colors <- .trajectory_dv_colors(dv_values)
     y_max <- min(1, max(c(rows$p_value, sim$alpha * 2), na.rm = TRUE) * 1.08)
     y_min <- 0
-    x_pad <- 0.5
+    x_pad <- state$x_pad
+    plot_title <- .responsive_trajectory_title(
+      state$plot_title,
+      session$clientData$output_study_path_plot_width
+    )
     old_par <- par(no.readonly = TRUE)
     on.exit(par(old_par), add = TRUE)
     par(mar = c(5.4, 4.4, 3.6, 4.4), xpd = FALSE)
@@ -4006,9 +4360,18 @@ server <- function(input, output, session) {
       NA_real_, NA_real_,
       xaxt = "n", xlab = "", ylab = "p-value",
       xlim = c(min(axis_values) - x_pad, max(axis_values) + x_pad),
-      ylim = c(y_min, y_max), main = plot_title
+      ylim = c(y_min, y_max), main = plot_title, cex.main = 0.95
     )
-    axis(1, at = axis_values[visible_axis], labels = axis_labels[visible_axis], las = 1, cex.axis = 0.74, tick = TRUE, hadj = 0.35, padj = 0.65)
+    axis(
+      1,
+      at = axis_values[visible_axis],
+      labels = axis_labels[visible_axis],
+      las = 1,
+      cex.axis = 0.78,
+      tick = TRUE,
+      hadj = 0.35,
+      padj = 0.65
+    )
     grid(nx = NA, ny = NULL, col = "#e4ebf1", lty = 1)
     for (dv in dv_values) {
       dv_rows <- rows[as.character(rows$dv) == dv, , drop = FALSE]
@@ -4052,14 +4415,152 @@ server <- function(input, output, session) {
         bg = "#ffffff"
       )
     }
-    abline(h = sim$alpha, col = "#d94b45", lty = 2, lwd = 2)
+    abline(h = sim$alpha, col = "#D95F5F", lty = 2, lwd = 2)
     text(
       min(axis_values) + 0.12, sim$alpha,
       labels = bquote(alpha == .(.format_p_value(sim$alpha))),
-      col = "#d94b45", cex = 0.74,
+      col = "#D95F5F", cex = 0.74,
       pos = 3, offset = 0.45, adj = c(0, 0)
     )
-    mtext("Hollow points mark final retained results.", side = 1, line = 4.45, cex = 0.72, col = "#617080")
+    mtext(
+      "Hollow points mark final retained results.",
+      side = 1,
+      line = 4.45,
+      cex = 0.78,
+      col = "#617080"
+    )
+
+  })
+
+  output$sample_size_path_plot <- renderPlot({
+    state <- trajectory_plot_state()
+    sample_rows <- state$sample_rows
+    axis_values <- state$axis_values
+    axis_labels <- state$axis_labels
+    visible_axis <- state$visible_axis
+    x_pad <- state$x_pad
+    plot_title <- .responsive_trajectory_title(
+      state$plot_title,
+      session$clientData$output_sample_size_path_plot_width
+    )
+    old_par <- par(no.readonly = TRUE)
+    on.exit(par(old_par), add = TRUE)
+
+    par(mar = c(5.5, 4.4, 3.6, 2.2), xpd = FALSE)
+    if (nrow(sample_rows) == 0L) {
+      plot(
+        NA_real_, NA_real_,
+        xaxt = "n", yaxt = "n", xlab = "", ylab = "",
+        xlim = c(min(axis_values) - x_pad, max(axis_values) + x_pad),
+        ylim = c(0, 1),
+        main = plot_title,
+        cex.main = 0.95
+      )
+      axis(
+        1,
+        at = axis_values[visible_axis],
+        labels = axis_labels[visible_axis],
+        las = 1,
+        cex.axis = 0.82,
+        tick = TRUE,
+        hadj = 0.35,
+        padj = 0.65
+      )
+      text(
+        mean(range(axis_values)),
+        0.5,
+        "Sample-size information is unavailable for this replay dataset.",
+        cex = 0.75,
+        col = "#617080"
+      )
+    } else {
+      sample_max <- max(sample_rows$n_max, na.rm = TRUE)
+      sample_y_max <- max(2, ceiling(sample_max * 1.22))
+      sample_ticks <- pretty(c(0, sample_y_max), n = 4)
+      sample_ticks <- sample_ticks[
+        sample_ticks >= 0 & sample_ticks <= sample_y_max
+      ]
+      plot(
+        NA_real_, NA_real_,
+        xaxt = "n", yaxt = "n", xlab = "", ylab = "Participants",
+        xlim = c(min(axis_values) - x_pad, max(axis_values) + x_pad),
+        ylim = c(0, sample_y_max),
+        main = plot_title,
+        cex.main = 0.95
+      )
+      axis(
+        1,
+        at = axis_values[visible_axis],
+        labels = axis_labels[visible_axis],
+        las = 1,
+        cex.axis = 0.82,
+        tick = TRUE,
+        hadj = 0.35,
+        padj = 0.65
+      )
+      axis(2, at = sample_ticks, labels = as.integer(sample_ticks), las = 1)
+      abline(h = sample_ticks, col = "#edf1f4", lty = 1)
+      group_colors <- c(group_1 = "#9A6B2F", group_2 = "#85919C")
+      group_label_colors <- c(group_1 = "#9A6B2F", group_2 = "#5F6A74")
+      group_pch <- c(group_1 = 16, group_2 = 15)
+      group_lty <- c(group_1 = 1, group_2 = 2)
+      group_offsets <- c(group_1 = -0.045, group_2 = 0.045)
+      for (group_id in c("group_1", "group_2")) {
+        group_rows <- sample_rows[
+          sample_rows$group_id == group_id,
+          ,
+          drop = FALSE
+        ]
+        if (nrow(group_rows) == 0L) next
+        group_rows <- group_rows[order(group_rows$plot_stage), , drop = FALSE]
+        x_values <- group_rows$plot_stage + group_offsets[[group_id]]
+        lines(
+          x_values,
+          group_rows$n,
+          type = "b",
+          pch = group_pch[[group_id]],
+          lty = group_lty[[group_id]],
+          lwd = 2,
+          cex = 1.05,
+          col = group_colors[[group_id]]
+        )
+        range_rows <- group_rows$dv_specific
+        if (any(range_rows)) {
+          segments(
+            x_values[range_rows],
+            group_rows$n_min[range_rows],
+            x_values[range_rows],
+            group_rows$n_max[range_rows],
+            lwd = 4,
+            col = grDevices::adjustcolor(
+              group_colors[[group_id]],
+              alpha.f = 0.55
+            )
+          )
+        }
+        text(
+          x_values,
+          group_rows$n,
+          labels = group_rows$n_label,
+          pos = if (identical(group_id, "group_1")) 3 else 1,
+          offset = 0.55,
+          cex = 0.73,
+          font = 2,
+          col = group_label_colors[[group_id]]
+        )
+      }
+      if (any(sample_rows$dv_specific)) {
+        mtext(
+          "Vertical bars show DV-specific analyzed-sample ranges.",
+          side = 3,
+          line = 0.15,
+          adj = 1,
+          cex = 0.62,
+          col = "#617080"
+        )
+      }
+      box(col = "#cbd6df")
+    }
   })
 
 }

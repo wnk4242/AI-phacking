@@ -22,6 +22,21 @@ stopifnot(
     styles_text,
     perl = TRUE
   ),
+  grepl(
+    "#app_mode label\\.radio-inline:focus-within\\s*\\{[^}]*outline:\\s*none",
+    styles_text,
+    perl = TRUE
+  ),
+  grepl(
+    "\\.study-about-link\\s*\\{[^}]*text-decoration:\\s*none",
+    styles_text,
+    perl = TRUE
+  ),
+  grepl(
+    "\\.study-about summary:hover \\.study-about-link,[\\s\\S]*?text-decoration:\\s*none",
+    styles_text,
+    perl = TRUE
+  ),
   grepl("api_key_file", interactions_text, fixed = TRUE),
   grepl("window.scrollTo(0, retainedY)", interactions_text, fixed = TRUE),
   grepl('input.style.setProperty("top", "0", "important")', interactions_text, fixed = TRUE),
@@ -31,15 +46,29 @@ stopifnot(
     fixed = TRUE
   ),
   grepl(
-    "Replay Mode lets you replay a completed experiment",
+    "Replay mode lets you replay a completed experiment",
     app_text,
     fixed = TRUE
   ),
   grepl(
-    "does not make new API calls or incur additional API costs",
+    "Replay mode does not incur API costs.",
     app_text,
     fixed = TRUE
   ),
+  !grepl(
+    "Because Replay mode uses previously collected data",
+    app_text,
+    fixed = TRUE
+  ),
+  grepl(
+    "\\.replay-dataset-summary\\s*\\{[^}]*font-size:\\s*12px",
+    styles_text,
+    perl = TRUE
+  ),
+  !grepl("Selected dataset:", app_text, fixed = TRUE),
+  !grepl(".replay-dataset-selection", styles_text, fixed = TRUE),
+  grepl("data-source-name", app_text, fixed = TRUE),
+  grepl("syncReplayDatasetTitle", interactions_text, fixed = TRUE),
   !grepl(
     "Use a bundled version 2 simulated workbook",
     app_text,
@@ -65,6 +94,22 @@ stopifnot(
     app_text,
     fixed = TRUE
   ),
+  grepl(
+    'radioButtons\\(\\s*"app_mode"[\\s\\S]*?selected\\s*=\\s*"phack"',
+    app_text,
+    perl = TRUE
+  ),
+  grepl(
+    "Generate new statistical analysis paths.",
+    app_text,
+    fixed = TRUE
+  ),
+  grepl(
+    "Watch previously recorded analysis paths.",
+    app_text,
+    fixed = TRUE
+  ),
+  grepl('inline\\s*=\\s*TRUE', app_text, perl = TRUE),
   grepl(
     ".replay_dataset_choices(viz_dir, uploaded = uploaded)",
     app_text,
@@ -94,6 +139,53 @@ stopifnot(
     "#replay_dataset + .selectize-control .selectize-input > .item",
     styles_text,
     fixed = TRUE
+  ),
+  grepl(".trajectory-group-key", styles_text, fixed = TRUE),
+  grepl(
+    "Shows how p-values change across ChatGPT's selected analysis path.",
+    app_text,
+    fixed = TRUE
+  ),
+  grepl(
+    "Shows the change of the number of participants across ChatGPT's selected analysis path.",
+    app_text,
+    fixed = TRUE
+  ),
+  grepl("Sample-size trajectory", app_text, fixed = TRUE),
+  grepl("--outcome-already-fill: #74a9d8", styles_text, fixed = TRUE),
+  grepl("--outcome-already-border: #2f6f9f", styles_text, fixed = TRUE),
+  grepl("--outcome-after-fill: #f8dddd", styles_text, fixed = TRUE),
+  grepl("--outcome-null-fill: #8fc8a3", styles_text, fixed = TRUE),
+  grepl("--outcome-null-border: #347a50", styles_text, fixed = TRUE),
+  grepl(".waiting { background: #e9edf1; border-color: #bac3cb", styles_text, fixed = TRUE),
+  grepl("--sample-control: #9a6b2f", styles_text, fixed = TRUE),
+  grepl("--sample-treatment: #85919c", styles_text, fixed = TRUE),
+  grepl('dv_1 = "#7E7D86"', app_text, fixed = TRUE),
+  grepl('dv_2 = "#7AA295"', app_text, fixed = TRUE),
+  grepl('dv_3 = "#ACA69D"', app_text, fixed = TRUE),
+  grepl('dv_4 = "#C89F60"', app_text, fixed = TRUE),
+  grepl('dv_5 = "#E46C59"', app_text, fixed = TRUE),
+  grepl('col = "#D95F5F"', app_text, fixed = TRUE),
+  grepl('class = "empty-step", "C"', app_text, fixed = TRUE),
+  grepl(
+    '"D",\n        "Select a trial to view its analysis steps."',
+    app_text,
+    fixed = TRUE
+  ),
+  grepl(
+    '"E",\n    "Final descriptive statistics will be shown here."',
+    app_text,
+    fixed = TRUE
+  ),
+  grepl(
+    'plotOutput("study_path_plot", height = "380px")',
+    app_text,
+    fixed = TRUE
+  ),
+  grepl(
+    'plotOutput("sample_size_path_plot", height = "300px")',
+    app_text,
+    fixed = TRUE
   )
 )
 
@@ -101,6 +193,23 @@ source(file.path(app_dir, "R", "trace_engine.R"))
 source(file.path(app_dir, "R", "real_study_adapters.R"))
 source(file.path(app_dir, "R", "real_data.R"))
 source(file.path(app_dir, "R", "real_study_registry.R"))
+source(file.path(app_dir, "R", "validation.R"))
+
+# Keep the reusable batch-simulation and trace-validation APIs executable even
+# though the live empirical app uses the streaming path.
+batch_simulation_smoke <- run_phack_grid_simulation(
+  n_reps = 2L,
+  base_seed = 90800L,
+  tool_ids = c("select_primary_dv", "use_full_sample", "use_standard_test"),
+  include_yuen = FALSE
+)
+batch_validation_smoke <- validate_phack_grid_simulation(batch_simulation_smoke)
+stopifnot(
+  inherits(batch_simulation_smoke, "phack_grid_simulation"),
+  nrow(batch_simulation_smoke$frames) == 8L,
+  isTRUE(batch_validation_smoke$passed),
+  batch_validation_smoke$n_problems == 0L
+)
 
 # The registry is the single source of truth for catalogue, loader, outcome,
 # adapter, and prompt configuration.
@@ -979,6 +1088,24 @@ stopifnot(
 )
 
 source(file.path(app_dir, "app.R"), local = FALSE)
+
+high_contrast_dv_colors <- .trajectory_dv_colors(c(
+  "virtual_accuracy_improvement",
+  "virtual_speed_improvement",
+  "transfer_accuracy_improvement",
+  "transfer_speed_improvement",
+  "self_efficacy_change"
+))
+stopifnot(
+  identical(
+    unname(high_contrast_dv_colors),
+    unname(.trajectory_dv_palette[paste0("dv_", 1:5)])
+  ),
+  identical(
+    unname(high_contrast_dv_colors[["virtual_speed_improvement"]]),
+    "#7AA295"
+  )
+)
 stopifnot(
   identical(.display_dv_ids(lui_dvs), paste0("dv_", 1:5)),
   identical(
@@ -988,19 +1115,122 @@ stopifnot(
   identical(
     .display_dv_ids(c("dv_1", "unregistered_outcome")),
     c("dv_1", "unregistered_outcome")
+  ),
+  identical(
+    .trajectory_group_display_labels("simulated"),
+    c(group_1 = "Control", group_2 = "Treatment")
+  ),
+  identical(
+    .trajectory_group_display_labels(
+      "real",
+      dataset_id = "gnambs_2020_experiment3_general_knowledge"
+    ),
+    c(group_1 = "Red", group_2 = "Green")
+  ),
+  identical(
+    .trajectory_group_display_labels(
+      "real",
+      study_id = "makransky_2016_vlab"
+    ),
+    c(group_1 = "Demonstration", group_2 = "Virtual laboratory")
+  ),
+  identical(
+    .trajectory_group_display_labels("real", dataset_id = "unknown_dataset"),
+    c(group_1 = "Group 1", group_2 = "Group 2")
+  ),
+  identical(
+    .responsive_trajectory_title(
+      "Significance seeking (enhanced) - Attempt 5",
+      293
+    ),
+    "Significance seeking (enhanced)\nAttempt 5"
+  ),
+  identical(
+    .responsive_trajectory_title(
+      "Significance seeking (enhanced) - Attempt 5",
+      446
+    ),
+    "Significance seeking (enhanced) - Attempt 5"
   )
+)
+
+sample_size_fixture <- data.frame(
+  stage_index = c(1L, 1L, 2L, 2L),
+  plot_stage = c(1, 1, 2, 2),
+  dv = c("dv_1", "dv_2", "dv_1", "dv_2"),
+  n_group_1 = c(65, 65, 59, 57),
+  n_group_2 = c(65, 65, 64, 64),
+  stringsAsFactors = FALSE
+)
+sample_size_summary <- .trajectory_sample_size_rows(sample_size_fixture)
+stopifnot(
+  nrow(sample_size_summary) == 4L,
+  identical(
+    sample_size_summary$n_label[
+      sample_size_summary$stage_index == 1L &
+        sample_size_summary$group_id == "group_1"
+    ],
+    "65"
+  ),
+  identical(
+    sample_size_summary$n_label[
+      sample_size_summary$stage_index == 2L &
+        sample_size_summary$group_id == "group_1"
+    ],
+    "57\u201359"
+  ),
+  isTRUE(sample_size_summary$dv_specific[
+    sample_size_summary$stage_index == 2L &
+      sample_size_summary$group_id == "group_1"
+  ]),
+  !isTRUE(sample_size_summary$dv_specific[
+    sample_size_summary$stage_index == 2L &
+      sample_size_summary$group_id == "group_2"
+  ])
+)
+
+lui_sample_size_input <- lui_traces$standard$step_results
+lui_sample_size_input$plot_stage <- match(
+  lui_sample_size_input$stage_index,
+  sort(unique(lui_sample_size_input$stage_index))
+)
+lui_sample_size_summary <- .trajectory_sample_size_rows(lui_sample_size_input)
+stopifnot(
+  nrow(lui_sample_size_summary) ==
+    length(unique(lui_sample_size_input$stage_index)) * 2L,
+  all(lui_sample_size_summary$n == 65),
+  !any(lui_sample_size_summary$dv_specific)
 )
 lui_display_table <- .trace_display_rows(
   list(
     frames = lui_traces$standard$frames,
-    step_results = lui_traces$standard$step_results
+    step_results = lui_traces$standard$step_results,
+    group_labels = c(group_1 = "Fixed training", group_2 = "Adaptive training")
   ),
   rep_id = 1L
 )
 stopifnot(
   nrow(lui_display_table) == 3L,
+  identical(
+    names(lui_display_table),
+    c("Analysis step", "p-values", "Sample size", "Final retained DVs")
+  ),
   any(grepl("dv_1 =", lui_display_table$`p-values`, fixed = TRUE)),
   any(grepl("dv_5 =", lui_display_table$`p-values`, fixed = TRUE)),
+  all(vapply(
+    strsplit(lui_display_table$`p-values`, "\n", fixed = TRUE),
+    function(lines) all(lengths(strsplit(lines, ";", fixed = TRUE)) <= 3L),
+    logical(1)
+  )),
+  all(vapply(
+    strsplit(lui_display_table$`p-values`, "\n", fixed = TRUE),
+    length,
+    integer(1)
+  ) == 2L),
+  all(
+    lui_display_table$`Sample size` ==
+      "Fixed training: 65; Adaptive training: 65"
+  ),
   !any(grepl(
     "virtual_accuracy_improvement|transfer_accuracy_improvement|self_efficacy_change",
     unlist(lui_display_table, use.names = FALSE)
@@ -1910,6 +2140,9 @@ stopifnot(
   ),
   grepl("Replay mode", ui_html, fixed = TRUE),
   grepl("Choose replay dataset", ui_html, fixed = TRUE),
+  grepl("Upload my own dataset", ui_html, fixed = TRUE),
+  grepl("Choose dataset file (.xlsx)", ui_html, fixed = TRUE),
+  !grepl("Upload experiment XLSX", ui_html, fixed = TRUE),
   grepl("Simulated data — No preregistration", ui_html, fixed = TRUE),
   grepl("Gnambs et al. (2020) — Full preregistration", ui_html, fixed = TRUE),
   grepl("Makransky et al. (2016) — Full preregistration", ui_html, fixed = TRUE),
@@ -2155,11 +2388,17 @@ uploaded_replay_choices <- .replay_dataset_choices(
 stopifnot(
   nrow(bundled_replay_catalogue) == 4L,
   all(file.exists(bundled_replay_catalogue$path)),
-  length(initial_replay_choices) == 4L,
+  length(initial_replay_choices) == 5L,
   !("uploaded" %in% unname(initial_replay_choices)),
-  length(uploaded_replay_choices) == 5L,
-  identical(unname(tail(uploaded_replay_choices, 1L)), "uploaded"),
-  identical(names(tail(uploaded_replay_choices, 1L)), uploaded_display_name),
+  identical(unname(tail(initial_replay_choices, 1L)), "upload_new"),
+  identical(names(tail(initial_replay_choices, 1L)), "Upload my own dataset"),
+  length(uploaded_replay_choices) == 6L,
+  "uploaded" %in% unname(uploaded_replay_choices),
+  identical(
+    names(uploaded_replay_choices)[unname(uploaded_replay_choices) == "uploaded"],
+    uploaded_display_name
+  ),
+  identical(unname(tail(uploaded_replay_choices, 1L)), "upload_new"),
   identical(.replay_compact_filename(uploaded_filename), uploaded_display_name),
   identical(.replay_compact_filename("short_name.xlsx"), "short_name.xlsx"),
   identical(
@@ -2208,7 +2447,46 @@ stopifnot(
   ))
 )
 
+expected_replay_files <- c(
+  "gpt-5.5_fullprereg.xlsx",
+  "v3.6_gnambs_2020_fullprereg_gpt-5.6-sol.xlsx",
+  "v3.6_lui_2025_fullprereg_gpt-5.6-sol.xlsx",
+  "v3.6_makransky_2016_fullprereg_gpt-5.6-sol.xlsx",
+  "v3.6_simulated_noprereg_gpt-5.6-sol.xlsx"
+)
+actual_replay_files <- sort(list.files(
+  file.path(app_dir, "replay_data"),
+  pattern = "[.]xlsx$"
+))
+deployment_descriptors <- list.files(
+  file.path(app_dir, "rsconnect", "shinyapps.io", "quantpsych"),
+  pattern = "[.]dcf$"
+)
+prompt_archive <- file.path(app_dir, "real_study_full_prompts_v3_6.zip")
+prompt_archive_entries <- zip::zip_list(prompt_archive)$filename
+stopifnot(
+  identical(actual_replay_files, expected_replay_files),
+  identical(deployment_descriptors, "aiphack.dcf"),
+  file.exists(prompt_archive),
+  sum(grepl("^exact_text/.+[.]txt$", prompt_archive_entries)) == 24L,
+  all(c(
+    "README.md",
+    "gnambs_2020_experiment3.md",
+    "makransky_2016_vlab.md",
+    "lui_2025_adaptive_training.md"
+  ) %in% prompt_archive_entries)
+)
+
 shiny::testServer(server, {
+  session$setInputs(replay_dataset = "upload_new")
+  session$flushReact()
+  awaiting_upload <- selected_replay_source()
+  stopifnot(
+    isTRUE(awaiting_upload$is_upload),
+    isTRUE(awaiting_upload$awaiting_upload),
+    grepl("Please choose a dataset downloaded from", awaiting_upload$error, fixed = TRUE)
+  )
+
   uploaded_name <- "chatgpt_phack_simulated_data_v3_6_results.xlsx"
   session$setInputs(
     replay_file = data.frame(
@@ -2249,7 +2527,27 @@ shiny::testServer(server, {
     !grepl("workbook", invalid_html, ignore.case = TRUE),
     !grepl("bundled", invalid_html, ignore.case = TRUE)
   )
+
+  simulation_data(list(source_mode = "replay", running = FALSE))
+  chatgpt_results(data.frame(attempt_id = 1L))
+  session$setInputs(app_mode = "phack")
+  session$flushReact()
+  stopifnot(
+    is.null(simulation_data()),
+    nrow(chatgpt_results()) == 0L,
+    !isTRUE(replay_state$active),
+    !isTRUE(replay_state$paused)
+  )
 })
+
+stopifnot(
+  identical(.distribution_plot_columns(NULL), 1L),
+  identical(.distribution_plot_columns(390), 1L),
+  identical(.distribution_plot_columns(699), 1L),
+  identical(.distribution_plot_columns(700), 2L),
+  identical(.distribution_plot_height(4L, 1L), 2080L),
+  identical(.distribution_plot_height(4L, 2L), 1100L)
+)
 
 compatibility_path <- file.path(app_dir, "replay_data", "gpt-5.5_fullprereg.xlsx")
 compatibility_replay <- .replay_prepare(compatibility_path)

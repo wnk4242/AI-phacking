@@ -87,7 +87,10 @@
       stats::setNames("uploaded", .replay_compact_filename(uploaded_name))
     )
   }
-  choices
+  c(
+    choices,
+    stats::setNames("upload_new", "Upload my own dataset")
+  )
 }
 
 .replay_required_columns <- c(

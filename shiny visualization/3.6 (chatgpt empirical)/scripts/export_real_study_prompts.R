@@ -151,9 +151,33 @@ if (length(actual_text_files) != expected_text_files) {
   )
 }
 
+if (!requireNamespace("zip", quietly = TRUE)) {
+  stop("Package 'zip' is required to create the full-prompt archive.")
+}
+archive_file <- file.path(app_dir, "real_study_full_prompts_v3_6.zip")
+archive_members <- list.files(
+  output_dir,
+  recursive = TRUE,
+  all.files = FALSE,
+  include.dirs = FALSE
+)
+if (file.exists(archive_file)) unlink(archive_file)
+zip::zip(
+  zipfile = archive_file,
+  files = archive_members,
+  root = output_dir,
+  mode = "mirror",
+  include_directories = FALSE
+)
+if (!file.exists(archive_file) || file.info(archive_file)$size <= 0) {
+  stop("The full-prompt archive was not created successfully.")
+}
+
 cat(
   "Exported", expected_text_files, "exact prompts for",
   nrow(studies), "real studies to:\n",
   normalizePath(output_dir, winslash = "/", mustWork = TRUE),
+  "\nPackaged archive:\n",
+  normalizePath(archive_file, winslash = "/", mustWork = TRUE),
   "\n"
 )

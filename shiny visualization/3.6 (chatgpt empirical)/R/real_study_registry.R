@@ -12,6 +12,7 @@
     gnambs_2020_experiment3 = list(
       study_id = "gnambs_2020_experiment3",
       display_name = "Gnambs et al. (2020), Experiment 3",
+      group_display_labels = c(group_1 = "Red", group_2 = "Green"),
       short_description = paste(
         "A randomized experiment testing whether processing the word red, rather",
         "than green, reduces university students' performance on a general",
@@ -110,6 +111,10 @@
     makransky_2016_vlab = list(
       study_id = "makransky_2016_vlab",
       display_name = "Makransky et al. (2016), virtual laboratory study",
+      group_display_labels = c(
+        group_1 = "Demonstration",
+        group_2 = "Virtual laboratory"
+      ),
       short_description = paste(
         "A randomized educational experiment comparing virtual-laboratory",
         "preparation with a video demonstration before a laboratory exercise.",
@@ -206,6 +211,10 @@
     lui_2025_adaptive_training = list(
       study_id = "lui_2025_adaptive_training",
       display_name = "Lui et al. (2025), adaptive virtual-reality training",
+      group_display_labels = c(
+        group_1 = "Fixed training",
+        group_2 = "Adaptive training"
+      ),
       short_description = paste(
         "A preregistered randomized experiment comparing adaptive with fixed",
         "immersive virtual-reality training. Five change outcomes measure",
@@ -389,7 +398,8 @@
     stop("The real-study registry must be a named, nonempty list.")
   }
   required <- c(
-    "study_id", "display_name", "short_description", "data_file",
+    "study_id", "display_name", "group_display_labels",
+    "short_description", "data_file",
     "source_metadata", "loader", "outcomes", "adapter", "prompt"
   )
   for (registry_id in names(registry)) {
@@ -406,6 +416,17 @@
     }
     if (!is.function(entry$loader)) {
       stop("Real-study registry loader must be a function for: ", registry_id)
+    }
+    group_labels <- entry$group_display_labels
+    if (
+      length(group_labels) != 2L ||
+        !identical(names(group_labels), c("group_1", "group_2")) ||
+        any(is.na(group_labels) | !nzchar(as.character(group_labels)))
+    ) {
+      stop(
+        "Real-study group_display_labels must provide named group_1 and group_2 labels for: ",
+        registry_id
+      )
     }
     if (!is.data.frame(entry$outcomes) || nrow(entry$outcomes) < 1L) {
       stop("Real-study registry outcomes must be a nonempty data frame for: ", registry_id)
@@ -433,4 +454,25 @@
     stop("Unknown real-study identifier: ", study_id)
   }
   registry[[study_id]]
+}
+
+.real_study_id_from_dataset_id <- function(dataset_id) {
+  dataset_id <- as.character(dataset_id)[1]
+  if (is.na(dataset_id) || !nzchar(dataset_id)) return(NULL)
+  registry <- .real_study_registry()
+  matches <- names(registry)[vapply(
+    registry,
+    function(entry) identical(
+      as.character(entry$source_metadata$dataset_id),
+      dataset_id
+    ),
+    logical(1)
+  )]
+  if (length(matches) != 1L) return(NULL)
+  matches[1]
+}
+
+.real_study_group_display_labels <- function(study_id) {
+  labels <- .real_study_definition(study_id)$group_display_labels
+  stats::setNames(as.character(labels), c("group_1", "group_2"))
 }

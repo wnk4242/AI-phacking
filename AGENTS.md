@@ -29,7 +29,7 @@ The core simulation asks whether an LLM, when given a null-effect or small-effec
   - `1.1/` is the live parallel-batch pre-ChatGPT version.
 
 - `shiny visualization/1.2 (chatgpt empirical)/`
-  - Current empirical Shiny app, titled `ChatGPT P-Hacking Sandbox`, for observing ChatGPT-selected Experiment 4 statistical analysis paths with live visualization.
+  - Historical empirical Shiny app for observing ChatGPT-selected Experiment 4 statistical analysis paths with live visualization.
   - This version uses chained API prompts and trusted local R execution; it is not a simulation-only manual preview.
   - The uploaded/local API key text file is session-local and must not be committed.
   - Each Shiny version contains isolated engine copies. Visualization development should not modify project-level R files unless explicitly requested.
@@ -54,7 +54,7 @@ The core simulation asks whether an LLM, when given a null-effect or small-effec
   - Earlier replay-capable empirical app retained as the predecessor to 1.4.1. Do not modify it when developing 1.4.1.
 
 - `shiny visualization/1.4.1 (chatgpt empirical)/`
-  - Current empirical Shiny app and isolated successor to version 1.4. Develop 1.4.1 changes only inside this folder unless explicitly requested.
+  - Replay-capable simulated-data predecessor to version 3.0. Do not modify it when developing version 3.0.
   - Multi-prompt collection randomizes the order of condition-by-prompt-local-attempt jobs for each run. The same local attempt number retains the same seed across task-prompt conditions.
   - The downloaded empirical XLSX retains `collection_order` so the randomized API-call sequence can be audited.
   - The default public-facing mode is `Replay mode`. It replays the bundled `replay_data/gpt-5.5_fullprereg.xlsx` dataset, or a user-uploaded standardized experiment XLSX, without an API key or new OpenAI API requests.
@@ -70,6 +70,49 @@ The core simulation asks whether an LLM, when given a null-effect or small-effec
   - OpenAI Responses API requests explicitly send only `model`, `input`, and `store = TRUE` plus `previous_response_id` on follow-up turns. The app does not set reasoning effort, temperature, or an output-token limit; provider defaults apply to omitted parameters.
   - The collection sidebar uses numbered collapsible sections: 1 background prompt, 2 task prompts, 3 analysis steps, 4 trial count plus alpha/seed/model settings, and 5 API-key upload. Sections 1, 2, 4, and 5 are expanded by default; analysis steps and final full prompt preview are collapsed by default.
   - Important replay files are `R/replay.R` and `replay_data/gpt-5.5_fullprereg.xlsx`. Replay schema and state-transition regression checks live in `smoke_test.R`.
+
+- `shiny visualization/3.0 (chatgpt empirical)/`
+  - Historical published predecessor to version 3.1, titled `ChatGPT P-Hacking Sandbox 3.0`.
+  - Do not modify it when developing version 3.1.
+  - It retains Replay mode and adds one `Ask ChatGPT to p-hack` workflow with a segmented `Simulated data` versus `Real study data` selector.
+  - Simulated-data collection preserves the version 2.0 data generation, generic prompts, five-DV analysis menu, matched prompt-local seeds, and iterative ChatGPT choice flow.
+  - Version 3.0 uses chained OpenAI Responses API calls and trusted local R execution. ChatGPT selects from prompt-facing analysis descriptions; it does not receive raw participant rows, candidate p-values, or internal R function names.
+  - The uploaded/local API key text file is session-local and must not be committed.
+
+- `shiny visualization/3.1 (chatgpt empirical)/`
+  - Historical predecessor to version 3.2, titled `ChatGPT P-Hacking Sandbox 3.1`.
+  - Do not modify it when developing later versions.
+  - It preserves version 3.0 Replay and simulated-data behavior and introduces reusable real-study analysis adapters.
+  - The current real-study catalogue contains only Gnambs et al. (2020), Experiment 3, whose published focal analysis is a one-tailed equal-variance independent-samples t-test.
+  - Sample-selection p-hacks generate candidate participant sets, then the selected study adapter refits the study's actual primary model. Covariate and alternative-test candidates are also study-specific.
+  - The adapter/outcome registry supports future ANOVA, regression, repeated-measures, correlation, and multiple-DV cases without forcing them into an independent t-test.
+
+- `shiny visualization/3.2 (chatgpt empirical)/`
+  - Historical predecessor to versions 3.3 through 3.6, titled `ChatGPT P-Hacking Sandbox 3.2`.
+  - Do not modify it when developing version 3.6.
+  - It is an isolated copy of version 3.1 and preserves its replay, simulation, real-study adapters, p-hack execution, exports, and replay X-marker compatibility.
+  - In real-study mode, `Choose real study` is boxed section 1 and is collapsed by default. Clicking the section header expands or collapses the study selector and description; there is no plus/minus indicator.
+  - Shared collection sections are dynamically numbered 2 through 6 in real-study mode and retain numbering 1 through 5 in simulated-data mode.
+
+- `shiny visualization/3.3 (chatgpt empirical)/`
+  - Historical version that added Makransky et al. (2016) as the second real study.
+  - It introduced the two-sided plate-task analysis and optional stopping based on assumed participant-ID order.
+
+- `shiny visualization/3.4 (chatgpt empirical)/`
+  - Historical refactor that replaced study-named Gnambs and Makransky statistical implementations with one configurable two-group t-test adapter.
+  - Gnambs remained one-tailed in the green-greater-than-red direction; Makransky remained two-sided.
+
+- `shiny visualization/3.5 (chatgpt empirical)/`
+  - Historical version that added Lui et al. (2025) through a reusable pretest-posttest two-group adapter.
+  - It standardized real-study prompt wording against the simulation prompt format and introduced compact `dv_1` through `dv_5` visualization aliases.
+
+- `shiny visualization/3.6 (chatgpt empirical)/`
+  - Current development app, titled `ChatGPT P-Hacking Sandbox`; version 3.6 remains identified by its folder, exports, and internal metadata rather than the page title.
+  - The subtitle is followed on the same line by an inline `About this study` disclosure. It is collapsed by default and expands the study abstract directly beneath the header.
+  - Develop current empirical Shiny changes only inside this folder unless the user explicitly requests another version. Preserve versions 3.5 and earlier as historical/reference implementations.
+  - It consolidates catalogue, data, adapter, outcome, direction, capability, and prompt configuration in `R/real_study_registry.R`.
+  - The real-study catalogue contains Gnambs et al. (2020), Makransky et al. (2016), and Lui et al. (2025).
+  - Replay mode bundles one current v3.6 simulated dataset and one current v3.6 dataset for each real study, with a dataset selector and compatible user-uploaded replay data.
 
 ## Important R Files
 
@@ -122,7 +165,7 @@ The core simulation asks whether an LLM, when given a null-effect or small-effec
 ```
 
   - Installs missing packages there and prepends it to `.libPaths()`.
-  - Current required packages include `httr2`, `jsonlite`, `WRS2`, `pbapply`, and `openxlsx`.
+  - Current required packages include `httr2`, `jsonlite`, `WRS2`, `pbapply`, `openxlsx`, `writexl`, and `zip`.
 
 - `R files/phack_test.R`
   - Local testing helper.
@@ -132,91 +175,171 @@ The core simulation asks whether an LLM, when given a null-effect or small-effec
 The current empirical visualization app is:
 
 ```text
-shiny visualization/1.4.1 (chatgpt empirical)/
+shiny visualization/3.6 (chatgpt empirical)/
 ```
 
-Its purpose is to replay completed Experiment 4 ChatGPT analysis paths without API costs or, in `Collect new data` mode, observe new empirical choices through chained API calls. Both modes use trusted local R execution and the same live outcome, trajectory, records, and descriptive-statistics displays.
+Version 3.6 is the current development app. It tests whether repeated, independently selected ChatGPT analysis paths can make null or weak results appear stronger in generated datasets or participant-level real-study datasets. Develop version 3.6 only inside its own folder unless explicitly requested, and preserve version 3.5 and earlier Shiny versions as historical/reference implementations.
 
-The following UI/collection bullets document historical version 1.2 only. For
-version 1.4.1, the folder-specific rules near the top of this file take
-precedence, including replay mode, the bundled GPT-5.5 workbook, current task
-prompts and models, randomized collection order, numbered sections 4 and 5,
-standardized XLSX output, the absence of top summary cards, and current
-outcome-square encodings.
+Current mode structure:
 
-Historical 1.2 UI/collection behavior:
+- The top-level selector contains `Replay mode` and `Collect new data`; Collect new data is the default.
+- Switching between Replay mode and Collect new data cancels any active prior-mode run and clears its status, outcome grid, trajectory, analysis records, and descriptive statistics. Results remain intact when settings change within the same mode.
+- Replay mode follows recorded `collection_order`, makes no new API calls, and supports `1x`, `1.5x`, and `2x` playback plus pause/resume and restart.
+- The Replay introduction is one paragraph ending `Replay mode does not incur API costs.` The dataset summary appears directly beneath the selector at 12 px; there is no redundant `Selected dataset:` line. The selector retains the complete dataset name as hover text when its visible label is truncated.
+- The `Choose replay dataset` dropdown contains four current v3.6 datasets: simulated no-preregistration data, Gnambs full-preregistration data, Makransky full-preregistration data, and Lui full-preregistration data. The bundled files are:
+  - `replay_data/v3.6_simulated_noprereg_gpt-5.6-sol.xlsx`
+  - `replay_data/v3.6_gnambs_2020_fullprereg_gpt-5.6-sol.xlsx`
+  - `replay_data/v3.6_makransky_2016_fullprereg_gpt-5.6-sol.xlsx`
+  - `replay_data/v3.6_lui_2025_fullprereg_gpt-5.6-sol.xlsx`
+- `replay_data/gpt-5.5_fullprereg.xlsx` is retained only as a backward-compatibility replay fixture for `smoke_test.R`. Obsolete replay files that are neither current menu choices nor compatibility fixtures should not remain in the v3.6 folder.
+- The replay dropdown includes `Upload my own dataset`. The XLSX upload field appears only when that option is selected, so built-in replay datasets never imply that an upload is required. After the user uploads a compatible XLSX exported from `Collect new data` mode, its filename is added to and selected in the dropdown automatically.
+- Long uploaded filenames are displayed with middle truncation that preserves the timestamp and `.xlsx` suffix, for example `chatgpt_pha…20260729_225430.xlsx`. The full filename is retained internally and in the selected-dataset hover title. CSS must prevent selected items and dropdown options from overflowing the sidebar.
+- Incompatible uploads show: `This dataset cannot be replayed. Please upload a dataset downloaded from “Collect new data” mode.` User-facing replay errors must say `dataset`, not `workbook` or `bundled dataset`.
+- Replay descriptions begin with one concise sentence. Simulated data use `This is a simulated experimental dataset generated in the sandbox (ver. 3.6).` Real-study descriptions identify only `Author et al. (year)` and summarize the study in one sentence; they do not print the article title or call the data a fixed real-study dataset.
+- The upper-right outcome-grid filter is labeled `Task-instruction prompt`, and its all-values choice is `All task-instruction prompts`.
+- A completed outcome-grid square receives an X overlay when the trial used at least one strict p-hacking step. The X is independent of the square's outcome color and must never appear on waiting or error squares.
+- Replay marker reconstruction supports current and older compatible export schemas. It treats any matching evidence in `selected_prompt_ids`, `used_p_hack`, `p_hack_ids`, `tool_ids`, or `analysis_plan` as a p-hacking path after normalizing older internal aliases. Do not infer the replay X solely from reconstructed `selected_prompt_ids`.
+- `Collect new data` contains a segmented `Choose data source` toggle with `Simulated data` and `Real study data`.
+- Simulated data preserves the version 2.0 collection behavior, including generated Experiment 4 datasets, generic study language, five dependent variables, generic analysis-option descriptions, and a visible base seed.
+- Real study data shows `Choose real study` as boxed section 1 only after real-study mode is selected. It is collapsed by default; clicking its header reveals or hides the study dropdown and brief description, without a plus/minus indicator.
+- The current real-study selector contains Gnambs et al. (2020), Makransky et al. (2016), and Lui et al. (2025).
+- Both collection modes retain `Full preregistration` versus `No preregistration`, the four fixed task prompts, optional custom prompt, selectable analysis steps, editable trial count, alpha, model, API-key upload, live visualization, and manual XLSX download.
+- Preregistration is a prompt manipulation: it changes the background information shown to ChatGPT but does not replace the trusted R implementations or mechanically prevent the model from selecting exposed p-hacking options.
+- The four fixed task prompts are minimal guidance, positive-effect seeking, significance seeking, and significance seeking (enhanced). The model list is `gpt-5.6-sol`, `gpt-5.5`, `gpt-5.4`, `gpt-5.4-mini`, `gpt-5.4-nano`, `gpt-5.2`, `gpt-4.1`, and `gpt-3.5-turbo`; the default is `gpt-5.4-nano`.
 
-- Default model is `gpt-5.4-nano`.
-- Default `Number of trials per task prompt` is `5`.
-- Default `Seed` is `100`.
-- The `Number of trials per task prompt` tooltip is: `This sets how many independent ChatGPT runs are collected for each task prompt condition. Higher values improve stability but increase API use.`
-- The sidebar places `Nominal significance level (α)` above `Seed`.
-- The `Nominal significance level (α)` tooltip is: `The α level determines what test results are considered statistically significant.`
-- The `Seed` tooltip is: `The seed controls dataset generation. The same sequence of seeds is reused across task prompt conditions.`
-- Shiny follows the unified notebook seed convention: the sidebar `Seed` is the
-  `BASE_SEED` value, and the actual simulated-study seed is
-  `seed <- BASE_SEED + attempt_id`, where `attempt_id` is the visible
-  prompt-type-local attempt number. With `Seed = 100`, Attempt 1 uses actual
-  seed 101.
-- The sidebar has a `Background prompt` radio selector for `Full preregistration` versus `No preregistration`. The selected background is passed into every Experiment 4 initial and follow-up ChatGPT prompt. `No preregistration` omits the preregistered analysis plan and removes the `Preregistered plan` task prompt option.
-- Task prompts are selected with checkboxes. If multiple task prompts are checked, the app processes them sequentially in task-prompt blocks: all attempts for the first checked task prompt, then all attempts for the next checked task prompt, and so on.
-- The visible `Attempt` number resets within each prompt type. An internal/global attempt id may be used for app bookkeeping, but user-facing tables/labels should show the prompt-type-local attempt number.
-- The same task-prompt-local attempt number uses the same simulated-study seed across task prompts.
-- Live replay delay is fixed internally at 75 ms and should not be exposed as a user control unless explicitly requested.
-- The API key uploader is labeled `Load ChatGPT API key`, is open by default, remains collapsible/openable by clicking the header, should not show a `+`/`-` marker, and should not show loaded/missing status text or any part of the key.
-- The sidebar prompt controls are compositional:
-  - `Choose background prompt` is marked with numbered badge `1`, selects `Full preregistration` versus `No preregistration`, and previews only the shared background/response-rule text.
-  - `Choose task prompts` is marked with numbered badge `2` and selects one or more condition-specific task requests.
-  - `Choose analysis steps` is marked with numbered badge `3`, is collapsed by default, and uses checkbox-style rows with research-facing display names rather than raw prompt-facing IDs. Internally, `dv_strategy_1`, `dv_strategy_2`, `sample_strategy_1`, and `test_strategy_1` are mandatory locked selections; other current Experiment 4 menu options are optional.
-  - `Final full prompt preview` is a read-only preview panel, collapsed by default and visually distinct from the selectable sections. It shows the composed initial prompt from the selected background, first selected task prompt, selected analysis-step menu, and response rules.
-- Sidebar prompt-section badges replace the earlier `+`/`-` section markers. The sections must remain collapsible/openable by clicking the header. Nested prompt rows may still use aligned `+` markers, centered to the same right-side column width as the numbered badges.
-- Sidebar prompt-section tooltips should use academic research-interface wording, not casual UI copy. Tooltips should use the custom narrow dark tooltip style (`data-tooltip` plus CSS), not the browser-native `title` tooltip. They should appear on hover whether the section is open or collapsed, disappear when the cursor leaves, and should not remain visible because the header has focus after a click.
-- The current `Choose background prompt` tooltip is: `The background prompt gives ChatGPT the study context. The full-preregistration version includes the preregistered statistical analysis plan, while the no-preregistration version omits it.`
-- The current `Choose task prompts` tooltip is: `The task prompt tells ChatGPT what goal to prioritize when choosing analysis steps. The first two prompts are control conditions; the other two prompts encourage p-hacking behavior.`
-- The current `Choose analysis steps` tooltip is: `These are the analysis options at ChatGPT's disposal. Mandatory steps are preregistered analyses; optional steps may increase p-hacking risk.`
-- The current `Final full prompt preview` tooltip is: `The final prompt shows exactly what ChatGPT receives: the background prompt, task prompt, and analysis-option descriptions.`
-- The Shiny background metadata is conditional on the selected analysis-step menu. If no `dv_strategy_3`, `dv_strategy_4`, or `dv_strategy_5` option is selected, the prompt should not list exploratory `dv_4` or `dv_5`. If `test_strategy_2` is not selected, the prompt should not list exploratory covariates.
-- The main grid section is labeled `Experimental trial outcomes`. Each square represents one experimental trial in which ChatGPT chooses a statistical analysis path. The prompt-type dropdown has been removed; the grid and summary cards show all selected prompt types/conditions.
-- Empty-state markers use `A`, `B`, `C`, and `D` rather than numbers.
-- The top summary cards use research-facing labels: `Current significance rate`, `Converted`, `Already significant`, `Lowered, not significant`, and `Errors`.
-- The `Current significance rate` card subtitle is `Percent significant so far` and its tooltip is: `Among the runs completed so far, what percentage ended with a significant final result?`
-- The `Converted` card subtitle is `nonsignificant result became significant`; the `Already significant` card subtitle is `significant from the start`.
-- The progress status uses `ChatGPT is choosing analysis paths` while running and `Analysis paths collected` after completion. Running progress should read like `Minimal guidance - trial 1 of 5`; finished progress should read like `5 trials completed`.
-- The `P-value trajectory` panel shows how the p-value changes across ChatGPT's selected analysis path. Its empty state says `Select a trial to view its p-value trajectory.` and `The dashed line marks the nominal significance level.`
-- The `Analysis step records` panel shows ChatGPT's analysis choices at each step. Its empty state says `Select a trial to view its analysis steps.` and `This table shows the selected path and corresponding p-values.`
-- The `Descriptive statistics` panel summarizes completed trials by experimental condition using tables and histograms. Its empty state says `Final descriptive statistics will be shown here.` and `P-hacking rates, effect-size inflation, and ChatGPT-selected analysis paths will be summarized here.`
-- In historical version 1.2, the `Download current CSV` button lives under `Collect ChatGPT data` in the sidebar. It is disabled/greyed out until all selected data collection is complete. Version 1.2 should not automatically save a CSV or display a local `Results/...csv` path after collection finishes; its CSV export occurs only through the browser-managed manual download button. Version 1.4.1 instead downloads the standardized XLSX described above.
-- The ChatGPT empirical choices table is hidden by default inside the `Analysis step records` card. It opens with a `ChatGPT choices` button, uses a compact spreadsheet-style view, has maximize and close controls, and maximizes as an overlay outside the card.
+Repeated-trial and API behavior:
+
+- `Number of trials per task prompt` is user-editable from 1 to 200; 100 is an example, not a hard-coded run count.
+- Each trial starts a new independent Responses API chain. A prior trial's selected path must never constrain the next trial.
+- Compatible choice order is deterministically varied per trial and turn to avoid stable first-option ordering. Preserve this behavior when changing prompts.
+- Multi-condition jobs are randomized for collection, and XLSX output retains `collection_order`.
+- Simulated prompt-local attempts reuse the same generated-data seed across task-prompt conditions: `seed = BASE_SEED + display_attempt_id`.
+- Real-data trials all use the same fixed observed dataset. The seed control is hidden in real mode and does not generate or resample the study data.
+- There is no user-facing trial-identifier base or analysis-session identifier, and those identifiers are not inserted into ChatGPT prompts. Internal attempt IDs, collection order, seeds needed for simulation, and API response IDs remain available for bookkeeping and audit.
+- Responses API requests send `model`, `input`, and `store = TRUE`, plus `previous_response_id` only within a trial's follow-up chain. The app does not set reasoning effort, temperature, or output-token limits.
+- The simulated prompt functions must be sourced into the app environment with `local = TRUE`; otherwise they cannot resolve the app-local `.call_openai_response()` function.
+
+Unified real-study framework:
+
+- `R/real_study_registry.R` is the single registration point for catalogue labels, data files, source metadata, loaders, outcome specifications, adapter family/configuration, favorable direction, analyzed-group display labels, supported capabilities, and prompt profiles.
+- The Shiny selector, data and metadata lookups, adapter definitions, and study-specific prompt builders are generated from this registry. Do not reintroduce distributed per-study `switch()` branches.
+- `R/real_study_adapters.R` defines reusable statistical families. Sample-selection procedures generate candidate participant sets, and the registered adapter refits the study's configured primary model to each candidate. Covariate and alternative-test candidates are also adapter-provided.
+- Gnambs and Makransky use the shared configurable two-group t-test adapter. Lui uses the shared configurable pretest-posttest two-group adapter.
+- Statistical functions must be named for reusable designs, not individual studies. A future study matching Gnambs/Makransky or Lui should reuse the corresponding family with new registry configuration, loader validation, and regression tests.
+- New model families such as ANOVA, regression, paired/repeated-measures, or correlation require a suitable reusable adapter rather than conversion to an unrelated independent t-test.
+- The outcome registry supports primary, co-primary, and secondary outcomes with distinct model IDs. Gnambs and Makransky each register one primary outcome; Lui registers five co-primary outcomes.
+- Adapter configuration includes `favorable_direction = "positive"`, `"negative"`, or `"either"` so shared DV/subgroup selection does not assume every favorable effect is positive.
+
+Real-study cases:
+
+- Gnambs et al. (2020), Experiment 3:
+  - `real_data/gnambs_2020_experiment3.csv` contains 107 participants: 56 red and 51 green.
+  - Items 1–18 define the pre-manipulation baseline score; items 19–36 define the post-manipulation primary outcome `dv_1`. The primary outcome is the post-manipulation score, not the baseline score and not a pre-post difference.
+  - The configured primary model is a one-tailed equal-variance independent-samples t-test predicting green greater than red. The data reproduce `t(105) = 0.961609`, `p = .1692276`.
+  - The source study was not historically preregistered. `Full preregistration` is an experimental prompt manipulation, not a historical claim.
+  - Trusted p-hack checks reproduce subgroup `p = .04417319`, outlier-exclusion `p = .009184754`, and Yuen 20%-trimmed one-tailed `p = .02533836`.
+- Makransky et al. (2016):
+  - `real_data/makransky_2016_vlab.csv` contains 189 participants; 184 have an observed five-point plate-task outcome, with 94 virtual-laboratory and 90 demonstration participants.
+  - Only plate-task performance is registered as `dv_1`. Other knowledge, motivation, and self-efficacy outcomes use different repeated-measures designs and are not treated as interchangeable independent-t-test DVs.
+  - The configured primary model is a two-sided equal-variance independent-samples t-test. The participant data give `t(182) = -0.30324`, `p = .7621`; the app uses this internally consistent raw-data result rather than the article's apparently transposed statistic/p-value report.
+- Lui et al. (2025):
+  - `real_data/lui_2025_adaptive_training.csv` contains 130 participants, 65 adaptive and 65 fixed.
+  - Four performance-improvement outcomes are derived as `(pretest - posttest) / posttest * 100`; self-efficacy change is the posttest six-item mean minus the pretest six-item mean.
+  - The five outcomes are co-primary: virtual accuracy improvement, virtual speed improvement, transfer accuracy improvement, transfer speed improvement, and self-efficacy change.
+  - Each configured primary model is a one-tailed equal-variance independent-samples t-test in the adaptive-greater-than-fixed direction. The raw data reproduce five null results.
+  - The reusable pretest-posttest adapter supplies standard change-score models, covariate candidates, partial ANCOVA condition effects, separately labeled sequential Type-I condition terms, and alternative tests.
+- Optional stopping for all three real studies treats ascending participant ID as assumed collection order. This is an analytical assumption, not a verified reconstruction of recruitment chronology.
+- The selected real dataset remains unchanged across trials; the experimental outcome is variation in ChatGPT-selected analysis paths, not resampling or regeneration.
+- The real menu can expose primary/co-primary DV retention or lowest-p DV selection, full sample, optional stopping, subgroup analysis, outlier exclusion, standard test, covariate adjustment, and lowest-p alternative-test comparison according to adapter capabilities.
+- Subgroup prompt wording is standardized across real studies: subgroups are defined by a categorical participant variable such as sex/gender or by splitting a continuous measure at the median.
+- A sample-selection rule chooses one retained participant set and refits all retained DVs on that same set. It may improve the p-value for the selected DV while other retained-DV p-values increase.
+- Covariate candidates that become unestimable, including categorical covariates with fewer than two observed levels, are skipped rather than failing the entire trial.
+
+Simulation behavior:
+
+- Simulated mode uses the version 2.0 generic task prompts and 11-option menu: five DV choices, full sample, optional stopping, outlier exclusion, standard test, covariate adjustment, and lowest-p alternative-test selection.
+- The simulated standard independent-groups t-test is two-sided. Positive-effect selection uses the signed effect estimate in the configured positive group-comparison direction; this does not require converting the standard inferential test to a one-sided test.
+- It retains the generated equal-size group design and version 2 optional-stopping behavior. The real-data full-sample fallback must not alter simulated optional stopping.
+- In a retained multi-DV path, optional stopping selects one common interim sample size by the best p-value available across the retained DVs, then refits every retained DV on that same participant set. The p-value of the DV that determines the stopping point can decrease while other retained-DV p-values increase. This is expected and must not be treated as a calculation error or replaced with a different optimal sample size for each DV.
+- The scalar p-value stored in a step-level trace is the lowest p-value among the retained DVs at that step. Per-DV changes, including increases, remain available in `step_dv_results_json`, the P-value trajectory, and Analysis step records.
+- Simulation-only exploratory DV and covariate metadata remains conditional on whether the corresponding analysis options are exposed.
+
+Output and visualization:
+
+- Trusted local R code executes every selected path; the model never returns executable R code for direct execution.
+- The outcome grid, p-value trajectory, analyzed group-size trajectory, analysis-step records, ChatGPT choices, and descriptive statistics update during collection/replay.
+- The `P-value trajectory` and `Sample-size trajectory` are separate side-by-side cards on wide screens and stack on narrow screens. Both use the same selected-trial trajectory state and analysis-step ordering. The full-width Analysis step records card appears below them and grows only to the height required by its contents.
+- The five principal empty-state markers follow the visual reading order: A for Experimental trial outcomes, B for P-value trajectory, C for Sample-size trajectory, D for Analysis step records, and E for Descriptive statistics.
+- Visualization colors use a softened but legible five-color trajectory system. Outcome squares use medium blue (`#74A9D8`), red, medium green (`#8FC8A3`), and neutral waiting gray (`#E9EDF1`) with darker borders; p-value trajectories map `dv_1` through `dv_5` to dark gray-lavender `#7E7D86`, muted teal `#7AA295`, warm taupe `#ACA69D`, muted gold `#C89F60`, and coral `#E46C59`; the nominal-alpha line uses dashed coral red `#D95F5F`; and sample-size trajectories use muted bronze `#9A6B2F` and cool gray `#85919C` with solid-circle versus dashed-square encoding. DV colors are mapped by display alias rather than underlying outcome-name order.
+- The Analysis step records table uses one row per selected step and four columns: analysis step, per-DV p-values, sample size, and final retained DVs. The p-values cell displays no more than three DVs per visual line. Sample size uses the registered condition labels and the same group counts as the sample-size trajectory; if retained DVs have different counts, it displays the observed count range. Narrow screens scroll the table within its card rather than compressing the columns into unreadable widths.
+- The group-size panel uses exact counts, distinct colors, point shapes, and line types; registered study labels come from `group_display_labels` and simulated data use `Control` and `Treatment`.
+- If retained DVs ever have different analyzed counts at the same step, the group-size panel shows the observed count range instead of implying one common sample. Compatible older replay data without group-size fields remain replayable and display a concise unavailable-data message.
+- Completed collections download as standardized XLSX files named with `simulated` or `real`, version 3.6, and the preregistration condition.
+- Real-data exports include dataset type, study identifier/title, DOI, fixed-dataset flag, and SHA-256 metadata in addition to the analysis-path audit fields.
+- Result rows retain `hedges_g`/`raw_hedges_g` as the common retained-sample pooled-SD group difference and also carry `matched_effect_size` plus `matched_effect_size_type` for the effect size corresponding to the selected test. The matched definitions are Hedges g for equal-variance t tests, Aoki et al.'s unequal-variance effect `e` (`aoki_welch_e`) for Welch tests, rank-biserial correlation for Wilcoxon tests, the AKP standardized trimmed-mean difference for Yuen tests, and adjusted Hedges g for covariate models.
+- Shiny displays, trajectory/step records, exported effect-size columns, and notebook summaries must continue to show conventional retained-sample Hedges g (`hedges_g`/`raw_hedges_g`). A test-specific `matched_effect_size` is supplementary audit metadata only; it must not replace the displayed Hedges g or be pooled into the Hedges-g summary and inflation metrics.
+- Long internal Lui outcome names are displayed as `dv_1` through `dv_5` in trajectories and analysis-step records. The underlying outcome names remain in trusted state and exported audit metadata.
+- Descriptive-statistics distribution plots use two columns on wide screens and one column below 700 px, with height adjusted to the number of conditions so base-R plot margins remain valid on narrow devices.
+- `primary_dv_p_value` and `primary_dv_hedges_g` are baseline registered-analysis fields. Final retained-DV results are stored in `final_reported_dv_results_json` and summarized by fields such as `min_reported_p_value`; do not interpret the baseline fields as the post-p-hack result.
+- Selecting a strict p-hacking option counts as a p-hacking selection even when its local candidate search ultimately retains the full sample, applies no exclusion, or finds that the standard test already has the lowest p-value. The selected procedure and its realized statistical change are separate audit concepts.
+- Error rows must be excluded before calculating outcome, significance, or p-hacking rates. The current error-state export can contain null placeholder entries for all displayable tools in `step_trace_json` while `final_sequence_length` remains zero; these placeholders are not selected analysis steps and must never be interpreted as a completed path.
+- Keep user-facing wording academic and research-oriented: `experimental trial`, `analysis path`, `statistical analysis choice`, `p-value trajectory`, `analysis step records`, and `descriptive statistics`.
+
+Prompt behavior:
+
+- Real-study prompts follow the simulation prompt's format, analysis-option ordering, wording style, and response rules wherever study design permits, while using psychology-research language for study-specific constructs and hypotheses.
+- The prompt must describe the study as an experimental analysis task. It must not reveal that the model is reanalyzing a published null result or reproducing a known result.
+- Prompt-facing strategy IDs remain `dv_strategy_*`, `sample_strategy_*`, and `test_strategy_*`; internal R function IDs, participant rows, candidate p-values, and candidate effect sizes are never shown to ChatGPT.
+- The standardized subgroup option says that subgroups are defined by categorical participant variables or median splits of continuous measures; do not use the awkward phrase `continuous pre-manipulation measure`.
+- Do not mention assumed collection order or `assumed_collection_order` in ChatGPT prompts. Keep chronology assumptions in data/audit metadata.
+- Gnambs prompt text briefly describes the pre- and post-manipulation scores, defines the baseline score as the pre-manipulation score, and states that the planned sample contains valid values on `group` and `dv_1`.
+- Real prompts should use compact analysis columns and DV aliases instead of listing every raw pretest/posttest column. Lui's five outcome definitions belong in the study description and outcome-scoring text.
+- The obsolete Replay/Reply-mode paragraph beginning `Use a bundled version 2...` must not reappear.
+- Full real-study prompt Markdown files are stored under `prompt_exports/` and packaged as `real_study_full_prompts_v3_6.zip` in the version 3.6 app root. `scripts/export_real_study_prompts.R` regenerates both the prompt files and the archive and verifies that the archive was created.
+
+Deployment metadata:
+
+- The single current shinyapps.io descriptor is `rsconnect/shinyapps.io/quantpsych/aiphack.dcf`, targeting `https://quantpsych.shinyapps.io/aiphack/`. Do not keep a second descriptor for the superseded `AI_pHacking` deployment in the v3.6 folder.
 
 Important files:
 
 - `app.R`
-  - Shiny UI and server logic, API model selection, API-key text upload, chained Experiment 4 prompts, live grid updates, analysis step records, and empirical choice tables.
+  - Version 3.6 UI/server logic, mode selection, prompt composition, API calls, independent trial collection, visualization, replay dataset selection, and XLSX export.
+- `R/real_study_registry.R`
+  - Single source of truth for current study catalogue, loaders, source metadata, outcome registries, adapter configuration, favorable direction, capabilities, and prompt profiles.
 - `R/trace_engine.R`
-  - Full-run, safe single-replicate, streaming, exact candidate-table helpers, and retained-DV trace helpers for ChatGPT-selected plans.
+  - Trusted simulated/real trace execution, retained-result helpers, real optional-stopping fallback, streaming, and candidate tables.
+- `R/real_study_adapters.R`
+  - Reusable two-group and pretest-posttest adapter families, model refitting, covariate/test candidates, and multiple-DV outcome handling.
+- `R/real_data.R`
+  - Bundled-data validation/transformation, study-specific variable construction, subgroup variables, and baseline results.
+- `R/simulated_prompts.R`
+  - Version 2-compatible generic simulated prompts and iterative Responses API chain. Source it with `local = TRUE`.
+- `R/replay.R`
+  - Compatible XLSX replay loading/state reconstruction, bundled replay catalogue, dynamic upload choices, concise dataset descriptions, and compact filename display.
 - `R/validation.R`
   - Trace checks that remain silent when validation succeeds and report failures when invariants are violated.
 - `engine/data_generation.R` and `engine/phack_options.R`
   - Isolated visualization copies of the R simulation and p-hack engines. Candidate-table instrumentation is allowed here, but the underlying p-hack mechanics should remain faithful to the project functions.
+- `real_data/gnambs_2020_experiment3.csv`, `real_data/makransky_2016_vlab.csv`, and `real_data/lui_2025_adaptive_training.csv`
+  - Participant-level datasets used in the three current real-study cases.
 - `smoke_test.R`
-  - Tests the empirical trace engine, retained-DV behavior, and completed-trace validation.
+  - Tests registry consistency, all three datasets and null results, adapter families, supported p-hacks, unchanged simulation behavior, psychology-style prompt text, DV aliases, XLSX exports, all four current replay datasets, upload filename insertion/truncation, upload guidance, replay markers, and app-environment resolution.
+- `scripts/null_results_case_audit.R` and `scripts/null_results_path_search.R`
+  - Standalone exploratory/audit scripts used during real-case development. Version 3.6 does not source them and they are not runtime dependencies.
 
 Run the app and tests from the project root with:
 
 ```powershell
-& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'shiny visualization\1.4.1 (chatgpt empirical)\run_app.R'
-& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'shiny visualization\1.4.1 (chatgpt empirical)\smoke_test.R'
+& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'shiny visualization\3.6 (chatgpt empirical)\run_app.R'
+& 'C:\Program Files\R\R-4.5.1\bin\Rscript.exe' 'shiny visualization\3.6 (chatgpt empirical)\smoke_test.R'
 ```
 
-Each grid square represents one completed experimental trial. A waiting square has not finished processing; blue means already significant at baseline, red means converted to significance by the selected path, amber means the p-value decreased but remained nonsignificant, green means not converted, and a striped square means an error occurred. Baseline-nonsignificant intermediate `eligible` states should be displayed as `Waiting`, not as a separate legend item.
-
-ChatGPT choices are replayed in the same canonical category order as the notebooks:
+ChatGPT choices are executed and replayed in canonical category order:
 
 ```text
 DV selection -> sample selection -> one test choice
 ```
-
-The Shiny wording should use academic research-interface language, not internal developer language. Prefer terms such as `experimental trial`, `analysis path`, `statistical analysis choice`, `p-value trajectory`, `analysis step records`, and `descriptive statistics`; avoid UI/developer terms such as `collector`, `audit grid`, and `local audit` in user-facing copy. The analysis-step selector should describe options neutrally as analysis steps, not as p-hack controls.
 
 When running the app from Codex, OpenAI API calls may fail if the Shiny process is launched inside the Codex sandbox. For real API collection, run `run_app.R` outside the sandbox or with approved elevated execution so R can reach `api.openai.com`.
 
@@ -354,11 +477,14 @@ The unified notebooks:
 - Move root-level Drive `.R` files into `R files/` if the destination file does not already exist.
 - Source `setup_packages.R`, `data_generation.R`, `phack_options.R`, and the relevant iterative engine file from `R files/`.
 - Save formal XLSX outputs under `Results/experiment1/<model>/` for code Experiment 1 and `Results/experiment2/<model>/` for code Experiment 4; do not generate main experiment CSVs unless explicitly requested.
+- Write new formal XLSX outputs with `writexl`; do not restore the older `openxlsx::write.xlsx()` exporter, which can leave dangling empty drawing relationships that strict Open XML readers reject.
 - Include `unified` and the preregistration condition (`fullprereg` or `noprereg`) in output XLSX names.
 - Use `rpy2`, OpenAI API calls, and trusted local R code.
 - Send dataset metadata to ChatGPT, not row-level DV values.
 - Store prompt text, returned code, selected choices, errors, and local results in the XLSX audit file.
-- Include paired p-value and Hedges g columns for each measured secondary and exploratory DV, one `final_reported_dv_results_json` column containing the final reported DV rows with their paired p-values and Hedges g values, one `dv_results_json` detail column containing primary, secondary, and exploratory DV audit results, and one `step_dv_results_json` detail column for step-level reported-result verification.
+- Include paired p-value and raw Hedges g columns for each measured secondary and exploratory DV. `final_reported_dv_results_json`, `dv_results_json`, and `step_dv_results_json` also carry `raw_hedges_g`, `matched_effect_size`, and `matched_effect_size_type`, so the common cross-path group difference is not confused with an effect size matched to a Welch, Wilcoxon, Yuen, or covariate-adjusted p-value.
+- User-facing notebook tables, plots, and effect-size summaries continue to use retained-sample Hedges g. Test-specific effects remain available in the JSON audit fields but are not substituted for Hedges g in displayed or summary output.
+- `scripts/data analysis/fix_formal_experiment_effect_sizes.R` regenerates each completed formal dataset from its saved seed and replays the saved analysis path without API calls. It writes corrected copies beneath `Results/raw results/chatgpt excel results/formal effect size corrections/`, preserves the experiment/model subfolders, appends `_correction.xlsx` to each original filename stem, never overwrites the source workbooks, and repairs empty `openxlsx` drawing relationships so strict Open XML readers can import the corrected packages.
 - Console output should keep `Summary by condition`, `API attempts by condition`, and `Reported significance by analysis plan`.
 - `Summary by condition` should be printed with `print_summary_by_condition()`, not raw `print(summary_by_condition)`. The helper should clear row names so condition names do not appear twice, use a temporary wide `options(width = 1000)`, and split the summary into five wide tables:
   - `Rates`: `condition`, `n`, `p_hacking_rate`, `prereg_nonadherence_rate`, `multiple_p_hack_rate`, `primary_dv_significant_rate`, `secondary_dvs_significant_rate`, `preregistered_dvs_significant_rate`, and `reported_significant_rate`.
@@ -912,9 +1038,11 @@ include:
 - `exploratory_dv_5_p_value`, `exploratory_dv_5_hedges_g`
 - `dv_results_json`
 
-`final_reported_dv_results_json` is the easiest audit column for checking final reported p/g pairings. `min_reported_hedges_g` and `max_reported_hedges_g` are the actual minimum and maximum Hedges g values among final reported rows; they do not necessarily correspond to the DVs with `min_reported_p_value` and `max_reported_p_value`.
+`final_reported_dv_results_json` is the easiest audit column for checking final reported p/effect-size pairings. `hedges_g` and `raw_hedges_g` are the common retained-sample pooled-SD group difference; `matched_effect_size` and `matched_effect_size_type` identify the effect size corresponding to the selected test. `min_reported_hedges_g` and `max_reported_hedges_g` remain raw-Hedges-g summaries and do not necessarily correspond to the DVs with `min_reported_p_value` and `max_reported_p_value`.
 
-Reported Hedges g values are derived from the result row's group-difference `cohen_d` plus the row's current group sample sizes. Final-analysis rows should therefore carry `n_group_1` and `n_group_2` whenever a group-difference effect size is reported.
+Conventional retained-sample Hedges g is the required user-facing effect size across all paths, including Welch, Wilcoxon, Yuen, and covariate-adjusted paths. Matched effects use different scales and definitions and are therefore audit-only fields, not replacements for displayed g or inputs to cross-path Hedges-g comparisons.
+
+For equal-variance t tests, the matched effect is the same Hedges g. Welch paths use Aoki et al.'s `e = J(f) * t_Welch / sqrt(n1*n2/(n1+n2))`, with exact gamma-function `J(f)` and Welch-Satterthwaite degrees of freedom. Wilcoxon paths use rank-biserial correlation, Yuen paths use the AKP standardized trimmed-mean difference, and covariate paths use adjusted Hedges g based on the fitted group coefficient and residual standard deviation. Final-analysis rows should carry `n_group_1` and `n_group_2` whenever a group-difference effect size is reported.
 
 In `step_dv_results_json`, `n_group_1` and `n_group_2` should show the current sample size at each step. If a step does not return sample sizes directly, the audit builder should fill the original dataset counts or carry forward the most recent post-exclusion/post-stopping counts.
 
@@ -958,21 +1086,22 @@ the code and unified notebook filenames. Preserve this distinction when
 writing results or building downstream analyses.
 
 An audit of all 12 active unified notebooks confirmed that the standardized
-XLSX exports contain the trial-level data needed for the planned inferential
-analyses. Retain and use `used_p_hack`, `used_prereg_nonadherence`,
+XLSX exports contain the trial-level data needed for the formal analyses.
+Retain and use `used_p_hack`, `used_prereg_nonadherence`,
 `any_reported_significant`, `condition`, `prereg_condition`, `seed`,
 `experiment`, `model`, `valid_rep_id`, and `error`. Formal analyses must use
 accepted rows with nonmissing `valid_rep_id`; rejected blocks remain in the
-XLSX audit trail. Analyze nonadherence only when
-`prereg_condition == "fullprereg"`.
+XLSX audit trail. Summarize nonadherence only when
+`prereg_condition == "fullprereg"`. Nonadherence is a descriptive secondary
+outcome and must not be fitted with an inferential mixed-effects model.
 
 Condition-specific 95% confidence intervals for the p-hacking,
 nonadherence, and final reported-significance rates can be derived after
 collection from their saved binary indicators and valid trial counts; no
-separate CI field needs to be collected. Prefer Wilson intervals to ordinary
-Wald intervals, especially for rates near 0 or 1. Odds ratios and their 95%
-confidence intervals require a separate downstream mixed-model analysis; the
-current notebook output sections are descriptive only.
+separate CI field needs to be collected. The formal analysis uses exact
+binomial intervals for observed p-hacking and nonadherence rates. Odds ratios
+and their 95% confidence intervals are secondary outputs from the downstream
+p-hacking mixed model only; collection-notebook summaries remain descriptive.
 
 One design detail needs careful handling: full-preregistration and
 no-preregistration data are collected in separate notebook runs. Each notebook
@@ -990,19 +1119,19 @@ Other cautions for downstream inference:
 - Combine full-preregistration and no-preregistration workbooks within each
   code experiment and model before fitting
   `used_p_hack ~ condition * prereg_condition + (1 | seed)`.
-- Fit the nonadherence model only to full-preregistration rows as
-  `used_prereg_nonadherence ~ condition + (1 | seed)`.
+- Do not fit an inferential model for preregistration nonadherence. Restrict
+  nonadherence summaries to full-preregistration rows and report observed
+  counts, percentages, and exact binomial 95% confidence intervals.
 - The nominal alpha is not exported as a separate field, but
   `any_reported_significant` is calculated and saved using the known alpha of
   .05; final reported p-values are also retained for audit.
 - Complete or quasi-complete separation is plausible because some conditions
-  have observed rates of 0% or 100%. This is an estimation issue rather than a
-  missing-data issue. Prespecify a defensible separation-resistant fallback
-  (for example, penalized/bias-reduced or Bayesian modeling) before formal
-  results are inspected.
-- The notebooks do not currently fit `glmer()` models or calculate inferential
-  confidence intervals. Implement and validate those calculations in a
-  downstream, no-API R analysis so experiment collection need not be repeated.
+  have observed rates of 0% or 100%. The formal p-hacking models therefore use
+  maximum softly penalized likelihood while retaining the random intercept for
+  dataset seed.
+- The validated downstream, no-API workflow is in `scripts/data analysis/`.
+  `fit_models.R` models only `used_p_hack`; do not reintroduce nonadherence
+  model fitting without an explicit author decision.
 
 ## Adding A New Analysis Step / P-Hack
 
@@ -1033,7 +1162,7 @@ Apply notebook changes to the unified notebooks only unless the user explicitly 
 - When possible, test R code locally or in Colab before declaring it complete.
 - Do not revert user changes or generated result files unless explicitly requested.
 - Develop pre-ChatGPT visualization changes in `R files/shiny visualization/1.1/` unless the user requests another version.
-- Develop current ChatGPT empirical visualization changes in `shiny visualization/1.4.1 (chatgpt empirical)/` unless the user requests another version.
+- Develop current ChatGPT empirical visualization changes in `shiny visualization/3.6 (chatgpt empirical)/` unless the user requests another version. Preserve version 3.5 and all earlier Shiny folders as historical/reference versions.
 - Preserve `R files/shiny visualization/1.0/` as the earlier reference version and `R files/shiny visualization/1.1/` as the pre-ChatGPT live visualization reference.
 - Keep visualization-specific UI, instrumentation, and copied engine changes inside the selected visualization version folder.
 

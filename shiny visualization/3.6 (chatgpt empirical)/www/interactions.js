@@ -56,10 +56,43 @@
     keepApiKeyInputOnButton();
   }
 
+  function syncReplayDatasetTitle() {
+    var summary = document.querySelector(".replay-dataset-summary[data-source-name]");
+    if (!summary) return;
+
+    var fullName = summary.getAttribute("data-source-name");
+    if (!fullName) return;
+
+    var select = document.getElementById("replay_dataset");
+    var selectedItem = document.querySelector(
+      "#replay_dataset + .selectize-control .selectize-input > .item"
+    );
+    if (select) select.setAttribute("title", fullName);
+    if (selectedItem) selectedItem.setAttribute("title", fullName);
+  }
+
+  function initializeReplayDatasetTitle() {
+    syncReplayDatasetTitle();
+    if (!document.body || document.body.dataset.replayTitleObserver === "true") return;
+
+    document.body.dataset.replayTitleObserver = "true";
+    new MutationObserver(syncReplayDatasetTitle).observe(document.body, {
+      childList: true,
+      subtree: true
+    });
+  }
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initializeApiKeyControl);
+    document.addEventListener("DOMContentLoaded", function () {
+      initializeApiKeyControl();
+      initializeReplayDatasetTitle();
+    });
   } else {
     initializeApiKeyControl();
+    initializeReplayDatasetTitle();
   }
-  document.addEventListener("shiny:connected", initializeApiKeyControl);
+  document.addEventListener("shiny:connected", function () {
+    initializeApiKeyControl();
+    initializeReplayDatasetTitle();
+  });
 })();
