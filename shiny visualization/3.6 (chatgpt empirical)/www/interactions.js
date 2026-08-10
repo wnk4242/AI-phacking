@@ -18,8 +18,12 @@
     if (!input) return;
 
     var button = input.closest(".btn-file");
-    if (button) button.style.overflow = "hidden";
+    if (button) {
+      button.style.overflow = "hidden";
+      button.setAttribute("title", "");
+    }
 
+    input.setAttribute("title", "");
     input.style.setProperty("top", "0", "important");
     input.style.setProperty("left", "0", "important");
     input.style.setProperty("width", "100%", "important");

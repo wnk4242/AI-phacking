@@ -1,0 +1,15 @@
+check,passed,detail
+analytic_trial_count,TRUE,7200
+derived_fields_present,TRUE,
+mean_p_change_identity,TRUE,reference_p_mean - final_reported_p_mean
+mean_logp_change_identity,TRUE,final_reported_logp_mean - reference_logp_mean
+uncorrected_hedges_g_change_identity,TRUE,conventional workbook hedges_g; no corrected effect-size fields used
+required_model_outputs_present,TRUE,
+five_outcomes_per_experiment_model,TRUE,30 fitted models
+eight_condition_estimates_per_fit,TRUE,240
+sixteen_planned_contrasts_per_fit,TRUE,480
+planned_contrast_family_sizes,TRUE,task_instruction_within_preregistration 6; preregistration_within_task_instruction 4; instruction_by_preregistration_difference_in_differences 3; average_preregistration_among_result_seeking 1; enhanced_vs_direct_significance_seeking 2
+all_model_fits_converged,TRUE,
+primary_model_task_families_use_dunnett,TRUE,"Dunnett-type simulation (joint asymptotic draws), Dunnett-type max-t seed-block bootstrap"
+finite_model_estimates,TRUE,condition and contrast estimates
+bootstrap_complete_and_intervals_ordered,TRUE,2000/2000 minimum successful replicates per target

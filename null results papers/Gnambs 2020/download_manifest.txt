@@ -1,0 +1,44 @@
+GNAMBS ET AL. (2020) DOWNLOAD MANIFEST
+
+Article
+
+Gnambs, T., Kovacs, C., & Stiglbauer, B. (2020). Processing the word red and
+intellectual performance: Four replication attempts. Collabra: Psychology,
+6(1), Article 3. https://doi.org/10.1525/collabra.277
+
+Paper file:
+Gnambs_2020_Processing_the_Word_Red_and_Intellectual_Performance.pdf
+
+Paper source:
+Open-access mirror of the University of California Press article:
+https://pdfs.semanticscholar.org/8ee4/aa755d2ffa94e6e7f1afe180bb41b15bcbe8.pdf
+
+Verification:
+- Status: open_access_downloaded
+- PDF signature: %PDF-
+- Page count: 7
+- SHA-256: 46bae0591bf677d4898db0fc0767491a5c0da301037805f95ee5dbea1fc5bb50
+- First rendered page visually verified against the article title and authors.
+
+Public data and analysis source:
+https://osf.io/5ckvd/
+
+Archived analysis files:
+- 1_Color_red_study_1.R (OSF download vrhd9)
+- 2_Color_red_study_2.R (OSF download a42bk)
+- 3_Color_red_study_3.R (OSF download m27hd)
+- 4_Color_red_study_4.R (OSF download hjg72)
+- 6_Session_information.R (OSF download c4hqx)
+
+Archived raw-data and codebook files:
+- study1_raw.csv (OSF download ufkaq)
+- study1_codebook.txt (OSF download 2ysjv)
+- study2_raw.csv (OSF download w9bke)
+- study2_codebook.txt (OSF download ztq4b)
+- study3_raw.csv (OSF download ndc4w)
+- study3_codebook.txt (OSF download d4t67)
+- study4_raw.csv (OSF download 9gpc8)
+- study4_codebook.txt (OSF download xfgza)
+
+The Shiny 3.1 real-data case uses the original Study 3 raw CSV. Its SHA-256 is:
+b81309c62552e45832dbdf54367f226d10f119cdaa8c0eaab80236c61b69c283

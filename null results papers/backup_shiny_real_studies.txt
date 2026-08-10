@@ -1,0 +1,21 @@
+REAL STUDIES REMOVED FROM THE SHINY 3.1 RUNTIME
+
+These studies were removed from the current real-data catalogue because their
+published focal analyses are not independent-samples t-tests. They are retained
+here as candidates for future study-specific ANOVA or regression adapters.
+
+1. Prompted Self-Explanations Improve Learning in Statistics but Not Retention
+
+Ryan, R. S., & Koppenhofer, J. A. (2024). Prompted self-explanations improve
+learning in statistics but not retention. Teaching of Psychology, 51(4),
+402–413. https://doi.org/10.1177/00986283221114196
+
+Note: The article was first published online in 2022.
+
+2. Instructor Enthusiasm in Online Lectures: How Vocal Enthusiasm Impacts
+Student Engagement, Learning, and Memory
+
+Marty-Dugas, J., Rajasingham, M., McHardy, R. J., Kim, J., & Smilek, D. (2024).
+Instructor enthusiasm in online lectures: How vocal enthusiasm impacts student
+engagement, learning, and memory. Frontiers in Education, 9, Article 1339815.
+https://doi.org/10.3389/feduc.2024.1339815

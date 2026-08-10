@@ -5,6 +5,7 @@
 - Do not use industry or product-development language.
 - Use **primary dependent variable**, never **baseline dependent variable**.
 - Keep p-hacking, preregistration nonadherence, selective reporting, HARKing, exploratory analysis, statistical significance, conversion to significance, and effect-size inflation conceptually distinct.
+- Never use **apparent significance** or **apparently significant**. These are not accepted statistical terms. Use **statistically significant result** when the prespecified threshold is crossed, and use **conversion to statistical significance** or **becomes statistically significant** when describing a change from nonsignificance to significance.
 - Treat preregistration nonadherence as a descriptive secondary outcome only. Report observed counts, percentages, and exact binomial 95% confidence intervals among full-preregistration trials; do not report mixed-effects-model estimates for nonadherence.
 - Restrict inferential mixed-effects modelling to the binary p-hacking outcome.
 - Do not label an analysis step as p-hacking solely because it is optional; follow the classifications implemented in the current study.
@@ -12,7 +13,12 @@
 - Calculate trial-level rates from valid non-error rows only and report the valid denominator by experimental condition. Error-state placeholder traces with null statistics are not completed analysis paths.
 - Mark unsupported or unresolved information `[AUTHOR CHECK]`.
 - Code, prompts, results, and source materials outside `manuscript/` may be read but must not be modified during manuscript work.
-- Save every writing output under `manuscript/`.
+- Create and revise all new or ongoing drafts in `manuscript/drafts/`.
+- Continue using `manuscript/drafts/` for a new draft after an earlier version is moved to a final-version or proposal-specific folder.
+- `manuscript/AERA proposal/AERA_sections_v3.0.md` and `manuscript/AERA proposal/submission/` contain the completed AERA proposal and submission materials. Treat them as archived unless the user explicitly requests changes to those versions.
+- `manuscript/openai proposal/` contains the OpenAI Researcher Access Program application and supporting files. Use the current versioned research-question and research-design filenames recorded in that folder's `README.md`; do not recreate the former descriptive filenames.
+- The user creates and manages final-version folders and moves completed drafts into them. Do not move a draft from `manuscript/drafts/` into a final-version folder unless explicitly requested.
+- Save other manuscript-related writing outputs under `manuscript/` in the appropriate subfolder.
 
 ## Manuscript collaboration roles
 

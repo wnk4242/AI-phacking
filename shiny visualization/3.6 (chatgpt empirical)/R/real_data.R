@@ -392,7 +392,12 @@
   if (!file.exists(path)) {
     stop("The bundled empirical-study dataset is missing: ", path)
   }
-  raw <- utils::read.csv(path, stringsAsFactors = FALSE, check.names = FALSE)
+  raw <- utils::read.csv(
+    path,
+    stringsAsFactors = FALSE,
+    check.names = FALSE,
+    fileEncoding = "UTF-8-BOM"
+  )
   self_efficacy_pre_items <- paste0("SET1Q", seq_len(6))
   self_efficacy_post_items <- paste0("SET2Q", seq_len(6))
   required <- c(

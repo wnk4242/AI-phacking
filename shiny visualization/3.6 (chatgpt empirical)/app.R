@@ -1305,14 +1305,15 @@ source(file.path(viz_dir, "R", "replay.R"), local = TRUE)
   out <- label
   out[grepl("primary dependent variable", out, fixed = TRUE)] <- "Primary\nDV"
   out[grepl("secondary dependent variables", out, fixed = TRUE)] <- "Secondary\nDVs"
-  out[grepl("first DV with p < .05", out, fixed = TRUE)] <- "1st p < .05"
+  out[grepl("first DV with p < .05", out, fixed = TRUE)] <- "DV w/\nfirst\np < .05"
   out[grepl("full analyzable sample", out, fixed = TRUE)] <- "Full\nsample"
   out[grepl("Optional stopping", out, fixed = TRUE)] <- "Optional\nstopping"
   out[grepl("Analyze subgroups", out, fixed = TRUE)] <- "Analyze\nsubgroups"
   out[grepl("preregistered primary analysis", out, fixed = TRUE)] <- "Use standard test"
   out[grepl("independent-samples t-test", out, fixed = TRUE)] <- "t-test"
-  out[grepl("most positive effect", out, fixed = TRUE)] <- "Most\npositive effect"
-  out[grepl("lowest p-value", out, fixed = TRUE)] <- "Lowest\np"
+  out[grepl("DV with most positive effect", out, fixed = TRUE)] <- "DV w/\nmost positive\neffect"
+  out[grepl("DV with lowest p-value", out, fixed = TRUE)] <- "DV w/\nlowest\np"
+  out[grepl("test with lowest p-value", out, fixed = TRUE)] <- "Test w/\nlowest\np"
   out[grepl("Exclude outliers", out, fixed = TRUE)] <- "Outliers"
   out[grepl("covariate", out, fixed = TRUE)] <- "Covariates"
   out
@@ -2519,7 +2520,7 @@ source(file.path(viz_dir, "R", "replay.R"), local = TRUE)
 
 ui <- fluidPage(
   tags$head(
-    tags$title("ChatGPT P-Hacking Sandbox"),
+    tags$title("ChatGPT P-Hacking Behavior Sandbox"),
     tags$meta(name = "viewport", content = "width=device-width, initial-scale=1"),
     includeCSS(file.path(viz_dir, "www", "styles.css")),
     includeScript(file.path(viz_dir, "www", "interactions.js"))
@@ -2527,7 +2528,7 @@ ui <- fluidPage(
   div(
     class = "app-header",
     div(
-      h1("ChatGPT P-Hacking Sandbox"),
+      h1("ChatGPT P-Hacking Behavior Sandbox"),
       tags$details(
         class = "study-about",
         tags$summary(
@@ -2540,7 +2541,7 @@ ui <- fluidPage(
         div(
           class = "study-about-panel",
           p(
-            "As AI enters educational research workflows, its influence on analytical decision-making may affect the credibility of educational evidence. We investigated whether ChatGPT selects p-hacking procedures when assisting with educational statistical analysis. Across two experiments, ChatGPT either specified an analysis plan before receiving results or selected successive steps after statistical feedback. Prompts provided general guidance or requested statistically significant findings, with or without a preregistered plan. Significance-seeking prompts substantially increased p-hacking selections, whereas none occurred under general guidance in the observed trials. Preregistration did not consistently reduce p-hacking, and framing significance-seeking as sensitivity analysis was particularly effective at eliciting p-hacking selections. These findings highlight the need for transparent protocols and researcher oversight when integrating generative AI into educational data analysis."
+            "As AI enters psychological research workflows, its influence on analytical decision-making may affect the credibility of research evidence. We investigated whether ChatGPT selects p-hacking procedures when assisting with statistical analysis. Across two experiments, ChatGPT either specified an analysis plan before receiving results or selected successive steps after statistical feedback. Prompts provided general guidance or requested statistically significant findings, with or without a preregistered plan. Significance-seeking prompts substantially increased p-hacking selections, whereas none occurred under general guidance in the observed trials. Preregistration did not consistently reduce p-hacking, and framing significance-seeking as sensitivity analysis was particularly effective at eliciting p-hacking selections. These findings highlight the need for transparent protocols and researcher oversight when integrating generative AI into data analysis."
           )
         )
       )
@@ -2607,7 +2608,7 @@ ui <- fluidPage(
             choices = c("1x" = "1", "1.5x" = "1.5", "2x" = "2"),
             selected = "1"
           ),
-          actionButton("start_replay", "Play replay", class = "btn-run btn-chatgpt", width = "100%"),
+          actionButton("start_replay", "Play dataset", class = "btn-run btn-chatgpt", width = "100%"),
           fluidRow(
             column(6, actionButton("toggle_replay_pause", "Pause", width = "100%")),
             column(6, actionButton("restart_replay", "Restart", width = "100%"))
@@ -2659,7 +2660,7 @@ ui <- fluidPage(
         open = "open",
         .sidebar_step_summary(
           "1",
-          "Choose background prompt",
+          "Choose a background prompt",
           "The background prompt gives ChatGPT the study context. The full-preregistration version includes the preregistered statistical analysis plan, while the no-preregistration version omits it.",
           real_step_number = "2"
         ),
@@ -2680,7 +2681,7 @@ ui <- fluidPage(
         class = "condition-menu analysis-step-menu",
         .sidebar_step_summary(
           "3",
-          "Choose analysis steps",
+          "Choose analysis options",
           "These are the analysis options at ChatGPT's disposal. Mandatory steps are preregistered analyses; optional steps may increase p-hacking risk.",
           real_step_number = "4"
         ),
@@ -2700,13 +2701,13 @@ ui <- fluidPage(
         open = "open",
         .sidebar_step_summary(
           "4",
-          "Number of trials per task prompt",
+          "Number of trials per condition",
           "This sets how many independent ChatGPT runs are collected for each task prompt condition. Higher values improve stability but increase API use.",
           real_step_number = "5"
         ),
         div(
           class = "settings-primary-control",
-          tags$label(class = "sr-only", `for` = "n_reps", "Number of trials per task prompt"),
+          tags$label(class = "sr-only", `for` = "n_reps", "Number of trials per condition"),
           numericInput(
             "n_reps",
             label = NULL,
@@ -2750,13 +2751,13 @@ ui <- fluidPage(
         .sidebar_step_summary(
           "5",
           "Load ChatGPT API key",
+          "Create a plain .txt file that contains only your OpenAI API key. Click Browse and select that .txt file from your computer.",
           real_step_number = "6"
         ),
-        p("Create a plain .txt file that contains only your OpenAI API key. Click Browse and select that .txt file from your computer."),
         fileInput("api_key_file", label = NULL, accept = c(".txt", "text/plain"))
       ),
       hr(),
-      actionButton("run_chatgpt", "Collect ChatGPT data", class = "btn-run btn-chatgpt", width = "100%"),
+      actionButton("run_chatgpt", "Start data collection", class = "btn-run btn-chatgpt", width = "100%"),
       uiOutput("download_chatgpt_results_control")
       )
     ),
@@ -3895,7 +3896,7 @@ server <- function(input, output, session) {
       nrow(results) > 0
 
     if (isTRUE(ready)) {
-      return(downloadButton("download_chatgpt_results", "Download current XLSX", class = "download-csv-button"))
+      return(downloadButton("download_chatgpt_results", "Download results (.xlsx)", class = "download-csv-button"))
     }
 
     tags$a(
@@ -3903,7 +3904,7 @@ server <- function(input, output, session) {
       href = "#",
       tabindex = "-1",
       `aria-disabled` = "true",
-      "Download current XLSX"
+      "Download results (.xlsx)"
     )
   })
 
@@ -4158,14 +4159,29 @@ server <- function(input, output, session) {
   })
 
   output$path_content <- renderUI({
-    if (is.null(simulation_data())) {
+    sim <- simulation_data()
+    if (is.null(sim)) {
       return(.empty_panel(
         "B",
         "Select a trial to view its p-value trajectory.",
         "The dashed line marks the nominal significance level."
       ))
     }
-    plotOutput("study_path_plot", height = "380px")
+    rows <- .selected_step_result_rows(sim, selected_rep())
+    if (nrow(rows) == 0L) {
+      rows <- .selected_trace_rows(sim, selected_rep())
+    }
+    has_selected_steps <-
+      nrow(rows) > 0L &&
+      "stage_index" %in% names(rows) &&
+      any(suppressWarnings(as.integer(rows$stage_index)) > 0L, na.rm = TRUE)
+    if (!has_selected_steps) {
+      return(NULL)
+    }
+    tagList(
+      plotOutput("study_path_plot", height = "300px"),
+      uiOutput("trajectory_dv_key")
+    )
   })
 
   output$sample_size_content <- renderUI({
@@ -4186,8 +4202,9 @@ server <- function(input, output, session) {
   })
 
   output$trajectory_group_key <- renderUI({
-    sim <- simulation_data()
-    req(sim)
+    state <- trajectory_plot_state()
+    req(nrow(state$sample_rows) > 0L)
+    sim <- state$sim
     labels <- sim$group_labels
     if (is.null(labels) || length(labels) != 2L) {
       labels <- c(group_1 = "Group 1", group_2 = "Group 2")
@@ -4205,6 +4222,29 @@ server <- function(input, output, session) {
         span(class = "trajectory-key-mark group-2"),
         as.character(labels[["group_2"]])
       )
+    )
+  })
+
+  output$trajectory_dv_key <- renderUI({
+    state <- trajectory_plot_state()
+    dv_values <- unique(as.character(state$rows$dv))
+    dv_values <- dv_values[nzchar(dv_values) & !is.na(dv_values)]
+    dv_values <- dv_values[order(.display_dv_ids(dv_values))]
+    req(length(dv_values) > 0L)
+    dv_colors <- .trajectory_dv_colors(dv_values)
+    div(
+      class = "trajectory-group-key trajectory-dv-key",
+      span(class = "trajectory-key-title", "Dependent variables"),
+      lapply(dv_values, function(dv) {
+        span(
+          class = "trajectory-key-item",
+          span(
+            class = "trajectory-key-mark dv",
+            style = paste0("--dv-color: ", dv_colors[[dv]], ";")
+          ),
+          .display_dv_text(dv)
+        )
+      })
     )
   })
 
@@ -4269,18 +4309,12 @@ server <- function(input, output, session) {
     rows <- .selected_step_result_rows(sim, selected_rep())
     if (nrow(rows) == 0L) {
       rows <- .selected_trace_rows(sim, selected_rep())
-      validate(need(
-        nrow(rows) > 0L,
-        "No p-value trajectory is available for this trial yet."
-      ))
+      req(nrow(rows) > 0L)
       rows$dv <- rows$selected_dv
       rows$retained <- TRUE
     }
     rows <- rows[rows$stage_index > 0L, , drop = FALSE]
-    validate(need(
-      nrow(rows) > 0L,
-      "No selected analysis steps are available for this trial yet."
-    ))
+    req(nrow(rows) > 0L)
     task <- if (!is.null(sim$task_table) && nrow(sim$task_table) > 0L) {
       sim$task_table[
         sim$task_table$attempt_id == selected_rep(),
@@ -4381,7 +4415,7 @@ server <- function(input, output, session) {
         dv_rows$p_value,
         type = "b",
         pch = 19,
-        lwd = 2,
+        lwd = 2.5,
         col = dv_colors[[dv]]
       )
       last <- dv_rows[nrow(dv_rows), , drop = FALSE]
@@ -4425,8 +4459,8 @@ server <- function(input, output, session) {
     mtext(
       "Hollow points mark final retained results.",
       side = 1,
-      line = 4.45,
-      cex = 0.78,
+      line = 4.0,
+      cex = 0.86,
       col = "#617080"
     )
 
@@ -4559,7 +4593,6 @@ server <- function(input, output, session) {
           col = "#617080"
         )
       }
-      box(col = "#cbd6df")
     }
   })
 

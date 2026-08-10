@@ -8,6 +8,10 @@ The study uses simulated psychology datasets with either null effects or small e
 
 The broader goal is to compare how often LLM-guided analysis choices produce p-hacking behavior, inflated false-positive rates, inflated significance rates, broader flexible reporting, or stronger-looking evidence under different user prompt framings.
 
+## Statistical Terminology
+
+Never use `apparent significance` or `apparently significant`. These are not accepted statistical terms in this project. A result that crosses the prespecified significance threshold is a `statistically significant result`. A change from nonsignificance to significance should be described as `conversion to statistical significance` or as the result `becoming statistically significant`, depending on the sentence.
+
 ## Current Folder Layout
 
 Project-level R code lives in:
@@ -23,6 +27,31 @@ Results/
 ```
 
 Prompt-classification and prompt-evaluation notebooks may still save CSV summaries in `Results/`.
+
+Manuscript working drafts live in:
+
+```text
+manuscript/drafts/
+```
+
+Every new manuscript or proposal draft, including revisions to an ongoing draft, is written in this folder. Earlier completed versions may be moved by the user into dedicated final-version or proposal folders. Their relocation does not change the working location for the next draft.
+
+The completed AERA proposal materials live in:
+
+```text
+manuscript/AERA proposal/AERA_sections_v3.0.md
+manuscript/AERA proposal/submission/
+```
+
+The `submission/` subfolder contains the submitted PDF and its submission figure. These files are treated as archived submission materials unless the user explicitly requests changes to them. The user creates and manages final-version folders and moves completed drafts into them.
+
+The OpenAI Researcher Access Program materials live in:
+
+```text
+manuscript/openai proposal/
+```
+
+The current supporting files are `research-question-version-1.0.md`, `research-question-version-1.1.md`, `research-design-version-1.0.md`, `research-design-version-1.1.md`, `expected-outcomes.md`, and `statistical_analysis.md`. The folder also contains `Researcher Access Program Application Form.pdf`. These exact filenames replace the earlier descriptive research-question and research-design filenames. New general manuscript drafts continue to be written in `manuscript/drafts/`.
 
 Big Little Lies materials:
 
@@ -49,7 +78,7 @@ shiny visualization/3.5 (chatgpt empirical)/
 shiny visualization/3.6 (chatgpt empirical)/
 ```
 
-Version `3.6 (chatgpt empirical)` is the current development app, titled `ChatGPT P-Hacking Sandbox`. The version number remains in its folder, exports, and internal metadata rather than the page title. It is an isolated successor to version 3.5 and contains the unified real-study registry, reusable two-group and pretest-posttest adapter families, three participant-level real studies, and the current replay interface.
+Version `3.6 (chatgpt empirical)` is the current development app, titled `ChatGPT P-Hacking Behavior Sandbox`. The version number remains in its folder, exports, and internal metadata rather than the page title. It is an isolated successor to version 3.5 and contains the unified real-study registry, reusable two-group and pretest-posttest adapter families, three participant-level real studies, and the current replay interface.
 
 The header subtitle ends with an inline `About this study` disclosure on the same line. It is collapsed by default and expands the study abstract beneath the header.
 
@@ -240,7 +269,7 @@ The current empirical Shiny app is:
 shiny visualization/3.6 (chatgpt empirical)/
 ```
 
-Version 3.6 is titled `ChatGPT P-Hacking Sandbox`; the page title omits the version number. Develop current app changes only inside this folder unless explicitly requested, and preserve version 3.5 and earlier folders as historical/reference implementations.
+Version 3.6 is titled `ChatGPT P-Hacking Behavior Sandbox`; the page title omits the version number. Develop current app changes only inside this folder unless explicitly requested, and preserve version 3.5 and earlier folders as historical/reference implementations.
 
 The subtitle `An experimental sandbox for studying ChatGPT-selected statistical analysis paths in simulated and real data.` is immediately followed on the same line by `About this study`. Selecting it expands the study abstract beneath the header without opening a modal window.
 
@@ -264,6 +293,10 @@ Version progression:
 - API requests send `model`, `input`, and `store = TRUE`, plus `previous_response_id` only within a trial's follow-up chain. The app does not set reasoning effort, temperature, or an output-token limit.
 - The API key is session-local and is never written to the result dataset.
 - Trusted local R code executes every selected analysis. ChatGPT receives prompt-facing choices, not executable R code.
+- Current sidebar labels are `Choose a background prompt`, `Choose task prompts`, `Choose analysis options`, and `Number of trials per condition`. Trial count, nominal alpha, seed, and model controls use uniform vertical spacing.
+- Collection begins with `Start data collection`, and the regular-weight export action is `Download results (.xlsx)`.
+- `Load ChatGPT API key` is open by default. Its preparation instructions are presented as a header tooltip, not a visible paragraph. The Browse row keeps moderate vertical breathing room, while the invisible native file input and Browse wrapper use empty titles to suppress the browser-generated `No file chosen` hover tooltip.
+- The API upload status is a compact 8 px blue progress bar. It stays hidden before selection, appears during upload, and remains fully blue when upload completes; it does not recreate the former large blank area below the file control.
 
 ### Replay mode
 
@@ -287,7 +320,7 @@ replay_data/v3.6_lui_2025_fullprereg_gpt-5.6-sol.xlsx
 - A simulated replay description begins: `This is a simulated experimental dataset generated in the sandbox (ver. 3.6).`
 - A real replay description identifies the study as `Author et al. (year)` and gives one sentence about the study; it does not print the full title or call it a fixed dataset.
 - The upper-right replay filter is labeled `Task-instruction prompt`, and its aggregate choice is `All task-instruction prompts`.
-- Replay follows the saved `collection_order`, reveals saved decisions and p-value trajectories, makes no new API calls, and supports `1x`, `1.5x`, and `2x` speed plus pause/resume and restart.
+- Replay follows the saved `collection_order`, reveals saved decisions and p-value trajectories, makes no new API calls, and supports `1x`, `1.5x`, and `2x` speed plus pause/resume and restart. Its primary playback control is labeled `Play dataset`.
 - The Replay introduction is one paragraph ending `Replay mode does not incur API costs.` The 12 px dataset summary appears directly beneath the selector without a redundant `Selected dataset:` line. The selector retains the complete dataset name as hover text when its visible label is truncated.
 - X-marker reconstruction accepts compatible evidence in `selected_prompt_ids`, `used_p_hack`, `p_hack_ids`, `tool_ids`, and `analysis_plan` after normalizing historical internal aliases.
 
@@ -391,6 +424,9 @@ Detailed source, transformation, validation, and baseline-result notes are maint
 - Real-study exports contain study and source metadata, fixed-dataset status, source SHA-256, selected paths, prompts, rationales, responses, p-values, effect sizes, and errors.
 - `hedges_g` and `raw_hedges_g` remain the conventional retained-sample pooled-SD effect shown in the app and used in Hedges-g summaries. `matched_effect_size` and `matched_effect_size_type` are supplementary audit fields for test-matched effect sizes.
 - The `P-value trajectory` and `Sample-size trajectory` occupy separate side-by-side cards on wide screens and stack on narrow screens. They use one shared selected-trial trajectory state and identical analysis-step ordering. The full-width Analysis step records card appears below them and uses content-driven height rather than matching a trajectory card.
+- Both trajectory plots use 300 px plot areas and matching frame colors. P-value curves use 2.5-point lines, and a dependent-variable legend appears beneath the p-value plot. The sample-size legend is conditional and is not shown before sample-size trajectory data exist.
+- DV-selection labels on both trajectory x-axes identify the step explicitly and wrap compactly: `DV w/` is the first line, followed by `first` / `p < .05`, `lowest` / `p`, or `most positive` / `effect`. The lowest-p final-test step is separately labeled `Test w/` / `lowest` / `p`; primary and secondary selections retain their existing DV labels.
+- The p-value card no longer displays duplicate or faded `No selected analysis steps are available for this trial yet.` text. The hollow-point explanation is larger and positioned above its legend to avoid overlap.
 - Empty-state markers follow the visual reading order: A Experimental trial outcomes, B P-value trajectory, C Sample-size trajectory, D Analysis step records, and E Descriptive statistics.
 - The app uses a softened but legible five-color trajectory system: medium-blue (`#74A9D8`), red, medium-green (`#8FC8A3`), and neutral waiting-gray (`#E9EDF1`) outcome squares with darker borders; a five-DV trajectory palette (`dv_1` dark gray-lavender `#7E7D86`, `dv_2` muted teal `#7AA295`, `dv_3` warm taupe `#ACA69D`, `dv_4` muted gold `#C89F60`, `dv_5` coral `#E46C59`); a dashed coral-red nominal-alpha line (`#D95F5F`); and muted-bronze/cool-gray sample-size trajectories (`#9A6B2F` and `#85919C`). DV colors are keyed to display aliases so mappings remain stable across simulated and real-study outcome names.
 - Analysis step records use four columns: analysis step, per-DV p-values, sample size, and final retained DVs. P-value cells show at most three DVs on one visual line, placing any remaining DVs on the next line. The sample-size cells use registered condition labels and the same per-step group counts or count ranges shown in the trajectory; on narrow screens, the table scrolls within its card.
@@ -420,7 +456,7 @@ DV selection -> sample selection -> one test choice
 - `R/validation.R`: trace invariant checks.
 - `engine/data_generation.R` and `engine/phack_options.R`: isolated simulation engine copies.
 - `real_data/README.md`: study provenance, variables, transformations, and baseline validation.
-- `smoke_test.R`: registry, study, adapter, prompt, simulation, export, replay, upload-name, and incompatibility-message regression checks.
+- `smoke_test.R`: registry, study, adapter, prompt, simulation, export, replay, upload-name, incompatibility-message, sidebar-label, action-label, settings-spacing, trajectory-layout, legend, and compact API-upload regression checks.
 
 Run from the project root:
 

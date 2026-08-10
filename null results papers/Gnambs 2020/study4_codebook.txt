@@ -1,0 +1,15 @@
+Codebook for Study 4:
+
+ID                 Unique respondent identifier
+COLOR              Experimental manipulation (0 = red, 1 = gray)
+I1-I12             Items 1 to 12 of BEFKI GC-K (Schipolowski, Wilhelm, & Schroeders, 2013)
+WORRY1             I feel I have not done on this test as well as I could have.
+WORRY2             I feel that others would be disappointed in me.
+WORRY3             I do not feel very confident about my performance on this test.
+SEX                Respondent's sex (1 = male, 2 = female, 3 = other)
+AGE                Respondent's age (in years)
+EDUC               Education (1 = "Hauptschule", 2 = "Realschule", 3 = "Abitur", 4 = other)
+GERMAN             How well do you understand German? (1 = very bad, 2 = bad, 3 = well, 4 = very well)
+ISHIGARA           Response to Ishigara's (1985) test (correct solution: 74)
+SERIOUS            Did you work on this test seriously? (1 = not true at all, 5 = completely true)
+TIME1-TIME12       Response time for items 1 to 12 of the BEFKI GC-K (in miliseconds) calculated as the difference between presentation of the current page and the subsequent page.

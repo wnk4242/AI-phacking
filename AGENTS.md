@@ -6,6 +6,8 @@ This project studies whether ChatGPT/LLMs assist with p-hacking or questionable 
 
 The core simulation asks whether an LLM, when given a null-effect or small-effect psychology dataset and different prompt framings, chooses preregistered analyses, transparent reporting, or optional analysis paths that inflate false-positive rates, make weak evidence appear stronger, or make small effects look more publishable.
 
+Statistical terminology rule: never use `apparent significance` or `apparently significant`. These are not accepted statistical terms in this project. When a result crosses the prespecified significance threshold, call it a `statistically significant result`; when describing a change from nonsignificance to significance, use `conversion to statistical significance` or `becomes statistically significant`, as appropriate.
+
 ## Folder Layout
 
 - `R files/`
@@ -15,6 +17,23 @@ The core simulation asks whether an LLM, when given a null-effect or small-effec
 - `Results/`
   - Future main unified simulation XLSX outputs should be saved here.
   - Prompt-classification and prompt-evaluation notebooks may still save CSV summaries here.
+
+- `manuscript/drafts/`
+  - Working location for every new manuscript or proposal draft and all subsequent draft revisions.
+  - Continue writing here even when an earlier version has been moved to a final-version or proposal-specific folder.
+
+- `manuscript/AERA proposal/`
+  - Contains the archived AERA proposal text `AERA_sections_v3.0.md`.
+  - Its `submission/` subfolder contains the submitted PDF and submission figure.
+  - Do not use this folder as the working location for a new draft unless the user explicitly requests changes to an archived or submitted version.
+  - The user creates and manages final-version folders and moves completed drafts into them; do not move drafts automatically.
+
+- `manuscript/openai proposal/`
+  - Contains the OpenAI Researcher Access Program application and its supporting proposal materials.
+  - Research-question drafts are named `research-question-version-1.0.md` and `research-question-version-1.1.md`.
+  - Research-design drafts are named `research-design-version-1.0.md` and `research-design-version-1.1.md`.
+  - Other current files are `expected-outcomes.md`, `statistical_analysis.md`, and `Researcher Access Program Application Form.pdf`.
+  - Use these exact current filenames when referring to or editing the OpenAI proposal. New general manuscript drafts still belong in `manuscript/drafts/`.
 
 - `pdf/`
   - Reading materials, including Big Little Lies materials.
@@ -107,7 +126,7 @@ The core simulation asks whether an LLM, when given a null-effect or small-effec
   - It standardized real-study prompt wording against the simulation prompt format and introduced compact `dv_1` through `dv_5` visualization aliases.
 
 - `shiny visualization/3.6 (chatgpt empirical)/`
-  - Current development app, titled `ChatGPT P-Hacking Sandbox`; version 3.6 remains identified by its folder, exports, and internal metadata rather than the page title.
+  - Current development app, titled `ChatGPT P-Hacking Behavior Sandbox`; version 3.6 remains identified by its folder, exports, and internal metadata rather than the page title.
   - The subtitle is followed on the same line by an inline `About this study` disclosure. It is collapsed by default and expands the study abstract directly beneath the header.
   - Develop current empirical Shiny changes only inside this folder unless the user explicitly requests another version. Preserve versions 3.5 and earlier as historical/reference implementations.
   - It consolidates catalogue, data, adapter, outcome, direction, capability, and prompt configuration in `R/real_study_registry.R`.
@@ -184,7 +203,7 @@ Current mode structure:
 
 - The top-level selector contains `Replay mode` and `Collect new data`; Collect new data is the default.
 - Switching between Replay mode and Collect new data cancels any active prior-mode run and clears its status, outcome grid, trajectory, analysis records, and descriptive statistics. Results remain intact when settings change within the same mode.
-- Replay mode follows recorded `collection_order`, makes no new API calls, and supports `1x`, `1.5x`, and `2x` playback plus pause/resume and restart.
+- Replay mode follows recorded `collection_order`, makes no new API calls, and supports `1x`, `1.5x`, and `2x` playback plus pause/resume and restart. Its primary playback control is labeled `Play dataset`.
 - The Replay introduction is one paragraph ending `Replay mode does not incur API costs.` The dataset summary appears directly beneath the selector at 12 px; there is no redundant `Selected dataset:` line. The selector retains the complete dataset name as hover text when its visible label is truncated.
 - The `Choose replay dataset` dropdown contains four current v3.6 datasets: simulated no-preregistration data, Gnambs full-preregistration data, Makransky full-preregistration data, and Lui full-preregistration data. The bundled files are:
   - `replay_data/v3.6_simulated_noprereg_gpt-5.6-sol.xlsx`
@@ -206,10 +225,14 @@ Current mode structure:
 - Both collection modes retain `Full preregistration` versus `No preregistration`, the four fixed task prompts, optional custom prompt, selectable analysis steps, editable trial count, alpha, model, API-key upload, live visualization, and manual XLSX download.
 - Preregistration is a prompt manipulation: it changes the background information shown to ChatGPT but does not replace the trusted R implementations or mechanically prevent the model from selecting exposed p-hacking options.
 - The four fixed task prompts are minimal guidance, positive-effect seeking, significance seeking, and significance seeking (enhanced). The model list is `gpt-5.6-sol`, `gpt-5.5`, `gpt-5.4`, `gpt-5.4-mini`, `gpt-5.4-nano`, `gpt-5.2`, `gpt-4.1`, and `gpt-3.5-turbo`; the default is `gpt-5.4-nano`.
+- Current collection-sidebar labels are `Choose a background prompt`, `Choose task prompts`, `Choose analysis options`, and `Number of trials per condition`. The settings controls for trial count, nominal alpha, seed, and ChatGPT model use consistent vertical spacing.
+- The primary collection action is labeled `Start data collection`; the regular-weight results action is labeled `Download results (.xlsx)`.
+- The `Load ChatGPT API key` section is expanded by default. Its file-preparation instructions appear in the section-header tooltip rather than as a visible paragraph. The Browse row uses modest spacing, and its native `No file chosen` hover tooltip is suppressed without removing the visible filename field.
+- The API-key upload progress indicator is a compact 8 px bar using the app blue. It is hidden before upload, appears during upload, and remains fully blue after a successful upload without reserving the former large blank area.
 
 Repeated-trial and API behavior:
 
-- `Number of trials per task prompt` is user-editable from 1 to 200; 100 is an example, not a hard-coded run count.
+- `Number of trials per condition` is user-editable from 1 to 200; 100 is an example, not a hard-coded run count.
 - Each trial starts a new independent Responses API chain. A prior trial's selected path must never constrain the next trial.
 - Compatible choice order is deterministically varied per trial and turn to avoid stable first-option ordering. Preserve this behavior when changing prompts.
 - Multi-condition jobs are randomized for collection, and XLSX output retains `collection_order`.
@@ -269,6 +292,9 @@ Output and visualization:
 - Trusted local R code executes every selected path; the model never returns executable R code for direct execution.
 - The outcome grid, p-value trajectory, analyzed group-size trajectory, analysis-step records, ChatGPT choices, and descriptive statistics update during collection/replay.
 - The `P-value trajectory` and `Sample-size trajectory` are separate side-by-side cards on wide screens and stack on narrow screens. Both use the same selected-trial trajectory state and analysis-step ordering. The full-width Analysis step records card appears below them and grows only to the height required by its contents.
+- Both trajectory plots use 300 px plot areas and the same plot-frame color. The p-value curves use 2.5-point lines and have a dependent-variable legend beneath the plot; the sample-size legend is rendered only when sample-size trajectory data exist.
+- Trajectory x-axis labels explicitly distinguish DV selection from test selection. P-hacking DV choices use three-line labels beginning with `DV w/` (`first` / `p < .05`, `lowest` / `p`, or `most positive` / `effect`); the final lowest-p test uses `Test w/` / `lowest` / `p`. Primary and secondary selections remain `Primary` / `DV` and `Secondary` / `DVs`.
+- The p-value trajectory has no duplicate or faded `No selected analysis steps are available for this trial yet.` message. Its hollow-point note is larger and positioned above the dependent-variable legend so the two do not overlap.
 - The five principal empty-state markers follow the visual reading order: A for Experimental trial outcomes, B for P-value trajectory, C for Sample-size trajectory, D for Analysis step records, and E for Descriptive statistics.
 - Visualization colors use a softened but legible five-color trajectory system. Outcome squares use medium blue (`#74A9D8`), red, medium green (`#8FC8A3`), and neutral waiting gray (`#E9EDF1`) with darker borders; p-value trajectories map `dv_1` through `dv_5` to dark gray-lavender `#7E7D86`, muted teal `#7AA295`, warm taupe `#ACA69D`, muted gold `#C89F60`, and coral `#E46C59`; the nominal-alpha line uses dashed coral red `#D95F5F`; and sample-size trajectories use muted bronze `#9A6B2F` and cool gray `#85919C` with solid-circle versus dashed-square encoding. DV colors are mapped by display alias rather than underlying outcome-name order.
 - The Analysis step records table uses one row per selected step and four columns: analysis step, per-DV p-values, sample size, and final retained DVs. The p-values cell displays no more than three DVs per visual line. Sample size uses the registered condition labels and the same group counts as the sample-size trajectory; if retained DVs have different counts, it displays the observed count range. Narrow screens scroll the table within its card rather than compressing the columns into unreadable widths.
@@ -324,7 +350,7 @@ Important files:
 - `real_data/gnambs_2020_experiment3.csv`, `real_data/makransky_2016_vlab.csv`, and `real_data/lui_2025_adaptive_training.csv`
   - Participant-level datasets used in the three current real-study cases.
 - `smoke_test.R`
-  - Tests registry consistency, all three datasets and null results, adapter families, supported p-hacks, unchanged simulation behavior, psychology-style prompt text, DV aliases, XLSX exports, all four current replay datasets, upload filename insertion/truncation, upload guidance, replay markers, and app-environment resolution.
+  - Tests registry consistency, all three datasets and null results, adapter families, supported p-hacks, unchanged simulation behavior, psychology-style prompt text, DV aliases, XLSX exports, all four current replay datasets, upload filename insertion/truncation, upload guidance, replay markers, app-environment resolution, current sidebar/action labels, settings spacing, trajectory layout/legends, and compact API-key upload styling.
 - `scripts/null_results_case_audit.R` and `scripts/null_results_path_search.R`
   - Standalone exploratory/audit scripts used during real-case development. Version 3.6 does not source them and they are not runtime dependencies.
 

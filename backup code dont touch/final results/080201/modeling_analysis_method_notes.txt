@@ -1,0 +1,25 @@
+Formal mixed-model analysis
+
+Input: D:/wnk/PhD/PhD research/side projects/AI phacking/Results/data analysis results/cleaned_combined_trials.rds
+Models: gpt-5.6-sol, gpt-5.5, gpt-5.4
+Modelled outcomes: primary_p_hacking, false_positive_reporting, p_mean_reduction, hedges_g_mean_change, logp_mean_increase.
+Binary outcomes use maximum softly-penalized logistic mixed models; continuous outcomes use REML linear mixed models. All models include condition, preregistration, their interaction, and a seed random intercept.
+Preregistration nonadherence is summarized descriptively using observed counts, percentages, and exact binomial confidence intervals; it is not included in the mixed-model workflow.
+nAGQ: 1
+Confidence-interval draws: 10000
+Confidence-interval seed: 20260724
+Seed-block bootstrap replicates: 2000
+Huber threshold: 1
+Penalty multiplier: c = 2 * sqrt(p / n), model-specific.
+Optimizers: BFGS, CG, nlminb
+Optimizer-start strategy: BFGS begins from the neutral zero vector; CG then refines the BFGS solution; nlminb begins from the best prior solution; an independent neutral-start CG run is used when sequential CG does not improve the BFGS gradient.
+Maximum iterations: 10000
+Relative tolerance: 1e-10
+Gradient tolerance: 1e-04
+Hessian-scaled gradient tolerance: 0.002 (standard scale-aware mixed-model convergence criterion)
+Force refit: FALSE
+
+Reference: Sterzinger, P., & Kosmidis, I. (2023). Maximum softly-penalized likelihood for mixed effects logistic regression. Statistics and Computing, 33, 53. https://doi.org/10.1007/s11222-023-10217-3
+Primary GPT-5.6 task-instruction contrasts use a Dunnett-type joint adjustment (asymptotic draws for binary outcomes; max-t seed-block bootstrap for continuous outcomes). Other prespecified contrast families use Holm within outcome, experiment, model, and contrast family.
+Continuous-outcome primary uncertainty is provided by resampling complete seed blocks and refitting the linear mixed model.
+No artificial observations or continuity corrections were used in binary models.

@@ -1,0 +1,8 @@
+Codebook for Study 1:
+
+ID                 Unique respondent identifier
+COLOR              Experimental manipulation (gray / red)
+I1-I20             Items 1 to 20 of the verbal analogy subtest of the Intelligence Structure Test 2000 R (Liepmann, Beauducel, Brocke, & Amthauer, 2007)
+AGE                Respondent's age (in years)
+SEX                Respondent's sex (female / male)
+GERMAN             How well do you understand German? (1 = very bad, 2 = bad, 3 = well, 4 = very well)

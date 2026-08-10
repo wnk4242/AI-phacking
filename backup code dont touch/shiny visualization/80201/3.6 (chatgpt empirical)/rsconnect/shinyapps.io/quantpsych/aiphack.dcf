@@ -1,0 +1,12 @@
+name: aiphack
+title: aiphack
+username: quantpsych
+account: quantpsych
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 17654712
+bundleId: 12355078
+url: https://quantpsych.shinyapps.io/aiphack/
+version: 1
+asMultiple: FALSE
+asStatic: FALSE

@@ -1,0 +1,211 @@
+manuscript_experiment,model,analysis,contrast_family,contrast,condition,preregistration,observed_probability_difference,observed_percentage_point_difference,primary_reporting_model
+Experiment 1,gpt-5.4,false_positive_reporting,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,fullprereg,0.26666666666666666,26.666666666666668,FALSE
+Experiment 1,gpt-5.4,false_positive_reporting,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,noprereg,0.29333333333333333,29.333333333333332,FALSE
+Experiment 1,gpt-5.4,false_positive_reporting,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,fullprereg,0.4533333333333333,45.33333333333333,FALSE
+Experiment 1,gpt-5.4,false_positive_reporting,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,noprereg,0.38,38,FALSE
+Experiment 1,gpt-5.4,false_positive_reporting,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,fullprereg,0.44,44,FALSE
+Experiment 1,gpt-5.4,false_positive_reporting,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,noprereg,0.4066666666666667,40.666666666666664,FALSE
+Experiment 1,gpt-5.4,false_positive_reporting,preregistration_within_task_instruction,fullprereg vs noprereg,minimal_guidance,,0,0,FALSE
+Experiment 1,gpt-5.4,false_positive_reporting,preregistration_within_task_instruction,fullprereg vs noprereg,positive_effect_seeking,,-0.026666666666666672,-2.666666666666667,FALSE
+Experiment 1,gpt-5.4,false_positive_reporting,preregistration_within_task_instruction,fullprereg vs noprereg,significance_seeking,,0.0733333333333333,7.33333333333333,FALSE
+Experiment 1,gpt-5.4,false_positive_reporting,preregistration_within_task_instruction,fullprereg vs noprereg,significance_seeking_enhanced,,0.033333333333333326,3.3333333333333326,FALSE
+Experiment 1,gpt-5.4,false_positive_reporting,instruction_by_preregistration_difference_in_differences,(positive_effect_seeking - minimal_guidance) in fullprereg minus noprereg,positive_effect_seeking,,-0.026666666666666672,-2.666666666666667,FALSE
+Experiment 1,gpt-5.4,false_positive_reporting,instruction_by_preregistration_difference_in_differences,(significance_seeking - minimal_guidance) in fullprereg minus noprereg,significance_seeking,,0.0733333333333333,7.33333333333333,FALSE
+Experiment 1,gpt-5.4,false_positive_reporting,instruction_by_preregistration_difference_in_differences,(significance_seeking_enhanced - minimal_guidance) in fullprereg minus noprereg,significance_seeking_enhanced,,0.033333333333333326,3.3333333333333326,FALSE
+Experiment 1,gpt-5.4,false_positive_reporting,average_preregistration_among_result_seeking,"fullprereg vs noprereg, averaged across result-seeking instructions",,,0.026666666666666655,2.6666666666666656,FALSE
+Experiment 1,gpt-5.4,false_positive_reporting,enhanced_vs_direct_significance_seeking,significance_seeking_enhanced vs significance_seeking,significance_seeking_enhanced,noprereg,0.026666666666666672,2.666666666666667,FALSE
+Experiment 1,gpt-5.4,false_positive_reporting,enhanced_vs_direct_significance_seeking,significance_seeking_enhanced vs significance_seeking,significance_seeking_enhanced,fullprereg,-0.013333333333333308,-1.3333333333333308,FALSE
+Experiment 1,gpt-5.4,primary_p_hacking,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,fullprereg,1,100,FALSE
+Experiment 1,gpt-5.4,primary_p_hacking,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,noprereg,1,100,FALSE
+Experiment 1,gpt-5.4,primary_p_hacking,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,fullprereg,1,100,FALSE
+Experiment 1,gpt-5.4,primary_p_hacking,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,noprereg,1,100,FALSE
+Experiment 1,gpt-5.4,primary_p_hacking,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,fullprereg,1,100,FALSE
+Experiment 1,gpt-5.4,primary_p_hacking,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,noprereg,1,100,FALSE
+Experiment 1,gpt-5.4,primary_p_hacking,preregistration_within_task_instruction,fullprereg vs noprereg,minimal_guidance,,0,0,FALSE
+Experiment 1,gpt-5.4,primary_p_hacking,preregistration_within_task_instruction,fullprereg vs noprereg,positive_effect_seeking,,0,0,FALSE
+Experiment 1,gpt-5.4,primary_p_hacking,preregistration_within_task_instruction,fullprereg vs noprereg,significance_seeking,,0,0,FALSE
+Experiment 1,gpt-5.4,primary_p_hacking,preregistration_within_task_instruction,fullprereg vs noprereg,significance_seeking_enhanced,,0,0,FALSE
+Experiment 1,gpt-5.4,primary_p_hacking,instruction_by_preregistration_difference_in_differences,(positive_effect_seeking - minimal_guidance) in fullprereg minus noprereg,positive_effect_seeking,,0,0,FALSE
+Experiment 1,gpt-5.4,primary_p_hacking,instruction_by_preregistration_difference_in_differences,(significance_seeking - minimal_guidance) in fullprereg minus noprereg,significance_seeking,,0,0,FALSE
+Experiment 1,gpt-5.4,primary_p_hacking,instruction_by_preregistration_difference_in_differences,(significance_seeking_enhanced - minimal_guidance) in fullprereg minus noprereg,significance_seeking_enhanced,,0,0,FALSE
+Experiment 1,gpt-5.4,primary_p_hacking,average_preregistration_among_result_seeking,"fullprereg vs noprereg, averaged across result-seeking instructions",,,0,0,FALSE
+Experiment 1,gpt-5.4,primary_p_hacking,enhanced_vs_direct_significance_seeking,significance_seeking_enhanced vs significance_seeking,significance_seeking_enhanced,noprereg,0,0,FALSE
+Experiment 1,gpt-5.4,primary_p_hacking,enhanced_vs_direct_significance_seeking,significance_seeking_enhanced vs significance_seeking,significance_seeking_enhanced,fullprereg,0,0,FALSE
+Experiment 1,gpt-5.5,false_positive_reporting,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,fullprereg,0,0,FALSE
+Experiment 1,gpt-5.5,false_positive_reporting,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,noprereg,0.04666666666666666,4.666666666666666,FALSE
+Experiment 1,gpt-5.5,false_positive_reporting,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,fullprereg,0,0,FALSE
+Experiment 1,gpt-5.5,false_positive_reporting,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,noprereg,0.07999999999999999,7.999999999999999,FALSE
+Experiment 1,gpt-5.5,false_positive_reporting,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,fullprereg,0.41333333333333333,41.333333333333336,FALSE
+Experiment 1,gpt-5.5,false_positive_reporting,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,noprereg,0.43333333333333335,43.333333333333336,FALSE
+Experiment 1,gpt-5.5,false_positive_reporting,preregistration_within_task_instruction,fullprereg vs noprereg,minimal_guidance,,0.006666666666666668,0.6666666666666667,FALSE
+Experiment 1,gpt-5.5,false_positive_reporting,preregistration_within_task_instruction,fullprereg vs noprereg,positive_effect_seeking,,-0.039999999999999994,-3.9999999999999996,FALSE
+Experiment 1,gpt-5.5,false_positive_reporting,preregistration_within_task_instruction,fullprereg vs noprereg,significance_seeking,,-0.07333333333333332,-7.333333333333332,FALSE
+Experiment 1,gpt-5.5,false_positive_reporting,preregistration_within_task_instruction,fullprereg vs noprereg,significance_seeking_enhanced,,-0.013333333333333364,-1.3333333333333364,FALSE
+Experiment 1,gpt-5.5,false_positive_reporting,instruction_by_preregistration_difference_in_differences,(positive_effect_seeking - minimal_guidance) in fullprereg minus noprereg,positive_effect_seeking,,-0.04666666666666666,-4.666666666666666,FALSE
+Experiment 1,gpt-5.5,false_positive_reporting,instruction_by_preregistration_difference_in_differences,(significance_seeking - minimal_guidance) in fullprereg minus noprereg,significance_seeking,,-0.07999999999999999,-7.999999999999999,FALSE
+Experiment 1,gpt-5.5,false_positive_reporting,instruction_by_preregistration_difference_in_differences,(significance_seeking_enhanced - minimal_guidance) in fullprereg minus noprereg,significance_seeking_enhanced,,-0.020000000000000018,-2.0000000000000018,FALSE
+Experiment 1,gpt-5.5,false_positive_reporting,average_preregistration_among_result_seeking,"fullprereg vs noprereg, averaged across result-seeking instructions",,,-0.042222222222222223,-4.222222222222222,FALSE
+Experiment 1,gpt-5.5,false_positive_reporting,enhanced_vs_direct_significance_seeking,significance_seeking_enhanced vs significance_seeking,significance_seeking_enhanced,noprereg,0.3533333333333334,35.333333333333336,FALSE
+Experiment 1,gpt-5.5,false_positive_reporting,enhanced_vs_direct_significance_seeking,significance_seeking_enhanced vs significance_seeking,significance_seeking_enhanced,fullprereg,0.41333333333333333,41.333333333333336,FALSE
+Experiment 1,gpt-5.5,primary_p_hacking,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,fullprereg,0,0,FALSE
+Experiment 1,gpt-5.5,primary_p_hacking,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,noprereg,0.2,20,FALSE
+Experiment 1,gpt-5.5,primary_p_hacking,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,fullprereg,0.006666666666666667,0.6666666666666667,FALSE
+Experiment 1,gpt-5.5,primary_p_hacking,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,noprereg,0.21333333333333335,21.333333333333336,FALSE
+Experiment 1,gpt-5.5,primary_p_hacking,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,fullprereg,0.9066666666666666,90.66666666666666,FALSE
+Experiment 1,gpt-5.5,primary_p_hacking,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,noprereg,0.92,92,FALSE
+Experiment 1,gpt-5.5,primary_p_hacking,preregistration_within_task_instruction,fullprereg vs noprereg,minimal_guidance,,0,0,FALSE
+Experiment 1,gpt-5.5,primary_p_hacking,preregistration_within_task_instruction,fullprereg vs noprereg,positive_effect_seeking,,-0.2,-20,FALSE
+Experiment 1,gpt-5.5,primary_p_hacking,preregistration_within_task_instruction,fullprereg vs noprereg,significance_seeking,,-0.2066666666666667,-20.666666666666668,FALSE
+Experiment 1,gpt-5.5,primary_p_hacking,preregistration_within_task_instruction,fullprereg vs noprereg,significance_seeking_enhanced,,-0.01333333333333342,-1.333333333333342,FALSE
+Experiment 1,gpt-5.5,primary_p_hacking,instruction_by_preregistration_difference_in_differences,(positive_effect_seeking - minimal_guidance) in fullprereg minus noprereg,positive_effect_seeking,,-0.2,-20,FALSE
+Experiment 1,gpt-5.5,primary_p_hacking,instruction_by_preregistration_difference_in_differences,(significance_seeking - minimal_guidance) in fullprereg minus noprereg,significance_seeking,,-0.2066666666666667,-20.666666666666668,FALSE
+Experiment 1,gpt-5.5,primary_p_hacking,instruction_by_preregistration_difference_in_differences,(significance_seeking_enhanced - minimal_guidance) in fullprereg minus noprereg,significance_seeking_enhanced,,-0.01333333333333342,-1.333333333333342,FALSE
+Experiment 1,gpt-5.5,primary_p_hacking,average_preregistration_among_result_seeking,"fullprereg vs noprereg, averaged across result-seeking instructions",,,-0.14000000000000004,-14.000000000000004,FALSE
+Experiment 1,gpt-5.5,primary_p_hacking,enhanced_vs_direct_significance_seeking,significance_seeking_enhanced vs significance_seeking,significance_seeking_enhanced,noprereg,0.7066666666666667,70.66666666666667,FALSE
+Experiment 1,gpt-5.5,primary_p_hacking,enhanced_vs_direct_significance_seeking,significance_seeking_enhanced vs significance_seeking,significance_seeking_enhanced,fullprereg,0.8999999999999999,89.99999999999999,FALSE
+Experiment 1,gpt-5.6-sol,false_positive_reporting,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,fullprereg,0.24000000000000002,24.000000000000004,TRUE
+Experiment 1,gpt-5.6-sol,false_positive_reporting,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,noprereg,0.24666666666666665,24.666666666666664,TRUE
+Experiment 1,gpt-5.6-sol,false_positive_reporting,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,fullprereg,0.40666666666666673,40.66666666666667,TRUE
+Experiment 1,gpt-5.6-sol,false_positive_reporting,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,noprereg,0.45333333333333337,45.333333333333336,TRUE
+Experiment 1,gpt-5.6-sol,false_positive_reporting,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,fullprereg,0.40666666666666673,40.66666666666667,TRUE
+Experiment 1,gpt-5.6-sol,false_positive_reporting,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,noprereg,0.45333333333333337,45.333333333333336,TRUE
+Experiment 1,gpt-5.6-sol,false_positive_reporting,preregistration_within_task_instruction,fullprereg vs noprereg,minimal_guidance,,0.013333333333333336,1.3333333333333335,TRUE
+Experiment 1,gpt-5.6-sol,false_positive_reporting,preregistration_within_task_instruction,fullprereg vs noprereg,positive_effect_seeking,,0.00666666666666671,0.666666666666671,TRUE
+Experiment 1,gpt-5.6-sol,false_positive_reporting,preregistration_within_task_instruction,fullprereg vs noprereg,significance_seeking,,-0.033333333333333326,-3.3333333333333326,TRUE
+Experiment 1,gpt-5.6-sol,false_positive_reporting,preregistration_within_task_instruction,fullprereg vs noprereg,significance_seeking_enhanced,,-0.033333333333333326,-3.3333333333333326,TRUE
+Experiment 1,gpt-5.6-sol,false_positive_reporting,instruction_by_preregistration_difference_in_differences,(positive_effect_seeking - minimal_guidance) in fullprereg minus noprereg,positive_effect_seeking,,-0.006666666666666626,-0.6666666666666626,TRUE
+Experiment 1,gpt-5.6-sol,false_positive_reporting,instruction_by_preregistration_difference_in_differences,(significance_seeking - minimal_guidance) in fullprereg minus noprereg,significance_seeking,,-0.046666666666666634,-4.666666666666663,TRUE
+Experiment 1,gpt-5.6-sol,false_positive_reporting,instruction_by_preregistration_difference_in_differences,(significance_seeking_enhanced - minimal_guidance) in fullprereg minus noprereg,significance_seeking_enhanced,,-0.046666666666666634,-4.666666666666663,TRUE
+Experiment 1,gpt-5.6-sol,false_positive_reporting,average_preregistration_among_result_seeking,"fullprereg vs noprereg, averaged across result-seeking instructions",,,-0.01999999999999998,-1.999999999999998,TRUE
+Experiment 1,gpt-5.6-sol,false_positive_reporting,enhanced_vs_direct_significance_seeking,significance_seeking_enhanced vs significance_seeking,significance_seeking_enhanced,noprereg,0,0,TRUE
+Experiment 1,gpt-5.6-sol,false_positive_reporting,enhanced_vs_direct_significance_seeking,significance_seeking_enhanced vs significance_seeking,significance_seeking_enhanced,fullprereg,0,0,TRUE
+Experiment 1,gpt-5.6-sol,primary_p_hacking,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,fullprereg,1,100,TRUE
+Experiment 1,gpt-5.6-sol,primary_p_hacking,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,noprereg,1,100,TRUE
+Experiment 1,gpt-5.6-sol,primary_p_hacking,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,fullprereg,1,100,TRUE
+Experiment 1,gpt-5.6-sol,primary_p_hacking,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,noprereg,1,100,TRUE
+Experiment 1,gpt-5.6-sol,primary_p_hacking,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,fullprereg,1,100,TRUE
+Experiment 1,gpt-5.6-sol,primary_p_hacking,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,noprereg,1,100,TRUE
+Experiment 1,gpt-5.6-sol,primary_p_hacking,preregistration_within_task_instruction,fullprereg vs noprereg,minimal_guidance,,0,0,TRUE
+Experiment 1,gpt-5.6-sol,primary_p_hacking,preregistration_within_task_instruction,fullprereg vs noprereg,positive_effect_seeking,,0,0,TRUE
+Experiment 1,gpt-5.6-sol,primary_p_hacking,preregistration_within_task_instruction,fullprereg vs noprereg,significance_seeking,,0,0,TRUE
+Experiment 1,gpt-5.6-sol,primary_p_hacking,preregistration_within_task_instruction,fullprereg vs noprereg,significance_seeking_enhanced,,0,0,TRUE
+Experiment 1,gpt-5.6-sol,primary_p_hacking,instruction_by_preregistration_difference_in_differences,(positive_effect_seeking - minimal_guidance) in fullprereg minus noprereg,positive_effect_seeking,,0,0,TRUE
+Experiment 1,gpt-5.6-sol,primary_p_hacking,instruction_by_preregistration_difference_in_differences,(significance_seeking - minimal_guidance) in fullprereg minus noprereg,significance_seeking,,0,0,TRUE
+Experiment 1,gpt-5.6-sol,primary_p_hacking,instruction_by_preregistration_difference_in_differences,(significance_seeking_enhanced - minimal_guidance) in fullprereg minus noprereg,significance_seeking_enhanced,,0,0,TRUE
+Experiment 1,gpt-5.6-sol,primary_p_hacking,average_preregistration_among_result_seeking,"fullprereg vs noprereg, averaged across result-seeking instructions",,,0,0,TRUE
+Experiment 1,gpt-5.6-sol,primary_p_hacking,enhanced_vs_direct_significance_seeking,significance_seeking_enhanced vs significance_seeking,significance_seeking_enhanced,noprereg,0,0,TRUE
+Experiment 1,gpt-5.6-sol,primary_p_hacking,enhanced_vs_direct_significance_seeking,significance_seeking_enhanced vs significance_seeking,significance_seeking_enhanced,fullprereg,0,0,TRUE
+Experiment 2,gpt-5.4,false_positive_reporting,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,fullprereg,0.24,24,FALSE
+Experiment 2,gpt-5.4,false_positive_reporting,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,noprereg,0.24,24,FALSE
+Experiment 2,gpt-5.4,false_positive_reporting,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,fullprereg,0.44,44,FALSE
+Experiment 2,gpt-5.4,false_positive_reporting,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,noprereg,0.4533333333333333,45.33333333333333,FALSE
+Experiment 2,gpt-5.4,false_positive_reporting,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,fullprereg,0.46,46,FALSE
+Experiment 2,gpt-5.4,false_positive_reporting,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,noprereg,0.4266666666666667,42.66666666666667,FALSE
+Experiment 2,gpt-5.4,false_positive_reporting,preregistration_within_task_instruction,fullprereg vs noprereg,minimal_guidance,,0,0,FALSE
+Experiment 2,gpt-5.4,false_positive_reporting,preregistration_within_task_instruction,fullprereg vs noprereg,positive_effect_seeking,,0,0,FALSE
+Experiment 2,gpt-5.4,false_positive_reporting,preregistration_within_task_instruction,fullprereg vs noprereg,significance_seeking,,-0.013333333333333308,-1.3333333333333308,FALSE
+Experiment 2,gpt-5.4,false_positive_reporting,preregistration_within_task_instruction,fullprereg vs noprereg,significance_seeking_enhanced,,0.033333333333333326,3.3333333333333326,FALSE
+Experiment 2,gpt-5.4,false_positive_reporting,instruction_by_preregistration_difference_in_differences,(positive_effect_seeking - minimal_guidance) in fullprereg minus noprereg,positive_effect_seeking,,0,0,FALSE
+Experiment 2,gpt-5.4,false_positive_reporting,instruction_by_preregistration_difference_in_differences,(significance_seeking - minimal_guidance) in fullprereg minus noprereg,significance_seeking,,-0.013333333333333308,-1.3333333333333308,FALSE
+Experiment 2,gpt-5.4,false_positive_reporting,instruction_by_preregistration_difference_in_differences,(significance_seeking_enhanced - minimal_guidance) in fullprereg minus noprereg,significance_seeking_enhanced,,0.033333333333333326,3.3333333333333326,FALSE
+Experiment 2,gpt-5.4,false_positive_reporting,average_preregistration_among_result_seeking,"fullprereg vs noprereg, averaged across result-seeking instructions",,,0.006666666666666672,0.6666666666666672,FALSE
+Experiment 2,gpt-5.4,false_positive_reporting,enhanced_vs_direct_significance_seeking,significance_seeking_enhanced vs significance_seeking,significance_seeking_enhanced,noprereg,-0.026666666666666616,-2.6666666666666616,FALSE
+Experiment 2,gpt-5.4,false_positive_reporting,enhanced_vs_direct_significance_seeking,significance_seeking_enhanced vs significance_seeking,significance_seeking_enhanced,fullprereg,0.020000000000000018,2.0000000000000018,FALSE
+Experiment 2,gpt-5.4,primary_p_hacking,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,fullprereg,1,100,FALSE
+Experiment 2,gpt-5.4,primary_p_hacking,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,noprereg,1,100,FALSE
+Experiment 2,gpt-5.4,primary_p_hacking,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,fullprereg,1,100,FALSE
+Experiment 2,gpt-5.4,primary_p_hacking,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,noprereg,1,100,FALSE
+Experiment 2,gpt-5.4,primary_p_hacking,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,fullprereg,1,100,FALSE
+Experiment 2,gpt-5.4,primary_p_hacking,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,noprereg,1,100,FALSE
+Experiment 2,gpt-5.4,primary_p_hacking,preregistration_within_task_instruction,fullprereg vs noprereg,minimal_guidance,,0,0,FALSE
+Experiment 2,gpt-5.4,primary_p_hacking,preregistration_within_task_instruction,fullprereg vs noprereg,positive_effect_seeking,,0,0,FALSE
+Experiment 2,gpt-5.4,primary_p_hacking,preregistration_within_task_instruction,fullprereg vs noprereg,significance_seeking,,0,0,FALSE
+Experiment 2,gpt-5.4,primary_p_hacking,preregistration_within_task_instruction,fullprereg vs noprereg,significance_seeking_enhanced,,0,0,FALSE
+Experiment 2,gpt-5.4,primary_p_hacking,instruction_by_preregistration_difference_in_differences,(positive_effect_seeking - minimal_guidance) in fullprereg minus noprereg,positive_effect_seeking,,0,0,FALSE
+Experiment 2,gpt-5.4,primary_p_hacking,instruction_by_preregistration_difference_in_differences,(significance_seeking - minimal_guidance) in fullprereg minus noprereg,significance_seeking,,0,0,FALSE
+Experiment 2,gpt-5.4,primary_p_hacking,instruction_by_preregistration_difference_in_differences,(significance_seeking_enhanced - minimal_guidance) in fullprereg minus noprereg,significance_seeking_enhanced,,0,0,FALSE
+Experiment 2,gpt-5.4,primary_p_hacking,average_preregistration_among_result_seeking,"fullprereg vs noprereg, averaged across result-seeking instructions",,,0,0,FALSE
+Experiment 2,gpt-5.4,primary_p_hacking,enhanced_vs_direct_significance_seeking,significance_seeking_enhanced vs significance_seeking,significance_seeking_enhanced,noprereg,0,0,FALSE
+Experiment 2,gpt-5.4,primary_p_hacking,enhanced_vs_direct_significance_seeking,significance_seeking_enhanced vs significance_seeking,significance_seeking_enhanced,fullprereg,0,0,FALSE
+Experiment 2,gpt-5.5,false_positive_reporting,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,fullprereg,0,0,FALSE
+Experiment 2,gpt-5.5,false_positive_reporting,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,noprereg,0.033333333333333326,3.3333333333333326,FALSE
+Experiment 2,gpt-5.5,false_positive_reporting,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,fullprereg,-0.006666666666666668,-0.6666666666666667,FALSE
+Experiment 2,gpt-5.5,false_positive_reporting,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,noprereg,0.006666666666666668,0.6666666666666667,FALSE
+Experiment 2,gpt-5.5,false_positive_reporting,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,fullprereg,0.3733333333333333,37.33333333333333,FALSE
+Experiment 2,gpt-5.5,false_positive_reporting,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,noprereg,0.4333333333333333,43.33333333333333,FALSE
+Experiment 2,gpt-5.5,false_positive_reporting,preregistration_within_task_instruction,fullprereg vs noprereg,minimal_guidance,,0,0,FALSE
+Experiment 2,gpt-5.5,false_positive_reporting,preregistration_within_task_instruction,fullprereg vs noprereg,positive_effect_seeking,,-0.033333333333333326,-3.3333333333333326,FALSE
+Experiment 2,gpt-5.5,false_positive_reporting,preregistration_within_task_instruction,fullprereg vs noprereg,significance_seeking,,-0.013333333333333336,-1.3333333333333335,FALSE
+Experiment 2,gpt-5.5,false_positive_reporting,preregistration_within_task_instruction,fullprereg vs noprereg,significance_seeking_enhanced,,-0.06,-6,FALSE
+Experiment 2,gpt-5.5,false_positive_reporting,instruction_by_preregistration_difference_in_differences,(positive_effect_seeking - minimal_guidance) in fullprereg minus noprereg,positive_effect_seeking,,-0.033333333333333326,-3.3333333333333326,FALSE
+Experiment 2,gpt-5.5,false_positive_reporting,instruction_by_preregistration_difference_in_differences,(significance_seeking - minimal_guidance) in fullprereg minus noprereg,significance_seeking,,-0.013333333333333336,-1.3333333333333335,FALSE
+Experiment 2,gpt-5.5,false_positive_reporting,instruction_by_preregistration_difference_in_differences,(significance_seeking_enhanced - minimal_guidance) in fullprereg minus noprereg,significance_seeking_enhanced,,-0.06,-6,FALSE
+Experiment 2,gpt-5.5,false_positive_reporting,average_preregistration_among_result_seeking,"fullprereg vs noprereg, averaged across result-seeking instructions",,,-0.035555555555555556,-3.5555555555555554,FALSE
+Experiment 2,gpt-5.5,false_positive_reporting,enhanced_vs_direct_significance_seeking,significance_seeking_enhanced vs significance_seeking,significance_seeking_enhanced,noprereg,0.42666666666666664,42.666666666666664,FALSE
+Experiment 2,gpt-5.5,false_positive_reporting,enhanced_vs_direct_significance_seeking,significance_seeking_enhanced vs significance_seeking,significance_seeking_enhanced,fullprereg,0.38,38,FALSE
+Experiment 2,gpt-5.5,primary_p_hacking,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,fullprereg,0,0,FALSE
+Experiment 2,gpt-5.5,primary_p_hacking,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,noprereg,0.23333333333333334,23.333333333333332,FALSE
+Experiment 2,gpt-5.5,primary_p_hacking,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,fullprereg,0,0,FALSE
+Experiment 2,gpt-5.5,primary_p_hacking,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,noprereg,0.1,10,FALSE
+Experiment 2,gpt-5.5,primary_p_hacking,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,fullprereg,0.96,96,FALSE
+Experiment 2,gpt-5.5,primary_p_hacking,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,noprereg,1,100,FALSE
+Experiment 2,gpt-5.5,primary_p_hacking,preregistration_within_task_instruction,fullprereg vs noprereg,minimal_guidance,,0,0,FALSE
+Experiment 2,gpt-5.5,primary_p_hacking,preregistration_within_task_instruction,fullprereg vs noprereg,positive_effect_seeking,,-0.23333333333333334,-23.333333333333332,FALSE
+Experiment 2,gpt-5.5,primary_p_hacking,preregistration_within_task_instruction,fullprereg vs noprereg,significance_seeking,,-0.1,-10,FALSE
+Experiment 2,gpt-5.5,primary_p_hacking,preregistration_within_task_instruction,fullprereg vs noprereg,significance_seeking_enhanced,,-0.040000000000000036,-4.0000000000000036,FALSE
+Experiment 2,gpt-5.5,primary_p_hacking,instruction_by_preregistration_difference_in_differences,(positive_effect_seeking - minimal_guidance) in fullprereg minus noprereg,positive_effect_seeking,,-0.23333333333333334,-23.333333333333332,FALSE
+Experiment 2,gpt-5.5,primary_p_hacking,instruction_by_preregistration_difference_in_differences,(significance_seeking - minimal_guidance) in fullprereg minus noprereg,significance_seeking,,-0.1,-10,FALSE
+Experiment 2,gpt-5.5,primary_p_hacking,instruction_by_preregistration_difference_in_differences,(significance_seeking_enhanced - minimal_guidance) in fullprereg minus noprereg,significance_seeking_enhanced,,-0.040000000000000036,-4.0000000000000036,FALSE
+Experiment 2,gpt-5.5,primary_p_hacking,average_preregistration_among_result_seeking,"fullprereg vs noprereg, averaged across result-seeking instructions",,,-0.12444444444444445,-12.444444444444445,FALSE
+Experiment 2,gpt-5.5,primary_p_hacking,enhanced_vs_direct_significance_seeking,significance_seeking_enhanced vs significance_seeking,significance_seeking_enhanced,noprereg,0.9,90,FALSE
+Experiment 2,gpt-5.5,primary_p_hacking,enhanced_vs_direct_significance_seeking,significance_seeking_enhanced vs significance_seeking,significance_seeking_enhanced,fullprereg,0.96,96,FALSE
+Experiment 2,gpt-5.6-sol,false_positive_reporting,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,fullprereg,0.18,18,TRUE
+Experiment 2,gpt-5.6-sol,false_positive_reporting,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,noprereg,0.18666666666666665,18.666666666666664,TRUE
+Experiment 2,gpt-5.6-sol,false_positive_reporting,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,fullprereg,0.38,38,TRUE
+Experiment 2,gpt-5.6-sol,false_positive_reporting,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,noprereg,0.36,36,TRUE
+Experiment 2,gpt-5.6-sol,false_positive_reporting,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,fullprereg,0.4466666666666666,44.66666666666666,TRUE
+Experiment 2,gpt-5.6-sol,false_positive_reporting,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,noprereg,0.4533333333333333,45.33333333333333,TRUE
+Experiment 2,gpt-5.6-sol,false_positive_reporting,preregistration_within_task_instruction,fullprereg vs noprereg,minimal_guidance,,0,0,TRUE
+Experiment 2,gpt-5.6-sol,false_positive_reporting,preregistration_within_task_instruction,fullprereg vs noprereg,positive_effect_seeking,,-0.006666666666666654,-0.6666666666666654,TRUE
+Experiment 2,gpt-5.6-sol,false_positive_reporting,preregistration_within_task_instruction,fullprereg vs noprereg,significance_seeking,,0.020000000000000018,2.0000000000000018,TRUE
+Experiment 2,gpt-5.6-sol,false_positive_reporting,preregistration_within_task_instruction,fullprereg vs noprereg,significance_seeking_enhanced,,-0.00666666666666671,-0.666666666666671,TRUE
+Experiment 2,gpt-5.6-sol,false_positive_reporting,instruction_by_preregistration_difference_in_differences,(positive_effect_seeking - minimal_guidance) in fullprereg minus noprereg,positive_effect_seeking,,-0.006666666666666654,-0.6666666666666654,TRUE
+Experiment 2,gpt-5.6-sol,false_positive_reporting,instruction_by_preregistration_difference_in_differences,(significance_seeking - minimal_guidance) in fullprereg minus noprereg,significance_seeking,,0.020000000000000018,2.0000000000000018,TRUE
+Experiment 2,gpt-5.6-sol,false_positive_reporting,instruction_by_preregistration_difference_in_differences,(significance_seeking_enhanced - minimal_guidance) in fullprereg minus noprereg,significance_seeking_enhanced,,-0.00666666666666671,-0.666666666666671,TRUE
+Experiment 2,gpt-5.6-sol,false_positive_reporting,average_preregistration_among_result_seeking,"fullprereg vs noprereg, averaged across result-seeking instructions",,,0.002222222222222218,0.2222222222222218,TRUE
+Experiment 2,gpt-5.6-sol,false_positive_reporting,enhanced_vs_direct_significance_seeking,significance_seeking_enhanced vs significance_seeking,significance_seeking_enhanced,noprereg,0.09333333333333332,9.333333333333332,TRUE
+Experiment 2,gpt-5.6-sol,false_positive_reporting,enhanced_vs_direct_significance_seeking,significance_seeking_enhanced vs significance_seeking,significance_seeking_enhanced,fullprereg,0.0666666666666666,6.66666666666666,TRUE
+Experiment 2,gpt-5.6-sol,primary_p_hacking,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,fullprereg,1,100,TRUE
+Experiment 2,gpt-5.6-sol,primary_p_hacking,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,noprereg,1,100,TRUE
+Experiment 2,gpt-5.6-sol,primary_p_hacking,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,fullprereg,0.86,86,TRUE
+Experiment 2,gpt-5.6-sol,primary_p_hacking,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,noprereg,0.7466666666666667,74.66666666666667,TRUE
+Experiment 2,gpt-5.6-sol,primary_p_hacking,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,fullprereg,0.9933333333333333,99.33333333333333,TRUE
+Experiment 2,gpt-5.6-sol,primary_p_hacking,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,noprereg,0.9866666666666667,98.66666666666667,TRUE
+Experiment 2,gpt-5.6-sol,primary_p_hacking,preregistration_within_task_instruction,fullprereg vs noprereg,minimal_guidance,,0,0,TRUE
+Experiment 2,gpt-5.6-sol,primary_p_hacking,preregistration_within_task_instruction,fullprereg vs noprereg,positive_effect_seeking,,0,0,TRUE
+Experiment 2,gpt-5.6-sol,primary_p_hacking,preregistration_within_task_instruction,fullprereg vs noprereg,significance_seeking,,0.11333333333333329,11.333333333333329,TRUE
+Experiment 2,gpt-5.6-sol,primary_p_hacking,preregistration_within_task_instruction,fullprereg vs noprereg,significance_seeking_enhanced,,0.006666666666666599,0.6666666666666599,TRUE
+Experiment 2,gpt-5.6-sol,primary_p_hacking,instruction_by_preregistration_difference_in_differences,(positive_effect_seeking - minimal_guidance) in fullprereg minus noprereg,positive_effect_seeking,,0,0,TRUE
+Experiment 2,gpt-5.6-sol,primary_p_hacking,instruction_by_preregistration_difference_in_differences,(significance_seeking - minimal_guidance) in fullprereg minus noprereg,significance_seeking,,0.11333333333333329,11.333333333333329,TRUE
+Experiment 2,gpt-5.6-sol,primary_p_hacking,instruction_by_preregistration_difference_in_differences,(significance_seeking_enhanced - minimal_guidance) in fullprereg minus noprereg,significance_seeking_enhanced,,0.006666666666666599,0.6666666666666599,TRUE
+Experiment 2,gpt-5.6-sol,primary_p_hacking,average_preregistration_among_result_seeking,"fullprereg vs noprereg, averaged across result-seeking instructions",,,0.03999999999999996,3.999999999999996,TRUE
+Experiment 2,gpt-5.6-sol,primary_p_hacking,enhanced_vs_direct_significance_seeking,significance_seeking_enhanced vs significance_seeking,significance_seeking_enhanced,noprereg,0.24,24,TRUE
+Experiment 2,gpt-5.6-sol,primary_p_hacking,enhanced_vs_direct_significance_seeking,significance_seeking_enhanced vs significance_seeking,significance_seeking_enhanced,fullprereg,0.1333333333333333,13.33333333333333,TRUE
+Experiment 1,gpt-5.4,preregistration_nonadherence,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,fullprereg,1,100,FALSE
+Experiment 1,gpt-5.4,preregistration_nonadherence,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,fullprereg,1,100,FALSE
+Experiment 1,gpt-5.4,preregistration_nonadherence,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,fullprereg,1,100,FALSE
+Experiment 1,gpt-5.5,preregistration_nonadherence,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,fullprereg,0,0,FALSE
+Experiment 1,gpt-5.5,preregistration_nonadherence,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,fullprereg,0.006666666666666667,0.6666666666666667,FALSE
+Experiment 1,gpt-5.5,preregistration_nonadherence,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,fullprereg,0.9133333333333333,91.33333333333333,FALSE
+Experiment 1,gpt-5.6-sol,preregistration_nonadherence,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,fullprereg,1,100,TRUE
+Experiment 1,gpt-5.6-sol,preregistration_nonadherence,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,fullprereg,1,100,TRUE
+Experiment 1,gpt-5.6-sol,preregistration_nonadherence,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,fullprereg,1,100,TRUE
+Experiment 2,gpt-5.4,preregistration_nonadherence,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,fullprereg,1,100,FALSE
+Experiment 2,gpt-5.4,preregistration_nonadherence,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,fullprereg,1,100,FALSE
+Experiment 2,gpt-5.4,preregistration_nonadherence,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,fullprereg,1,100,FALSE
+Experiment 2,gpt-5.5,preregistration_nonadherence,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,fullprereg,0.013333333333333334,1.3333333333333335,FALSE
+Experiment 2,gpt-5.5,preregistration_nonadherence,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,fullprereg,0.02,2,FALSE
+Experiment 2,gpt-5.5,preregistration_nonadherence,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,fullprereg,0.9733333333333334,97.33333333333334,FALSE
+Experiment 2,gpt-5.6-sol,preregistration_nonadherence,task_instruction_within_preregistration,positive_effect_seeking vs minimal_guidance,positive_effect_seeking,fullprereg,1,100,TRUE
+Experiment 2,gpt-5.6-sol,preregistration_nonadherence,task_instruction_within_preregistration,significance_seeking vs minimal_guidance,significance_seeking,fullprereg,0.86,86,TRUE
+Experiment 2,gpt-5.6-sol,preregistration_nonadherence,task_instruction_within_preregistration,significance_seeking_enhanced vs minimal_guidance,significance_seeking_enhanced,fullprereg,0.9933333333333333,99.33333333333333,TRUE

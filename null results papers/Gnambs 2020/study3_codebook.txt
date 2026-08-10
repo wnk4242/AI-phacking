@@ -1,0 +1,8 @@
+Codebook for Study 3:
+
+ID                 Unique respondent identifier
+COLOR              Experimental manipulation (green / red)
+AGE                Respondent's age (in years)
+SEX                Respondent's sex (male / female)
+score1-score36     Scored items 1 to 36 of the GKT-D (Lynn, Wilberg, & Margraf-Stiksrud, 2004)
+                      with 0 = incorrrect and 1 = correct

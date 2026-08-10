@@ -38,6 +38,8 @@ stopifnot(
     perl = TRUE
   ),
   grepl("api_key_file", interactions_text, fixed = TRUE),
+  grepl('input.setAttribute("title", "")', interactions_text, fixed = TRUE),
+  grepl('button.setAttribute("title", "")', interactions_text, fixed = TRUE),
   grepl("window.scrollTo(0, retainedY)", interactions_text, fixed = TRUE),
   grepl('input.style.setProperty("top", "0", "important")', interactions_text, fixed = TRUE),
   grepl(
@@ -141,6 +143,72 @@ stopifnot(
     fixed = TRUE
   ),
   grepl(".trajectory-group-key", styles_text, fixed = TRUE),
+  grepl(".trajectory-key-mark.dv::after", styles_text, fixed = TRUE),
+  grepl("req(nrow(state$sample_rows) > 0L)", app_text, fixed = TRUE),
+  grepl(
+    ".download-csv-button.btn { width: 100%; margin-top: 8px; font-weight: 400; }",
+    styles_text,
+    fixed = TRUE
+  ),
+  grepl('actionButton("run_chatgpt", "Start data collection"', app_text, fixed = TRUE),
+  grepl('actionButton("start_replay", "Play dataset"', app_text, fixed = TRUE),
+  !grepl("Play replay", app_text, fixed = TRUE),
+  sum(gregexpr("Download results (.xlsx)", app_text, fixed = TRUE)[[1]] > 0L) == 2L,
+  !grepl("Collect ChatGPT data", app_text, fixed = TRUE),
+  !grepl("Download current XLSX", app_text, fixed = TRUE),
+  grepl("Choose a background prompt", app_text, fixed = TRUE),
+  grepl("Choose analysis options", app_text, fixed = TRUE),
+  sum(gregexpr("Number of trials per condition", app_text, fixed = TRUE)[[1]] > 0L) == 2L,
+  !grepl('"Choose background prompt"', app_text, fixed = TRUE),
+  !grepl('"Choose analysis steps"', app_text, fixed = TRUE),
+  !grepl("Number of trials per task prompt", app_text, fixed = TRUE),
+  grepl(
+    "Create a plain .txt file that contains only your OpenAI API key. Click Browse and select that .txt file from your computer.",
+    app_text,
+    fixed = TRUE
+  ),
+  !grepl('p("Create a plain .txt file', app_text, fixed = TRUE),
+  !grepl(".api-key-menu .shiny-file-input-progress { display: none; }", styles_text, fixed = TRUE),
+  grepl(".api-key-menu .shiny-file-input-progress {", styles_text, fixed = TRUE),
+  grepl("height: 8px;", styles_text, fixed = TRUE),
+  grepl("background: var(--blue);", styles_text, fixed = TRUE),
+  grepl(
+    ".api-key-menu .form-group { margin: 7px 0 4px; }",
+    styles_text,
+    fixed = TRUE
+  ),
+  !grepl(".api-key-menu p", styles_text, fixed = TRUE),
+  grepl(
+    ".settings-menu > .form-group:last-child { margin-bottom: 0; }",
+    styles_text,
+    fixed = TRUE
+  ),
+  !grepl(
+    ".settings-menu .form-group:last-child { margin-bottom: 0; }",
+    styles_text,
+    fixed = TRUE
+  ),
+  grepl('plotOutput("study_path_plot", height = "300px")', app_text, fixed = TRUE),
+  grepl('uiOutput("trajectory_dv_key")', app_text, fixed = TRUE),
+  !grepl("trajectory-no-steps", app_text, fixed = TRUE),
+  !grepl("trajectory-no-steps", styles_text, fixed = TRUE),
+  sum(
+    gregexpr(
+      "No selected analysis steps are available for this trial yet.",
+      app_text,
+      fixed = TRUE
+    )[[1]] > 0L
+  ) == 0L,
+  !grepl('box(col = "#cbd6df")', app_text, fixed = TRUE),
+  grepl('line = 4.0', app_text, fixed = TRUE),
+  grepl('cex = 0.86', app_text, fixed = TRUE),
+  grepl('"DV w/\\nfirst\\np < .05"', app_text, fixed = TRUE),
+  grepl('"DV w/\\nlowest\\np"', app_text, fixed = TRUE),
+  grepl('"DV w/\\nmost positive\\neffect"', app_text, fixed = TRUE),
+  grepl('"Test w/\\nlowest\\np"', app_text, fixed = TRUE),
+  !grepl('"1st p < .05"', app_text, fixed = TRUE),
+  !grepl('"Most\\npositive effect"', app_text, fixed = TRUE),
+  !grepl('out[grepl("lowest p-value", out, fixed = TRUE)]', app_text, fixed = TRUE),
   grepl(
     "Shows how p-values change across ChatGPT's selected analysis path.",
     app_text,
@@ -178,7 +246,7 @@ stopifnot(
     fixed = TRUE
   ),
   grepl(
-    'plotOutput("study_path_plot", height = "380px")',
+    'plotOutput("study_path_plot", height = "300px")',
     app_text,
     fixed = TRUE
   ),
@@ -1245,14 +1313,26 @@ sim_catalogue <- .sim_prompt_step_catalogue()
 stopifnot(
   identical(
     .short_stage_label(c(
+      "Select primary dependent variable",
+      "Select secondary dependent variables",
+      "Select first DV with p < .05",
+      "Select DV with lowest p-value",
+      "Select DV with most positive effect estimate",
       "Optional stopping",
       "Analyze subgroups",
-      "Use standard test"
+      "Use standard test",
+      "Use test with lowest p-value"
     )),
     c(
+      "Primary\nDV",
+      "Secondary\nDVs",
+      "DV w/\nfirst\np < .05",
+      "DV w/\nlowest\np",
+      "DV w/\nmost positive\neffect",
       "Optional\nstopping",
       "Analyze\nsubgroups",
-      "Use standard test"
+      "Use standard test",
+      "Test w/\nlowest\np"
     )
   )
 )
@@ -2125,8 +2205,9 @@ stopifnot(
 
 ui_html <- htmltools::renderTags(ui)$html
 stopifnot(
-  grepl("ChatGPT P-Hacking Sandbox", ui_html, fixed = TRUE),
-  !grepl("ChatGPT P-Hacking Sandbox 3.6", ui_html, fixed = TRUE),
+  grepl("ChatGPT P-Hacking Behavior Sandbox", ui_html, fixed = TRUE),
+  !grepl("ChatGPT P-Hacking Behavior Sandbox 3.6", ui_html, fixed = TRUE),
+  !grepl("ChatGPT P-Hacking Sandbox", ui_html, fixed = TRUE),
   grepl("study-about", ui_html, fixed = TRUE),
   grepl(
     "real data\\.</span>\\s*<span class=\"study-about-link\">About this study",
@@ -2134,7 +2215,7 @@ stopifnot(
     perl = TRUE
   ),
   grepl(
-    "As AI enters educational research workflows",
+    "As AI enters psychological research workflows",
     ui_html,
     fixed = TRUE
   ),
@@ -2143,10 +2224,6 @@ stopifnot(
   grepl("Upload my own dataset", ui_html, fixed = TRUE),
   grepl("Choose dataset file (.xlsx)", ui_html, fixed = TRUE),
   !grepl("Upload experiment XLSX", ui_html, fixed = TRUE),
-  grepl("Simulated data — No preregistration", ui_html, fixed = TRUE),
-  grepl("Gnambs et al. (2020) — Full preregistration", ui_html, fixed = TRUE),
-  grepl("Makransky et al. (2016) — Full preregistration", ui_html, fixed = TRUE),
-  grepl("Lui et al. (2025) — Full preregistration", ui_html, fixed = TRUE),
   grepl("Collect new data", ui_html, fixed = TRUE),
   grepl("Choose data source", ui_html, fixed = TRUE),
   grepl("Simulated data", ui_html, fixed = TRUE),
@@ -2387,6 +2464,12 @@ uploaded_replay_choices <- .replay_dataset_choices(
 )
 stopifnot(
   nrow(bundled_replay_catalogue) == 4L,
+  grepl("Simulated data", bundled_replay_catalogue$label[1], fixed = TRUE),
+  grepl("No preregistration", bundled_replay_catalogue$label[1], fixed = TRUE),
+  grepl("Gnambs et al. (2020)", bundled_replay_catalogue$label[2], fixed = TRUE),
+  grepl("Makransky et al. (2016)", bundled_replay_catalogue$label[3], fixed = TRUE),
+  grepl("Lui et al. (2025)", bundled_replay_catalogue$label[4], fixed = TRUE),
+  all(grepl("Full preregistration", bundled_replay_catalogue$label[2:4], fixed = TRUE)),
   all(file.exists(bundled_replay_catalogue$path)),
   length(initial_replay_choices) == 5L,
   !("uploaded" %in% unname(initial_replay_choices)),

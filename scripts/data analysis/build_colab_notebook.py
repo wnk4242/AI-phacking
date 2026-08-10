@@ -1,15 +1,51 @@
 from pathlib import Path
+import json
 
-import nbformat as nbf
+try:
+    import nbformat as nbf
+except ModuleNotFoundError:
+    class _NotebookV4:
+        @staticmethod
+        def new_notebook():
+            return {
+                "cells": [], "metadata": {}, "nbformat": 4,
+                "nbformat_minor": 5,
+            }
+
+        @staticmethod
+        def new_markdown_cell(source):
+            return {"cell_type": "markdown", "metadata": {}, "source": source}
+
+        @staticmethod
+        def new_code_cell(source):
+            return {
+                "cell_type": "code", "execution_count": None,
+                "metadata": {}, "outputs": [], "source": source,
+            }
+
+    class _NotebookFallback:
+        v4 = _NotebookV4()
+
+        @staticmethod
+        def write(notebook, path):
+            required = {"cells", "metadata", "nbformat", "nbformat_minor"}
+            if not required.issubset(notebook):
+                raise ValueError("Notebook structure is incomplete")
+            Path(path).write_text(
+                json.dumps(notebook, indent=1, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+
+    nbf = _NotebookFallback()
 
 
 HERE = Path(__file__).resolve().parent
 OUTPUT = HERE / "fit_models_in_colab.ipynb"
 
 nb = nbf.v4.new_notebook()
-nb.metadata = {
+nb["metadata"] = {
     "colab": {
-        "name": "Formal results MSPL mixed-model fitting",
+        "name": "Formal results complete mixed-model analysis",
         "provenance": [],
     },
     "kernelspec": {
@@ -22,25 +58,28 @@ nb.metadata = {
     },
 }
 
-nb.cells = [
+nb["cells"] = [
     nbf.v4.new_markdown_cell(
-        """# Formal results: softly penalized logistic mixed-model fitting
+        """# Formal results: complete mixed-model analysis
 
 ## Goal
 
-Fit the separation-resistant maximum softly-penalized likelihood (MSPL) logistic mixed-effects models for **GPT-5.6-sol, GPT-5.5, and GPT-5.4**.
+Fit the complete prespecified analysis for **GPT-5.6-sol, GPT-5.5, and GPT-5.4**.
 
 The notebook:
 
 - uses the unchanged cleaned combined trial dataset;
 - retains the random intercept for dataset seed;
-- fits the p-hacking outcome for both manuscript experiments (6 fits total);
+- fits MSPL logistic mixed models for p-hacking and false-positive reporting;
+- fits linear mixed models for mean p-value reduction, mean `-log10(p)` increase, and conventional Hedges' g change;
+- evaluates all planned instruction, preregistration, interaction, and secondary contrasts;
+- uses seed-block bootstrap intervals for the continuous outcomes;
 - leaves preregistration nonadherence as a descriptive outcome only;
 - installs R packages into the existing Google Drive `r-library` folder;
 - saves a checkpoint after every completed fit and automatically resumes after interruption;
-- reports condition-level predicted probabilities, planned probability-difference contrasts in percentage points, secondary penalized odds ratios, coefficients, and convergence diagnostics.
+- reports condition estimates, planned contrasts, multiplicity-adjusted tests, coefficients, and diagnostics.
 
-No artificial observations, continuity corrections, or small constants are added. The fitting method follows Sterzinger and Kosmidis (2023), *Maximum softly-penalized likelihood for mixed effects logistic regression*.
+No artificial observations or continuity corrections are added to the binary models. The fitting method follows Sterzinger and Kosmidis (2023), *Maximum softly-penalized likelihood for mixed effects logistic regression*.
 """
     ),
     nbf.v4.new_markdown_cell(
@@ -68,7 +107,7 @@ import time
 PROJECT_DIR = Path("/content/drive/MyDrive/AI QRP Sandbox Simulation")
 INPUT_RDS = PROJECT_DIR / "Results" / "data analysis results" / "cleaned_combined_trials.rds"
 R_SCRIPT = PROJECT_DIR / "scripts" / "data analysis" / "fit_models.R"
-OUTPUT_DIR = PROJECT_DIR / "Results" / "data analysis results" / "mspl all-model colab"
+OUTPUT_DIR = PROJECT_DIR / "Results" / "data analysis results" / "full modeling all-model colab"
 R_LIBRARY = PROJECT_DIR / "r-library"
 
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -138,7 +177,7 @@ subprocess.run(
     nbf.v4.new_markdown_cell(
         """## Step 2 — Configure the formal fitting run
 
-The defaults reproduce the local MSPL specification:
+The defaults reproduce the local mixed-model specification:
 
 - all three reporting models;
 - `nAGQ = 1` (Laplace approximation);
@@ -152,6 +191,7 @@ Set `FORCE_REFIT = True` only when you intentionally want to overwrite the saved
         """MODELS = ["gpt-5.6-sol", "gpt-5.5", "gpt-5.4"]
 N_AGQ = 1
 CI_DRAWS = 10_000
+BOOTSTRAP_REPS = 2_000
 FORCE_REFIT = False
 
 run_env = os.environ.copy()
@@ -159,11 +199,13 @@ run_env["R_LIBS_USER"] = str(R_LIBRARY)
 run_env["MSPL_MODELS"] = ",".join(MODELS)
 run_env["MSPL_N_AGQ"] = str(N_AGQ)
 run_env["MSPL_CI_DRAWS"] = str(CI_DRAWS)
+run_env["MIXED_BOOTSTRAP_REPS"] = str(BOOTSTRAP_REPS)
 run_env["MSPL_FORCE_REFIT"] = "TRUE" if FORCE_REFIT else "FALSE"
 
 print("Models:", ", ".join(MODELS))
 print("nAGQ:", N_AGQ)
 print("Confidence-interval draws:", f"{CI_DRAWS:,}")
+print("Seed-block bootstrap replicates:", f"{BOOTSTRAP_REPS:,}")
 print("Force refit:", FORCE_REFIT)
 """
     ),
@@ -193,7 +235,7 @@ print(f"Script check passed: {R_SCRIPT.name}")
 
 R output is streamed into this cell. Each fit prints:
 
-- the current fit number out of 12;
+- the current fit number out of 30;
 - the analysis, experiment, and reporting model;
 - optimizer start and completion messages;
 - convergence code and maximum absolute penalized gradient;
@@ -244,9 +286,9 @@ Review convergence before interpreting estimates. Every row should have `converg
         """import pandas as pd
 from IPython.display import display
 
-diagnostics_path = OUTPUT_DIR / "mspl_model_diagnostics.csv"
-predictions_path = OUTPUT_DIR / "mspl_condition_predicted_probabilities.csv"
-contrasts_path = OUTPUT_DIR / "mspl_planned_probability_difference_contrasts.csv"
+diagnostics_path = OUTPUT_DIR / "model_diagnostics.csv"
+predictions_path = OUTPUT_DIR / "model_condition_estimates.csv"
+contrasts_path = OUTPUT_DIR / "model_planned_contrasts.csv"
 
 for path in [diagnostics_path, predictions_path, contrasts_path]:
     if not path.is_file():
@@ -275,13 +317,13 @@ display(
 if not diagnostics["converged"].all():
     raise RuntimeError(
         "At least one fit did not pass the configured convergence criteria. "
-        "Inspect mspl_model_diagnostics.csv before reporting results."
+        "Inspect model_diagnostics.csv before reporting results."
     )
 
-print("\\nCondition-specific model predictions:")
+print("\\nCondition-specific model estimates:")
 display(predictions.head(24))
 
-print("\\nPlanned probability-difference contrasts:")
+print("\\nPlanned contrasts:")
 display(
     contrasts[
         [
@@ -291,9 +333,10 @@ display(
             "contrast",
             "condition",
             "preregistration",
-            "predicted_percentage_point_difference",
-            "percentage_point_conf_low",
-            "percentage_point_conf_high",
+            "contrast_estimate",
+            "conf_low",
+            "conf_high",
+            "adjusted_p_value",
         ]
     ].head(36)
 )
@@ -304,20 +347,21 @@ display(
 
 The durable model-output folder is:
 
-`/content/drive/MyDrive/AI QRP Sandbox Simulation/Results/data analysis results/mspl all-model colab/`
+`/content/drive/MyDrive/AI QRP Sandbox Simulation/Results/data analysis results/full modeling all-model colab/`
 
 Main files:
 
-- `mspl_condition_predicted_probabilities.csv` — model-estimated condition probabilities and 95% CIs;
-- `mspl_planned_probability_difference_contrasts.csv` — main effect sizes in percentage points and 95% CIs;
-- `mspl_odds_ratio_contrasts_secondary.csv` — penalized odds ratios as secondary results;
-- `mspl_model_diagnostics.csv` — convergence and random-intercept diagnostics;
-- `mspl_model_coefficients_secondary.csv` — coefficient-level secondary output;
-- `fitted_mspl_mixed_models.rds` — fitted model objects;
-- `mspl_analysis_method_notes.txt` and `session_info.txt` — reproducibility details;
+- `model_condition_estimates.csv` — condition estimates and conventional/bootstrapped 95% CIs;
+- `model_planned_contrasts.csv` — all prespecified contrasts and multiplicity-adjusted tests;
+- `continuous_seed_block_bootstrap_intervals.csv` — continuous-outcome bootstrap uncertainty;
+- `model_diagnostics.csv` — convergence and random-intercept diagnostics;
+- `continuous_model_diagnostic_plots.pdf` — residual and Q-Q plots;
+- `model_coefficients_secondary.csv` — coefficient-level secondary output;
+- `fitted_mixed_models.rds` — fitted model objects;
+- `modeling_analysis_method_notes.txt` and `session_info.txt` — reproducibility details;
 - `checkpoints/` — one resumable RDS file per completed fit and `nAGQ` setting.
 
-Download or sync this output folder back to the local project after the run. The observed p-hacking and nonadherence counts, percentages, and exact binomial intervals remain in the existing descriptive output. Nonadherence is not modelled.
+Download or sync this output folder back to the local project after the run. Preregistration nonadherence remains descriptive and is not modelled.
 """
     ),
 ]

@@ -286,7 +286,7 @@ textarea:focus,
 .settings-menu { margin-bottom: 12px; }
 .settings-menu > .settings-primary-control { margin-top: 10px; }
 .settings-menu .form-group { margin-bottom: 11px; }
-.settings-menu .form-group:last-child { margin-bottom: 0; }
+.settings-menu > .form-group:last-child { margin-bottom: 0; }
 .analysis-step-group { margin-top: 9px; padding-top: 8px; border-top: 1px solid #e3eaf0; }
 .analysis-step-group:first-child { border-top: 0; padding-top: 0; }
 .analysis-step-group-title { margin: 0 0 4px; color: var(--muted); font-size: 11px; font-weight: 700; }
@@ -300,8 +300,22 @@ textarea:focus,
 .final-prompt-preview-box > summary:focus { outline: none; outline-offset: 0; }
 .api-key-menu { margin: 0 0 8px; }
 .api-key-menu summary { font-weight: 400; }
-.api-key-menu p { margin: 6px 0 8px; color: var(--muted); font-size: 11px; line-height: 1.45; }
-.api-key-menu .form-group { margin-bottom: 0; }
+.api-key-menu .form-group { margin: 7px 0 4px; }
+.api-key-menu .shiny-file-input-progress {
+  height: 8px;
+  margin: 6px 0 0;
+  overflow: hidden;
+  background: #e6edf3;
+  border-radius: 4px;
+  box-shadow: none;
+}
+.api-key-menu .shiny-file-input-progress .progress-bar {
+  background: var(--blue);
+  border-radius: 4px;
+  box-shadow: none;
+  font-size: 0;
+  line-height: 8px;
+}
 .well .api-key-menu summary,
 .well .condition-menu > summary,
 .well .condition-prompt-item summary,
@@ -314,7 +328,7 @@ textarea:focus,
 .final-full-prompt-text { max-height: 420px; margin-top: 8px; background: #fbfcfd; border-color: #d6e0e8; }
 .btn-run { color: white; background: var(--blue-dark); border-color: var(--blue-dark); font-weight: 700; }
 .btn-chatgpt { margin-top: 0; background: #216e52; border-color: #216e52; }
-.download-csv-button.btn { width: 100%; margin-top: 8px; font-weight: 700; }
+.download-csv-button.btn { width: 100%; margin-top: 8px; font-weight: 400; }
 .download-csv-button.disabled { color: #8b96a1; background: #eef2f5; border-color: #d9e1e7; cursor: not-allowed; pointer-events: none; opacity: 1; }
 .summary-filter { display: flex; justify-content: flex-end; margin: -2px 0 8px; }
 .summary-filter.grid-filter { flex: 0 0 auto; margin: 0; }
@@ -411,6 +425,16 @@ textarea:focus,
 .trajectory-key-mark.group-2::after {
   border-radius: 1px;
   background: var(--sample-treatment);
+}
+.trajectory-key-mark.dv { border-top-color: var(--dv-color); }
+.trajectory-key-mark.dv::after {
+  content: "";
+  display: block;
+  width: 7px;
+  height: 7px;
+  margin: -5px auto 0;
+  border-radius: 50%;
+  background: var(--dv-color);
 }
 .audit-card .shiny-html-output { overflow-x: hidden; }
 .audit-card table { table-layout: fixed !important; width: 100% !important; max-width: 100% !important; }

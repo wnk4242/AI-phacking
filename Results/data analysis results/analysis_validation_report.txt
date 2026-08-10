@@ -1,0 +1,18 @@
+Formal analysis validation
+Generated: 2026-08-10 16:51:58
+Checks passed: 14/14
+
+PASS | analytic_trial_count | 7200
+PASS | derived_fields_present | 
+PASS | mean_p_change_identity | reference_p_mean - final_reported_p_mean
+PASS | mean_logp_change_identity | final_reported_logp_mean - reference_logp_mean
+PASS | uncorrected_hedges_g_change_identity | conventional workbook hedges_g; no corrected effect-size fields used
+PASS | required_model_outputs_present | 
+PASS | five_outcomes_per_experiment_model | 30 fitted models
+PASS | eight_condition_estimates_per_fit | 240
+PASS | sixteen_planned_contrasts_per_fit | 480
+PASS | planned_contrast_family_sizes | task_instruction_within_preregistration 6; preregistration_within_task_instruction 4; instruction_by_preregistration_difference_in_differences 3; average_preregistration_among_result_seeking 1; enhanced_vs_direct_significance_seeking 2
+PASS | all_model_fits_converged | 
+PASS | primary_model_task_families_use_dunnett | Dunnett-type simulation (joint asymptotic draws), Dunnett-type max-t seed-block bootstrap
+PASS | finite_model_estimates | condition and contrast estimates
+PASS | bootstrap_complete_and_intervals_ordered | 2000/2000 minimum successful replicates per target
