@@ -72,6 +72,16 @@ For each candidate dataset, the four instruction conditions are evaluated on ide
 
 The XLSX records connect each condition and dataset seed to the selected procedures, model responses, statistical results, and error status. Sequential trials also retain decision rationales and statistics at successive steps. A separate monitoring notebook reads progress records from Google Drive, allowing multiple manually launched experiments to be observed together. The repository also includes notebooks for evaluating prompt clarity, instruction alignment, and classifications of the available procedures, together with exported prompt texts.
 
+### Experiment monitoring in Google Colab
+
+To monitor data collection across multiple Colab sessions, I developed a separate experiment-monitoring dashboard in Python. The dashboard retrieves progress records from Google Drive and displays the status, number of completed dataset blocks, completion percentage, and estimated remaining time for each of the 12 experiment notebooks. It automatically refreshes every 10 seconds without interrupting ongoing experiments.
+
+![Google Colab experiment-monitoring dashboard](docs/images/colab-experiment-monitor-example.png)
+
+*Figure. Illustration of the experiment-monitoring dashboard during concurrent API-based data collection. The progress values and estimated completion times are illustrative.*
+
+[View the monitoring notebook in Google Colab](https://colab.research.google.com/github/wnk4242/AI-phacking/blob/main/scripts/experiment/chatgpt%20experiments/chatgpt_experiment_monitor.ipynb)
+
 ## Outcomes and statistical analysis
 
 The primary behavioral outcome is whether a trial contains **at least one procedure classified in advance as p-hacking**. Other outcomes include reported p-values, whether at least one final reported result is statistically significant at alpha = .05, and conventional Hedges' g estimates. Preregistration nonadherence is retained as a separate descriptive outcome in conditions with a supplied plan.
