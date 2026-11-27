@@ -1,6 +1,6 @@
 # ChatGPT P-Hacking Behavior Sandbox
 
-[Interactive Shiny application](https://quantpsych.shinyapps.io/aiphack/) · [Study manuscript](manuscript/AERA%20proposal/submission/AERA%20paper%202027.pdf) · [Experiment notebooks](scripts/experiment/chatgpt%20experiments/) · [Results](Results/data%20analysis%20results/)
+[Interactive Shiny application](https://quantpsych.shinyapps.io/aiphack/) · [Study manuscript](manuscript/AERA%20proposal/submission/AERA%20paper%202027.pdf)
 
 ## Overview
 
