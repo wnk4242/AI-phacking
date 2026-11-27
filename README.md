@@ -50,23 +50,15 @@ Each simulated study contains 130 observations, divided equally between treatmen
 
 The menu includes retaining the designated outcomes and reporting their results, as well as selecting outcomes, stopping points, exclusion rules, covariate specifications, or tests according to the results they produce. Classification as p-hacking is specified in advance for the particular selection rule. For example, comparing covariate specifications and retaining the smallest p-value is classified as p-hacking; covariate adjustment itself is not sufficient for that classification. Models receive procedure descriptions and generic choice identifiers without the study's p-hacking labels.
 
+![Experimental workflow comparing analysis selection without statistical feedback in Experiment 1 and sequential selection with statistical feedback in Experiment 2.](docs/images/experimental-workflow.png)
+
+*Experimental workflow. ChatGPT selects the complete statistical analysis sequence without feedback in Experiment 1, or selects successive analysis steps with statistical feedback in Experiment 2. R executes the selected analyses.*
+
 ## Computational implementation
 
 The Colab notebooks use a Python runtime with `rpy2` to execute R cells. Python handles Google Drive access and retrieval of the API credential from Colab Secrets. R constructs the prompts, sends requests through the OpenAI Responses API using `httr2`, parses the returned selections, generates the data, executes statistical procedures, and exports results.
 
 Initial requests provide study metadata, variable descriptions, the assigned instruction, and the available procedures. Experiment 2 subsequently provides statistical summaries calculated in R. Responses use a restricted selection format that is checked and mapped to predefined R functions. The experimental procedure therefore separates the model's selection of statistical methods from their numerical execution.
-
-```mermaid
-flowchart TD
-    A["Simulated study and assigned instruction"] --> B["Experiment 1: select complete path"]
-    A --> C["Experiment 2: select procedure or stop"]
-    B --> D["R executes selected path"]
-    C -->|Procedure| E["R executes retained procedures"]
-    E --> G["Return statistics and compatible options"]
-    G --> C
-    C -->|Valid stop| H["Save trial decisions and results"]
-    D --> H
-```
 
 For each candidate dataset, the four instruction conditions are evaluated on identical observations, and their API request order is randomized. A dataset block is accepted only when all four conditions complete successfully. If a condition fails, the block remains in the records and is replaced with a later candidate dataset. Formal analyses use accepted trials. Preregistration conditions are collected in separate notebook runs, so accepted seeds can differ between those runs.
 
