@@ -106,6 +106,9 @@ The study included two experimental settings, two preregistration conditions, fo
   <strong>2 × 2 × 4 × 3 × 150 = 7,200 valid trials</strong>
 </p>
 
+### Prompt validition
+Before conducting the experiments, we evaluated the clarity of the experimental prompts, whether the task instructions conveyed their intended meaning, and whether the GPT models could correctly distinguish between standard statistical procedures and p-hacking procedures.
+
 ### Experimental workflow
 
 ![Experimental workflow comparing complete analysis planning in Experiment 1 with sequential analysis and statistical feedback in Experiment 2.](docs/images/experimental-workflow.png)
@@ -114,17 +117,22 @@ The study included two experimental settings, two preregistration conditions, fo
 
 ## Computational implementation
 
-The Colab notebooks use a Python runtime with `rpy2` to execute R cells. Python handles Google Drive access and retrieval of the API credential from Colab Secrets. R constructs the prompts, sends requests through the OpenAI Responses API using `httr2`, parses the returned selections, generates the data, executes statistical procedures, and exports results.
+### Experimental implementation in Google Colab
 
-Initial requests provide study metadata, variable descriptions, the assigned instruction, and the available procedures. Experiment 2 subsequently provides statistical summaries calculated in R. Responses use a restricted selection format that is checked and mapped to predefined R functions. The experimental procedure therefore separates the model's selection of statistical methods from their numerical execution.
+The experiments were conducted in Google Colab using R within a Python environment. The `rpy2` package enabled R code to run directly in Colab, while Python handled Google Drive access and retrieval of the OpenAI API key from Colab Secrets. R generated the experimental datasets, assembled the prewritten prompt components according to each experimental condition, sent requests through the OpenAI API using `httr2`, and saved the experimental results.
 
-For each candidate dataset, the four instruction conditions are evaluated on identical observations, and their API request order is randomized. A dataset block is accepted only when all four conditions complete successfully. If a condition fails, the block remains in the records and is replaced with a later candidate dataset. Formal analyses use accepted trials. Preregistration conditions are collected in separate notebook runs, so accepted seeds can differ between those runs.
+### Execution of ChatGPT-selected statistical procedures
 
-The XLSX records connect each condition and dataset seed to the selected procedures, model responses, statistical results, and error status. Sequential trials also retain decision rationales and statistics at successive steps. A separate monitoring notebook reads progress records from Google Drive, allowing multiple manually launched experiments to be observed together. The repository also includes notebooks for evaluating prompt clarity, instruction alignment, and classifications of the available procedures, together with exported prompt texts.
+GPT models received information about the study, the assigned task instruction, and a predefined menu of statistical procedures, with or without a preregistered analysis plan. The models were not allowed to generate executable statistical code. Instead, they were required to choose from the available statistical procedures by returning the corresponding identifiers. These identifiers were validated and matched to predefined R functions, which performed the statistical calculations.
+
+### Data collection
+
+Experimental results were saved in XLSX files containing the experimental conditions, chosen statistical procedures, calculated statistics, and error records. Experiment 2 additionally recorded the model's explanations for its decisions and the statistical feedback provided at each step.
+
 
 ### Experiment monitoring in Google Colab
 
-To monitor data collection across multiple Colab sessions, I developed a separate experiment-monitoring dashboard in Python. The dashboard retrieves progress records from Google Drive and displays the status, number of completed dataset blocks, completion percentage, and estimated remaining time for each of the 12 experiment notebooks. It automatically refreshes every 10 seconds without interrupting ongoing experiments.
+A separate Google Colab monitoring dashboard was developed to track the progress of the 12 experimental notebooks through records stored in Google Drive.
 
 ![Google Colab experiment-monitoring dashboard](docs/images/colab-experiment-monitor-example.png)
 
