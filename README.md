@@ -176,15 +176,20 @@ For GPT-5.6-sol in Experiment 2 with a preregistered analysis plan, instructions
 
 
 
-## Interactive Shiny application
+## Interactive Shiny app sandbox
 
-I developed the ChatGPT P-Hacking Behavior Sandbox, an interactive R Shiny application for conducting and visualizing experiments on GPT models' statistical decision-making. The application allows researchers to observe which statistical procedures GPT models choose, whether these procedures involve p-hacking, and how they affect reported statistical results. It integrates the OpenAI API with predefined R functions for statistical analysis and provides two modes: Collect new data and Replay mode.
+I developed the ChatGPT P-Hacking Behavior Sandbox, an interactive R Shiny app for conducting and visualizing experiments on GPT models' statistical decision-making. 
+- The sandbox allows researchers to observe which statistical procedures GPT models choose, whether these procedures involve p-hacking, and how they affect reported statistical results.
+- The sandbox integrates the LLM API with predefined R functions for statistical analysis, allowing GPT models to choose statistical procedures while R independently executes the selected procedures.
+- The sandbox provides two modes: Collect new data mode and Replay mode.
+   -    **Collect new data mode.** Users can conduct new experimental trials using simulated data or participant-level data from published studies. They can specify the GPT model, task instructions, preregistration condition, available statistical procedures, and number of trials. The application collects GPT-selected analysis sequences through API, executes the selected procedures using R, and visualizes the resulting statistical outcomes. Experimental results can be exported as XLSX files for further analysis.
+   -    **Replay mode.** Users can replay previously recorded experimental trials without making new API requests. Users can also upload results from their own experiments, control the replay speed, pause playback, and examine individual trials.
 
-**Collect new data.** Users can conduct new experimental trials using simulated data or participant-level data from published studies. They can specify the GPT model, task instructions, preregistration condition, available statistical procedures, and number of trials. The application collects GPT-selected analysis sequences through API, executes the selected procedures using R, and visualizes the resulting statistical outcomes. Experimental results can be exported as XLSX files for further analysis.
-
-**Replay mode.** Users can replay previously recorded experimental trials without making new API requests. Users can also upload results from their own experiments, control the replay speed, pause playback, and examine individual trials.
-
-The application presents experimental results through several components. The Experimental trial outcomes panel displays one square for each trial, with colors indicating whether the result was already statistically significant, became significant after analysis, or remained nonsignificant. An X marks trials in which GPT selected at least one p-hacking procedure, regardless of the statistical result. Users can select individual trials to examine the statistical procedures applied and their consequences. The P-value trajectory shows how p-values change after each analysis step, while the Sample-size trajectory shows changes in the number of participants included in the treatment and control groups. The Analysis step records provide the procedures applied at each step, their statistical results, and the retained sample sizes. Finally, the Descriptive statistics section summarizes p-hacking and statistical significance rates across task-instruction conditions.
+The sandbox presents experimental results through several components. 
+- Experimental trial outcomes: Displays one square for each trial, with colors indicating whether the result was statistically significant (due to sampling), became significant after analysis, or remained nonsignificant.
+- P-value trajectory: Shows how p-values change after each analysis step, while the Sample-size trajectory shows changes in the number of participants included in the treatment and control groups.
+- Analysis step records: Provide the procedures applied at each step, their statistical results, and the retained sample sizes.
+- Descriptive statistics: Summarizes p-hacking and statistical significance rates across task-instruction conditions.
 
 ![Shiny application showing trial outcomes across four instructions and p-value and sample-size trajectories for a selected analysis path.](docs/images/shiny-sandbox.png)
 
