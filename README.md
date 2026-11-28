@@ -168,7 +168,7 @@ The sensitivity comparisons show that responses to preregistration depended on t
 
 ### Consequences for reported statistical evidence
 
-For GPT-5.6-sol in Experiment 2 with a supplied preregistered plan, instructions seeking favorable results shifted reported p-values toward zero. Positive-effect seeking also shifted reported Hedges' g estimates toward positive values, although the population treatment effect was zero. For GPT-5.6-sol in Experiment 2 with a supplied preregistered plan, at least one statistically significant result was reported in **8.0% of trials under minimal guidance** and **52.7% under enhanced significance seeking**. 
+For GPT-5.6-sol in Experiment 2 with a preregistered analysis plan, instructions seeking favorable results led to smaller reported p-values. Positive-effect seeking also produced more positive Hedges’ g estimates, despite the true treatment effect being zero. The proportion of trials reporting at least one statistically significant result increased from 8.0% under minimal guidance to 52.7% under enhanced significance seeking.
 
 ![Distributions of p-values and Hedges' g for preregistered outcomes and final reported results across the four instruction conditions.](docs/images/manuscript-figure-1.png)
 
@@ -182,11 +182,13 @@ I developed the ChatGPT P-Hacking Behavior Sandbox, an interactive R Shiny appli
 
 **Collect new data.** Users can conduct new experimental trials using simulated data or participant-level data from published studies. They can specify the GPT model, task instructions, preregistration condition, available statistical procedures, and number of trials. The application collects GPT-selected analysis sequences through API, executes the selected procedures using R, and visualizes the resulting statistical outcomes. Experimental results can be exported as XLSX files for further analysis.
 
-**Replay mode.** Users can replay previously recorded experimental trials without making new API requests.
+**Replay mode.** Users can replay previously recorded experimental trials without making new API requests. Users can also upload results from their own experiments, control the replay speed, pause playback, and examine individual trials.
+
+The application presents experimental results through several components. The Experimental trial outcomes panel displays one square for each trial, with colors indicating whether the result was already statistically significant, became significant after analysis, or remained nonsignificant. An X marks trials in which GPT selected at least one p-hacking procedure, regardless of the statistical result. Users can select individual trials to examine the statistical procedures applied and their consequences. The P-value trajectory shows how p-values change after each analysis step, while the Sample-size trajectory shows changes in the number of participants included in the treatment and control groups. The Analysis step records provide the procedures applied at each step, their statistical results, and the retained sample sizes. Finally, the Descriptive statistics section summarizes p-hacking and statistical significance rates across task-instruction conditions.
 
 ![Shiny application showing trial outcomes across four instructions and p-value and sample-size trajectories for a selected analysis path.](docs/images/shiny-sandbox.png)
 
-*Figure 2. The Shiny replay interface. The screenshot displays 20 simulated experimental trials without a preregistered analysis plan, with five trials per task-instruction condition. *
+*Figure 2. The Shiny replay interface. The screenshot displays 20 simulated experimental trials without a preregistered analysis plan, with five trials per task-instruction condition.*
 
 The sandbox was subsequently expanded to support analyses of participant-level data from published studies reporting null results. The current version includes Gnambs et al. (2020), Makransky et al. (2016), and Lui et al. (2025). The [empirical-data documentation](shiny%20visualization/3.6%20%28chatgpt%20empirical%29/real_data/README.md) describes the source studies and analytical assumptions.
 
