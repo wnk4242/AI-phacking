@@ -1,7 +1,5 @@
 # ChatGPT P-Hacking Behavior Sandbox
 
-[Interactive Shiny application](https://quantpsych.shinyapps.io/aiphack/) · [Study manuscript](manuscript/AERA%20proposal/submission/AERA%20paper%202027.pdf)
-
 ## Overview
 
 This project investigates how large language models (LLMs) are influenced by task instructions when choosing statistical procedures for data analysis and whether providing a preregistered analysis plan reduces their tendency to choose p-hacking procedures. Across two experiments, GPT models either selected a complete analysis path consisting of several steps without receiving statistical feedback or selected one statistical procedure at a time, receiving statistical feedback after each selection until the analysis path was complete.
@@ -10,17 +8,18 @@ The experiments were conducted in Google Colab, with model responses collected t
 
 The associated manuscript is *Can ChatGPT Facilitate P-Hacking in Educational Research? Evidence from Two Experiments*. An accompanying Shiny sandbox allows users to generate and replay AI-selected analysis paths and examine their statistical consequences using simulated data and datasets from published studies.
 
+[Preregistration](https://osf.io/79wyj/overview)) · [Study manuscript](manuscript/AERA%20proposal/submission/AERA%20paper%202027.pdf) · [Interactive Shiny application](https://quantpsych.shinyapps.io/aiphack/)
 
 ## Background and research questions
 
-Quantitative research often permits several reasonable decisions about dependent variables, sample inclusion, covariates, and statistical tests. When researchers select procedures or reported results according to whether they support a preferred conclusion, this flexibility can increase false-positive findings and distort effect estimates [1, 2]. Language models can influence these decisions when researchers ask them to recommend analyses. Those recommendations may depend on the result the researcher asks the model to obtain.
+Quantitative research often permits several reasonable decisions about dependent variables, sample inclusion, covariates, and statistical tests. When researchers select procedures or reported results according to whether they support a preferred conclusion, this flexibility can increase false-positive findings and distort effect estimates [1, 2]. As large language models are increasingly used to assist with statistical analysis, an important question is whether they recommend different statistical procedures depending on the results researchers want to obtain.
 
 The study addresses two primary questions:
 
-1. **Which researcher instructions increase ChatGPT's tendency to select p-hacking procedures?**
+1. **what kind of task instructions increase ChatGPT's tendency to select p-hacking procedures?**
+   - H1: We hypothesize that prompts requesting larger positive effects or statistically significant results increase p-hacking relative to the neutral prompt with minimal guidance.
 2. **Does providing a preregistered statistical analysis plan reduce this tendency?**
-
-The two experimental settings examine selections made before statistical results are available and selections made after successive statistical feedback. The study also examines the consequences for reported p-values and effect estimates. Its broader methodological relevance concerns the credibility of statistical evidence produced with AI assistance.
+   - H2: We hypothesize that providing a preregistered analysis plan reduces the probability of selecting p-hacking procedures.
 
 ## Experimental design
 
