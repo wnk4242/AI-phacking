@@ -180,15 +180,15 @@ For GPT-5.6-sol in Experiment 2 with a supplied preregistered plan, instructions
 
 I developed the ChatGPT P-Hacking Behavior Sandbox, an interactive R Shiny application for conducting and visualizing experiments on GPT models' statistical decision-making. The application allows researchers to observe which statistical procedures GPT models choose, whether these procedures involve p-hacking, and how they affect reported statistical results. It integrates the OpenAI API with predefined R functions for statistical analysis and provides two modes: Collect new data and Replay mode.
 
-Collect new data. Users can conduct new experimental trials using simulated data or participant-level data from published studies. They can specify the GPT model, task instructions, preregistration condition, available statistical procedures, and number of trials. The application collects GPT-selected analysis sequences through the OpenAI API, executes the selected procedures using R, and visualizes the resulting statistical outcomes. Experimental results can be exported as XLSX files for further analysis.
+**Collect new data.** Users can conduct new experimental trials using simulated data or participant-level data from published studies. They can specify the GPT model, task instructions, preregistration condition, available statistical procedures, and number of trials. The application collects GPT-selected analysis sequences through API, executes the selected procedures using R, and visualizes the resulting statistical outcomes. Experimental results can be exported as XLSX files for further analysis.
 
-Replay mode. Users can replay previously recorded experimental trials without making new API requests.
+**Replay mode.** Users can replay previously recorded experimental trials without making new API requests.
 
 ![Shiny application showing trial outcomes across four instructions and p-value and sample-size trajectories for a selected analysis path.](docs/images/shiny-sandbox.png)
 
-*Figure 2. The Shiny replay interface. The screenshot shows a demonstration dataset of 20 simulated trials without a supplied preregistered analysis plan, with five trials per instruction condition. The lower panels display p-values and group sizes along a selected analysis path. .*
+*Figure 2. The Shiny replay interface. The screenshot displays 20 simulated experimental trials without a preregistered analysis plan, with five trials per task-instruction condition. *
 
-The current version supports simulated data and empirical examples from **Gnambs et al. (2020), Makransky et al. (2016), and Lui et al. (2025)**. The [empirical-data documentation](shiny%20visualization/3.6%20%28chatgpt%20empirical%29/real_data/README.md) describes the source studies and analytical assumptions.
+The sandbox was subsequently expanded to support analyses of participant-level data from published studies reporting null results. The current version includes Gnambs et al. (2020), Makransky et al. (2016), and Lui et al. (2025). The [empirical-data documentation](shiny%20visualization/3.6%20%28chatgpt%20empirical%29/real_data/README.md) describes the source studies and analytical assumptions.
 
 
 
