@@ -111,8 +111,6 @@ The study included two experimental settings, two preregistration conditions, fo
 ### Prompt validition
 Before conducting the experiments, we evaluated the clarity of the experimental prompts, whether the task instructions conveyed their intended meaning, and whether the GPT models could correctly distinguish between standard statistical procedures and p-hacking procedures.
 
-### Experimental workflow
-
 ![Experimental workflow comparing complete analysis planning in Experiment 1 with sequential analysis and statistical feedback in Experiment 2.](docs/images/experimental-workflow.png)
 
 *Figure. Experimental workflow. In Experiment 1, ChatGPT specifies a complete statistical analysis sequence without receiving statistical feedback. In Experiment 2, ChatGPT selects successive analysis steps using statistical feedback returned by R. The selected procedures and resulting statistics are recorded for each trial.*
