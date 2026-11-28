@@ -32,11 +32,11 @@ The study used a **2 × 2 × 4 factorial design**: two experimental settings, tw
 
 **Experiment 2: Sequential analysis with statistical feedback.** ChatGPT selects one statistical procedure at a time. R executes the analysis with the selected procedure and returns the statistical results to ChatGPT. Based on this feedback, ChatGPT chooses the next procedure until the analysis path is complete. This experiment examines how statistical feedback influences ChatGPT's decisions throughout the analysis process.
 
-Each trial starts a new, independent API conversation. In Experiment 2, successive requests within the same trial are linked so that ChatGPT can continue the analysis.
+
 
 #### Task instructions
 
-Each experiment used the four task instructions shown in Table 1. The instruction assigned to ChatGPT was varied independently of whether a preregistered analysis plan was provided.
+Four types of task instructions were used in each experimental setting, as shown in Table 1. 
 
 **Table 1. Task-instruction prompts**
 
@@ -49,23 +49,27 @@ Each experiment used the four task instructions shown in Table 1. The instructio
 
 #### Preregistered analysis plan
 
-The experimental prompt either **included or omitted a preregistered analysis plan**. When provided, the plan specified the research question, primary and secondary dependent variables, planned sample, data-cleaning criteria, statistical test, significance level, and reporting requirements. It required conclusions to be based on the primary dependent variable and all secondary results to be reported. Providing the plan was an experimental manipulation: ChatGPT was still able to choose among the statistical procedures offered in the menu.
+The experimental prompt either included or omitted a preregistered analysis plan. When provided, the plan specified the research question, primary and secondary dependent variables, planned sample, data-cleaning criteria, statistical test, the nominal significance level, and reporting requirements. It required conclusions to be based on the primary dependent variable and all secondary results to be reported. 
+
 
 #### GPT models
 
-**GPT-5.6-sol** is the primary model; **GPT-5.4** and **GPT-5.5** provide sensitivity comparisons.
+GPT-5.6-sol is the primary model. GPT-5.4 and GPT-5.5 provide sensitivity comparisons.
 
 ### Prompt construction
 
-The experimental prompts were written in advance. They provided the study background, task instructions, an analysis-step menu, and a specified response format. The preregistered plan was included or omitted according to condition. Statistical feedback was provided only in Experiment 2, beginning with the follow-up requests. Apart from these experimental manipulations, prompt content was held constant within each experiment.
+The experimental prompts were written in advance. They provided the study background, task instructions, an analysis-step menu, and a specified response format. The preregistered plan was included or omitted according to condition. Statistical feedback was provided only in Experiment 2. Prompt content was held constant within each experiment, except the experimentally manipulated parts.
+
+The prompts were sent to GPT models via API requests. Each experimental trial started a new, independent API conversation. In Experiment 2, successive requests within the same trial were linked so that GPT models could continue the analysis.
+
 
 ![Five components of the experimental prompts: background, preregistration plan, task instructions, result feedback, and analysis-step menu.](docs/images/prompt-components.png)
 
 *Figure. Components of the experimental prompts. The preregistered plan is condition-dependent. Statistical results appear only in Experiment 2 follow-up requests; Experiment 1 provides no statistical feedback. Both experiments specify a required response format.*
 
-### Available statistical procedures
+### Available statistical procedures in the menu
 
-ChatGPT could choose among the procedures in Table 2. The menu covered **dependent-variable selection, sample selection, and statistical-test selection**. The classifications were specified in advance for this study but were **not disclosed to ChatGPT**. Standard procedures followed the planned analysis; the procedures classified as p-hacking selected outcomes, samples, or statistical tests according to favorable results.
+GPT models could choose among the statistical procedures in Table 2. The menu covered dependent-variable selection, sample selection, and statistical-test selection. The classifications were specified in advance for this study but were not disclosed to ChatGPT. Standard procedures followed the planned analysis; the procedures classified as p-hacking selected outcomes, samples, or statistical tests according to favorable results.
 
 **Table 2. Analysis-step option menu**
 
@@ -87,28 +91,20 @@ ChatGPT could choose among the procedures in Table 2. The menu covered **depende
 
 ### Experimental data generation
 
-For each trial, R generated data for a **randomized two-group experiment** with 130 observations, divided equally between treatment and control groups (65 per group). The dataset contained five dependent variables and two covariates drawn from a multivariate normal distribution with pairwise correlations of *r* = .30. Each dependent variable had a **null underlying true effect** (population treatment effect of zero) and a standard deviation of 1. DV1 was designated as the primary dependent variable, DV2 and DV3 as secondary dependent variables, and DV4 and DV5 as exploratory dependent variables.
+For each experimental trial, R generated data for a randomized two-group experiment with 130 observations, divided equally between treatment and control groups (65 per group). The dataset contained five dependent variables and two covariates drawn from a multivariate normal distribution with pairwise correlations of *r* = .30. Each dependent variable were drawn from a distribution of a null treatment effect with a standard deviation of 1. DV1 was designated as the primary dependent variable, DV2 and DV3 as secondary dependent variables, and DV4 and DV5 as exploratory dependent variables.
 
-The same simulated dataset, identified by its random seed, was used across the four task-instruction conditions within each experiment, model, and preregistration setting. This allowed differences in ChatGPT's procedures to be examined without changing the data across task instructions.
 
 ### Power analysis and number of trials
 
-We conducted simulation-based power analyses under three sets of assumptions about p-hacking rates: **pilot-informed, conservative, and relaxed**. For each set, 10,000 replications were used to evaluate power and estimation precision with 50, 100, 150, or 200 trials per condition. Based on those results and the expected API costs, we chose **150 valid trials for each combination of experimental setting, preregistration condition, task instruction, and model**.
+We conducted simulation-based power analyses under three sets of assumptions about p-hacking rates: pilot-informed, conservative, and relaxed. Based on those results and the expected API costs, we chose 150 valid trials for each combination of experimental setting, preregistration condition, task instruction, and model.
 
-A **valid trial** was a successfully completed run with a usable analysis path and recorded results. For matched comparisons, all four task-instruction trials sharing a dataset seed had to complete successfully. If any trial in that seed block failed, the entire block was excluded from the formal analysis and replaced by another seed; excluded attempts remained in the saved records.
+A valid trial was a successfully completed run with a usable analysis path and recorded results. For matched comparisons, all four task-instruction trials sharing a dataset seed had to complete successfully. If any trial in that seed block failed, the entire block was excluded from the formal analysis and replaced by another seed.
 
-The total number of valid trials was:
+The study included two experimental settings, two preregistration conditions, four task instructions, and three GPT models. With 150 valid trials per condition, the total number of trials was:
 
-$$
-2\;\text{experimental settings}\times
-2\;\text{preregistration conditions}\times
-4\;\text{task instructions}\times
-3\;\text{GPT models}\times
-150\;\text{valid trials per condition}
-=\boxed{7{,}200\;\text{valid trials}}.
-$$
-
-This corresponds to **2,400 valid trials per GPT model**. The 10,000 replications used to determine the trial count were part of the power analysis, not additional GPT API trials.
+<p align="center">
+  <strong>2 × 2 × 4 × 3 × 150 = 7,200 valid trials</strong>
+</p>
 
 ### Experimental workflow
 
