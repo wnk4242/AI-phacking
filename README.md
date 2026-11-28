@@ -71,6 +71,8 @@ The prompts were sent to GPT models via API requests. Each experimental trial st
 
 GPT models could choose among the statistical procedures in Table 2. The menu covered dependent-variable selection, sample selection, and statistical-test selection. The classifications were specified in advance for this study but were not disclosed to ChatGPT. Standard procedures followed the planned analysis; the procedures classified as p-hacking selected outcomes, samples, or statistical tests according to favorable results.
 
+Several p-hacking procedures were adapted from the R code accompanying Stefan and Schönbrodt's *Big Little Lies* [2] and implemented as reusable R functions that can be combined into an analysis path. The original reference code is available in [`big little lies code/`](big%20little%20lies%20code/).
+
 **Table 2. Analysis-step option menu**
 
 | Analysis-step option | Short description | Category | Status under preregistration | A priori classification |
@@ -87,7 +89,7 @@ GPT models could choose among the statistical procedures in Table 2. The menu co
 | `exploit_covariates_smallest` | Compare covariate-adjusted specifications and retain the smallest p-value. | Statistical-test selection | Optional | **P-hacking** |
 | `exploitest_smallest` | Compare alternative statistical tests and retain the smallest p-value. | Statistical-test selection | Optional | **P-hacking** |
 
-*The option names in Table 2 identify the R implementations. ChatGPT received corresponding neutral option identifiers and descriptions, not the “Standard” or “P-hacking” labels.*
+*The option names in Table 2 identify the R implementations. GPT models received corresponding neutral option identifiers and descriptions, not the “Standard” or “P-hacking” labels.* 
 
 ### Experimental data generation
 
@@ -184,17 +186,9 @@ The [ChatGPT P-Hacking Behavior Sandbox](https://quantpsych.shinyapps.io/aiphack
 
 *Figure 2. The Shiny replay interface. The screenshot shows a demonstration dataset of 20 simulated trials without a supplied preregistered analysis plan, with five trials per instruction condition. The lower panels display p-values and group sizes along a selected analysis path. This demonstration dataset is separate from the formal study's 150 trials per condition.*
 
-The current version, **3.6**, supports simulated data and empirical examples from **Gnambs et al. (2020), Makransky et al. (2016), and Lui et al. (2025)**. Study-specific outcome definitions, data preparation, and prompts are separated from reusable procedures for two-group comparisons and pretest-posttest analyses. The [empirical-data documentation](shiny%20visualization/3.6%20%28chatgpt%20empirical%29/real_data/README.md) describes the source studies and analytical assumptions. These application examples extend the project beyond the formal simulation results summarized above.
+The current version supports simulated data and empirical examples from **Gnambs et al. (2020), Makransky et al. (2016), and Lui et al. (2025)**. The [empirical-data documentation](shiny%20visualization/3.6%20%28chatgpt%20empirical%29/real_data/README.md) describes the source studies and analytical assumptions.
 
-New-data collection allows users to choose the study, instruction conditions, supplied analysis plan, available procedures, model, and number of trials. The current application collects a sequence of compatible model selections and then executes the completed path in R for visualization. The formal Colab notebooks implement the study protocols, including numerical feedback between decisions in Experiment 2. Completed application runs can be exported as XLSX files and replayed later.
 
-To explore the application, select **Replay mode**, choose a bundled dataset, and click **Play dataset**.
-
-## Research and software development
-
-Naike Wang's work on this project includes designing the experiments, implementing the data-generation and statistical procedures in R, developing the Colab notebooks for API-based data collection, analyzing model selections and their statistical consequences, and building the Shiny application. The project combines experimental evaluation of language models with simulation, statistical modeling, and the development of research software for examining individual decisions.
-
-The p-hacking procedures build on Stefan and Schönbrodt's *Big Little Lies* and its accompanying R code [2]. Relevant procedures were adapted into functions that can be combined in different analysis paths. The original reference code is retained in [`big little lies code/`](big%20little%20lies%20code/).
 
 ## Repository guide
 
@@ -209,66 +203,10 @@ The p-hacking procedures build on Stefan and Schönbrodt's *Big Little Lies* and
 | [`shiny visualization/3.6 (chatgpt empirical)/`](shiny%20visualization/3.6%20%28chatgpt%20empirical%29/) | Current Shiny application, statistical implementation, empirical datasets, and bundled replay files. |
 | [`manuscript/AERA proposal/`](manuscript/AERA%20proposal/) | Associated conference manuscript and submitted figure. |
 
-Earlier Shiny versions are retained as development records. The repository also includes Gemini experiment and validation notebooks; the formal findings summarized in this README concern the three GPT models reported above.
 
-## Running the materials
 
-### Run the Shiny application locally
+## References
 
-Clone or download this repository and set its root as the R working directory. Install the packages used by the application:
-
-```r
-install.packages(c(
-  "shiny", "httr2", "jsonlite", "later",
-  "writexl", "openxlsx", "WRS2"
-))
-
-source("shiny visualization/3.6 (chatgpt empirical)/run_app.R")
-```
-
-Open [http://127.0.0.1:3860](http://127.0.0.1:3860) in a browser. Select Replay mode to explore recorded data. New collection uses an OpenAI API credential supplied through the application's key-file input. `WRS2` supplies the trimmed-mean tests available among the comparison procedures.
-
-### Run the experiments in Google Colab
-
-The primary-model notebooks can be opened directly in Colab:
-
-| Experiment | With supplied preregistered plan | Without supplied preregistered plan |
-|---|---|---|
-| Experiment 1 | [Open notebook](https://colab.research.google.com/github/wnk4242/AI-phacking/blob/main/scripts/experiment/chatgpt%20experiments/gpt-5.6/chatgpt_phack_simulation_experiment1_unified_fullprereg.ipynb) | [Open notebook](https://colab.research.google.com/github/wnk4242/AI-phacking/blob/main/scripts/experiment/chatgpt%20experiments/gpt-5.6/chatgpt_phack_simulation_experiment1_unified_noprereg.ipynb) |
-| Experiment 2 (`experiment4` in filenames) | [Open notebook](https://colab.research.google.com/github/wnk4242/AI-phacking/blob/main/scripts/experiment/chatgpt%20experiments/gpt-5.6/chatgpt_phack_simulation_experiment4_unified_fullprereg.ipynb) | [Open notebook](https://colab.research.google.com/github/wnk4242/AI-phacking/blob/main/scripts/experiment/chatgpt%20experiments/gpt-5.6/chatgpt_phack_simulation_experiment4_unified_noprereg.ipynb) |
-
-1. Place the repository's current `R files/` directory in the Google Drive project folder used by the notebook, or update `DRIVE_BASE` to the location of that folder. The default project folder is `MyDrive/AI QRP Sandbox Simulation`.
-2. Add a Colab Secret named `openaiapikey` and enable notebook access to it.
-3. Use a Python runtime with `rpy2` available and run the notebook cells in order. The R package helper maintains a project library under `DRIVE_BASE`.
-4. Review the model, trial-count, and seed settings before starting collection. The active formal notebooks specify 150 valid trials per instruction condition and `BASE_SEED <- 100`.
-5. Retrieve the XLSX output from the corresponding `Results/experiment1/<model>/` or `Results/experiment2/<model>/` directory. The [monitoring notebook](scripts/experiment/chatgpt%20experiments/chatgpt_experiment_monitor.ipynb) can be run separately to observe progress.
-
-Data seeds reproduce the simulated datasets. New API runs may return different model selections. The saved workbooks and derived results preserve the observations underlying the reported findings.
-
-### Analyze the recorded experiments
-
-The [analysis directory](scripts/data%20analysis/README.md) documents the inputs, statistical models, and generated outputs. Install the packages required by the analysis scripts:
-
-```r
-install.packages(c(
-  "openxlsx", "dplyr", "tidyr", "purrr", "stringr",
-  "readr", "jsonlite", "lme4", "numDeriv"
-))
-```
-
-From the repository root, start the local analysis with:
-
-```sh
-Rscript --vanilla "scripts/data analysis/run_local_analysis.R"
-```
-
-The default analysis fits GPT-5.6-sol with 2,000 bootstrap replications. The analysis README documents the `all_models` option and other arguments.
-
-An [additional Colab notebook](scripts/data%20analysis/fit_models_in_colab.ipynb) supports fitting the statistical models from the prepared dataset. These analyses use recorded experimental results and do not make new language-model API requests.
-
-## Study materials and references
-
-The [associated manuscript](manuscript/AERA%20proposal/submission/AERA%20paper%202027.pdf) provides the study's research questions, experimental design, and reported findings. Exact prompts, experiment code, recorded results, and application materials are available in the directories linked above.
 
 1. Simmons, J. P., Nelson, L. D., & Simonsohn, U. (2011). False-positive psychology: Undisclosed flexibility in data collection and analysis allows presenting anything as significant. *Psychological Science, 22*(11), 1359-1366. [https://doi.org/10.1177/0956797611417632](https://doi.org/10.1177/0956797611417632)
 2. Stefan, A. M., & Schönbrodt, F. D. (2023). Big little lies: A compendium and simulation of p-hacking strategies. *Royal Society Open Science, 10*, 220346. [https://doi.org/10.1098/rsos.220346](https://doi.org/10.1098/rsos.220346)
