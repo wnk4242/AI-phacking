@@ -138,15 +138,14 @@ A separate Google Colab monitoring dashboard was developed to track the progress
 
 *Figure. Illustration of the experiment-monitoring dashboard during concurrent API-based data collection. The progress values and estimated completion times are illustrative.*
 
-[View the monitoring notebook in Google Colab](https://colab.research.google.com/github/wnk4242/AI-phacking/blob/main/scripts/experiment/chatgpt%20experiments/chatgpt_experiment_monitor.ipynb)
 
 ## Outcomes and statistical analysis
 
-The primary behavioral outcome is whether a trial contains **at least one procedure classified in advance as p-hacking**. Other outcomes include reported p-values, whether at least one final reported result is statistically significant at alpha = .05, and conventional Hedges' g estimates. Preregistration nonadherence is retained as a separate descriptive outcome in conditions with a supplied plan.
+The primary outcome was whether a GPT model chose at least one statistical procedure classified in advance as p-hacking during an experimental trial. Other outcomes included reported p-values, whether at least one final reported result was statistically significant (*p* < .05), and Hedges' *g* effect sizes. 
 
-The manuscript summarizes observed p-hacking rates with exact binomial 95% confidence intervals and uses logistic mixed-effects models with instruction, preregistration, and their interaction as fixed effects and dataset seed as a random intercept. Maximum softly penalized likelihood is used because several conditions have observed selection rates of 0% or 100%.
+We calculated the percentage of experimental trials involving p-hacking in each experimental condition, along with 95% confidence intervals. To examine the effects of task instructions and preregistration on p-hacking behavior, we fitted logistic mixed-effects models with task instruction, preregistration, and their interaction as fixed effects, and dataset seed as a random intercept. Because some conditions had observed p-hacking rates of 0% or 100%, we used a penalized estimation method to obtain stable model estimates.
 
-The [formal analysis scripts](scripts/data%20analysis/) additionally examine the statistical consequences of the selected procedures, including reported significance under the null and changes in p-values and Hedges' g. The current implementation includes mixed-effects analyses of these outcomes and seed-block bootstrap intervals for continuous outcomes. These additional analyses are documented with their [methods and validation outputs](Results/data%20analysis%20results/); they extend beyond the primary analysis summarized in the conference manuscript.
+
 
 ## Main findings
 
