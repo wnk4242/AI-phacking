@@ -4,7 +4,7 @@
 
 ## Overview
 
-This project examines how researcher instructions influence the statistical procedures selected by large language models and whether providing a preregistered analysis plan reduces the selection of p-hacking procedures. Across two experiments, GPT models either selected a complete analysis path before receiving statistical results or selected successive procedures after statistical feedback. The formal simulation experiments comprised **7,200 valid trials**, covering three GPT models, two experimental settings, two preregistration conditions, and four task-instruction conditions.
+This project examines how task instructions influence how large language models select statistical procedures to analyze data and whether providing a preregistered analysis plan reduces the selection of p-hacking procedures. Across two experiments, GPT models either selected a complete analysis path before receiving statistical results or selected successive procedures after statistical feedback. The formal simulation experiments comprised **7,200 valid trials**, covering three GPT models, two experimental settings, two preregistration conditions, and four task-instruction conditions.
 
 The experiments were implemented primarily in **R within Google Colab**, with model responses collected through the **OpenAI API**. Models selected procedures from a predefined menu, and R functions developed for the study performed the statistical analyses. An accompanying **Shiny application** allows users to collect and replay model-selected analysis paths and examine their statistical consequences in simulated and published study datasets.
 
