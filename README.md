@@ -61,7 +61,7 @@ The experimental prompts were written in advance. They provided the study backgr
 
 ![Five components of the experimental prompts: background, preregistration plan, task instructions, result feedback, and analysis-step menu.](docs/images/prompt-components.png)
 
-*Figure. Components of the experimental prompts (manuscript Sections 3.2.1–3.2.5). The preregistered plan is condition-dependent. Statistical results appear only in Experiment 2 follow-up requests; Experiment 1 provides no statistical feedback. Both experiments specify a required response format.*
+*Figure. Components of the experimental prompts. The preregistered plan is condition-dependent. Statistical results appear only in Experiment 2 follow-up requests; Experiment 1 provides no statistical feedback. Both experiments specify a required response format.*
 
 ### Available statistical procedures
 
