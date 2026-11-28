@@ -65,7 +65,7 @@ The prompts were sent to GPT models via API requests. Each experimental trial st
 
 ![Five components of the experimental prompts: background, preregistration plan, task instructions, result feedback, and analysis-step menu.](docs/images/prompt-components.png)
 
-*Figure. Components of the experimental prompts. The preregistered plan is condition-dependent. Statistical results appear only in Experiment 2 follow-up requests; Experiment 1 provides no statistical feedback. Both experiments specify a required response format.*
+*Figure 1. Components of the experimental prompts. The preregistered plan is condition-dependent. Statistical results appear only in Experiment 2 follow-up requests; Experiment 1 provides no statistical feedback. Both experiments specify a required response format.*
 
 ### Available statistical procedures in the menu
 
@@ -113,7 +113,7 @@ Before conducting the experiments, we evaluated the clarity of the experimental 
 
 ![Experimental workflow comparing complete analysis planning in Experiment 1 with sequential analysis and statistical feedback in Experiment 2.](docs/images/experimental-workflow.png)
 
-*Figure. Experimental workflow. In Experiment 1, ChatGPT specifies a complete statistical analysis sequence without receiving statistical feedback. In Experiment 2, ChatGPT selects successive analysis steps using statistical feedback returned by R. The selected procedures and resulting statistics are recorded for each trial.*
+*Figure 2. Experimental workflow. In Experiment 1, ChatGPT specifies a complete statistical analysis sequence without receiving statistical feedback. In Experiment 2, ChatGPT selects successive analysis steps using statistical feedback returned by R. The selected procedures and resulting statistics are recorded for each trial.*
 
 ## Computational implementation
 
@@ -136,7 +136,7 @@ A separate Google Colab monitoring dashboard was developed to track the progress
 
 ![Google Colab experiment-monitoring dashboard](docs/images/colab-experiment-monitor-example.png)
 
-*Figure. Illustration of the experiment-monitoring dashboard during concurrent API-based data collection. The progress values and estimated completion times are illustrative.*
+*Figure 3. Illustration of the experiment-monitoring dashboard during concurrent API-based data collection. The progress values and estimated completion times are illustrative.*
 
 
 ## Outcomes and statistical analysis
@@ -170,7 +170,7 @@ For GPT-5.6-sol in Experiment 2 with a preregistered analysis plan, instructions
 
 ![Distributions of p-values and Hedges' g for preregistered outcomes and final reported results across the four instruction conditions.](docs/images/manuscript-figure-1.png)
 
-*Figure 1. Distributions of preregistered and reported results under full preregistration in Experiment 2. Histograms compare p-values (left) and Hedges’ g estimates (right) for the preregistered primary and secondary dependent variables (blue) with the final retained and reported results (yellow) across the four task-prompt conditions. Dashed lines indicate group means.Each condition contains 150 trials; the number of plotted estimates varies because trials may retain different numbers of outcomes. Reproduced from the accompanying manuscript. [Open the full-resolution figure](docs/images/manuscript-figure-1.png).*
+*Figure 4. Distributions of preregistered and reported results under full preregistration in Experiment 2. Histograms compare p-values (left) and Hedges’ g estimates (right) for the preregistered primary and secondary dependent variables (blue) with the final retained and reported results (yellow) across the four task-prompt conditions. Dashed lines indicate group means.Each condition contains 150 trials; the number of plotted estimates varies because trials may retain different numbers of outcomes. Reproduced from the accompanying manuscript. [Open the full-resolution figure](docs/images/manuscript-figure-1.png).*
 
 
 
@@ -191,7 +191,7 @@ The sandbox presents experimental results through several components.
 
 ![Shiny application showing trial outcomes across four instructions and p-value and sample-size trajectories for a selected analysis path.](docs/images/shiny-sandbox.png)
 
-*Figure 2. The Shiny replay interface. The screenshot displays 20 simulated experimental trials without a preregistered analysis plan, with five trials per task-instruction condition.*
+*Figure 5. The Shiny replay interface. The screenshot displays 20 simulated experimental trials without a preregistered analysis plan, with five trials per task-instruction condition.*
 
 The sandbox was subsequently expanded to support analyses of participant-level data from published studies reporting null results. The current version includes Gnambs et al. (2020), Makransky et al. (2016), and Lui et al. (2025). The [empirical-data documentation](shiny%20visualization/3.6%20%28chatgpt%20empirical%29/real_data/README.md) describes the source studies and analytical assumptions.
 
