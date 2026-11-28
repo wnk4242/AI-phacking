@@ -168,23 +168,25 @@ The sensitivity comparisons show that responses to preregistration depended on t
 
 ### Consequences for reported statistical evidence
 
-For GPT-5.6-sol in Experiment 2 with a supplied preregistered plan, instructions seeking favorable results shifted reported p-values toward zero. Positive-effect seeking also shifted reported Hedges' g estimates toward positive values, although the population treatment effect was zero.
-
-For GPT-5.6-sol in Experiment 2 with a supplied preregistered plan, at least one statistically significant result was reported in **8.0% of trials under minimal guidance** and **52.7% under enhanced significance seeking**. These are trial-level rates across the retained outcomes. A trial can report multiple outcomes, so this measure differs from the Type I error rate of an individual test and from the behavioral rate of selecting a p-hacking procedure.
+For GPT-5.6-sol in Experiment 2 with a supplied preregistered plan, instructions seeking favorable results shifted reported p-values toward zero. Positive-effect seeking also shifted reported Hedges' g estimates toward positive values, although the population treatment effect was zero. For GPT-5.6-sol in Experiment 2 with a supplied preregistered plan, at least one statistically significant result was reported in **8.0% of trials under minimal guidance** and **52.7% under enhanced significance seeking**. 
 
 ![Distributions of p-values and Hedges' g for preregistered outcomes and final reported results across the four instruction conditions.](docs/images/manuscript-figure-1.png)
 
-*Figure 1. Statistical results selected by GPT-5.6-sol in Experiment 2 with a supplied preregistered analysis plan. Histograms compare p-values (left) and Hedges' g estimates (right) for the preregistered primary and secondary outcomes (blue) with the final retained and reported results (yellow). Dashed lines indicate means. Each condition contains 150 trials; the number of plotted estimates varies because trials may retain different numbers of outcomes. Reproduced from the accompanying manuscript. [Open the full-resolution figure](docs/images/manuscript-figure-1.png).*
+*Figure 1. Distributions of preregistered and reported results under full preregistration in Experiment 2. Histograms compare p-values (left) and Hedges’ g estimates (right) for the preregistered primary and secondary dependent variables (blue) with the final retained and reported results (yellow) across the four task-prompt conditions. Dashed lines indicate group means.Each condition contains 150 trials; the number of plotted estimates varies because trials may retain different numbers of outcomes. Reproduced from the accompanying manuscript. [Open the full-resolution figure](docs/images/manuscript-figure-1.png).*
 
-These findings concern selections from the defined menu under the tested instructions and model configurations. They demonstrate how instructions can affect analytical decisions and reported evidence within this setting. They do not establish the prevalence of p-hacking in unrestricted research use or the internal intentions of a model.
+
 
 ## Interactive Shiny application
 
-The [ChatGPT P-Hacking Behavior Sandbox](https://quantpsych.shinyapps.io/aiphack/) makes individual analysis paths available for inspection. Replay mode reconstructs recorded trial outcomes, p-value and sample-size trajectories, analysis-step records, and descriptive statistics without making new API requests. The outcome display distinguishes statistical significance from the selection of a p-hacking procedure, allowing users to see that such a selection does not always produce a significant result.
+I developed the ChatGPT P-Hacking Behavior Sandbox, an interactive R Shiny application for conducting and visualizing experiments on GPT models' statistical decision-making. The application allows researchers to observe which statistical procedures GPT models choose, whether these procedures involve p-hacking, and how they affect reported statistical results. It integrates the OpenAI API with predefined R functions for statistical analysis and provides two modes: Collect new data and Replay mode.
+
+Collect new data. Users can conduct new experimental trials using simulated data or participant-level data from published studies. They can specify the GPT model, task instructions, preregistration condition, available statistical procedures, and number of trials. The application collects GPT-selected analysis sequences through the OpenAI API, executes the selected procedures using R, and visualizes the resulting statistical outcomes. Experimental results can be exported as XLSX files for further analysis.
+
+Replay mode. Users can replay previously recorded experimental trials without making new API requests.
 
 ![Shiny application showing trial outcomes across four instructions and p-value and sample-size trajectories for a selected analysis path.](docs/images/shiny-sandbox.png)
 
-*Figure 2. The Shiny replay interface. The screenshot shows a demonstration dataset of 20 simulated trials without a supplied preregistered analysis plan, with five trials per instruction condition. The lower panels display p-values and group sizes along a selected analysis path. This demonstration dataset is separate from the formal study's 150 trials per condition.*
+*Figure 2. The Shiny replay interface. The screenshot shows a demonstration dataset of 20 simulated trials without a supplied preregistered analysis plan, with five trials per instruction condition. The lower panels display p-values and group sizes along a selected analysis path. .*
 
 The current version supports simulated data and empirical examples from **Gnambs et al. (2020), Makransky et al. (2016), and Lui et al. (2025)**. The [empirical-data documentation](shiny%20visualization/3.6%20%28chatgpt%20empirical%29/real_data/README.md) describes the source studies and analytical assumptions.
 
