@@ -4,11 +4,12 @@
 
 ## Overview
 
-This project examines how task instructions influence how large language models select statistical procedures to analyze data and whether providing a preregistered analysis plan reduces the selection of p-hacking procedures. Across two experiments, GPT models either selected a complete analysis path before receiving statistical results or selected successive procedures after statistical feedback. The formal simulation experiments comprised **7,200 valid trials**, covering three GPT models, two experimental settings, two preregistration conditions, and four task-instruction conditions.
+This project investigates how large language models (LLMs) are influenced by task instructions when choosing statistical procedures for data analysis and whether providing a preregistered analysis plan reduces their tendency to choose p-hacking procedures. Across two experiments, GPT models either selected a complete analysis path consisting of several steps without receiving statistical feedback or selected one statistical procedure at a time, receiving statistical feedback after each selection until the analysis path was complete.
 
-The experiments were implemented primarily in **R within Google Colab**, with model responses collected through the **OpenAI API**. Models selected procedures from a predefined menu, and R functions developed for the study performed the statistical analyses. An accompanying **Shiny application** allows users to collect and replay model-selected analysis paths and examine their statistical consequences in simulated and published study datasets.
+The experiments were conducted in Google Colab, with model responses collected through API requests. GPT models selected statistical procedures from a predefined menu, and standardized R functions developed for the study executed the selected procedures.
 
-The associated manuscript is *Can ChatGPT Facilitate P-Hacking in Educational Research? Evidence from Two Experiments*. This README summarizes the study, its computational implementation, the recorded findings, and the current application.
+The associated manuscript is *Can ChatGPT Facilitate P-Hacking in Educational Research? Evidence from Two Experiments*. An accompanying Shiny sandbox allows users to generate and replay AI-selected analysis paths and examine their statistical consequences using simulated data and datasets from published studies.
+
 
 ## Background and research questions
 
