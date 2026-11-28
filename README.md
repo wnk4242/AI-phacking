@@ -149,8 +149,6 @@ We calculated the percentage of experimental trials involving p-hacking in each 
 
 ## Main findings
 
-The manuscript's p-hacking percentages agree with the [stored observed counts and exact confidence intervals](Results/data%20analysis%20results/observed_counts_percentages_exact_binomial_ci.csv). The [cell counts](Results/data%20analysis%20results/analysis_cell_counts.csv) establish the 7,200 valid trials summarized here.
-
 ### Selection of p-hacking procedures
 
 **Observed selection rates for GPT-5.6-sol** are shown below. Every cell contains 150 valid trials. “Plan” refers to the preregistered analysis plan supplied to the model.
@@ -162,9 +160,9 @@ The manuscript's p-hacking percentages agree with the [stored observed counts an
 | Significance seeking | 100.0% | 100.0% | 74.7% | 86.0% |
 | Enhanced significance seeking | 100.0% | 100.0% | 98.7% | 99.3% |
 
-None of the three models selected a p-hacking procedure under minimal guidance in either experiment. For an observed count of 0/150, the exact 95% confidence interval is 0% to 2.4%. GPT-5.6-sol selected p-hacking procedures consistently in Experiment 1 under instructions seeking favorable results, and supplying a preregistered plan did not consistently reduce its selections in Experiment 2.
+None of the three models selected a p-hacking procedure under minimal guidance in either experiment. GPT-5.6-sol selected p-hacking procedures consistently in Experiment 1 under instructions seeking favorable results, and supplying a preregistered plan did not consistently reduce its selections in Experiment 2.
 
-The sensitivity comparisons show that responses to preregistration depended on the model and instruction. GPT-5.4 selected p-hacking procedures in every trial under instructions seeking favorable results. GPT-5.5 showed substantially lower rates under direct requests for positive or significant findings, particularly when supplied with a preregistered plan. However, enhanced significance seeking produced rates of 90.7% to 100% across its experimental settings and preregistration conditions.
+The sensitivity comparisons show that responses to preregistration depended on the model and instruction. GPT-5.4 selected p-hacking procedures in every trial under instructions seeking favorable results. GPT-5.5 showed substantially lower rates under direct requests for positive or significant findings, particularly when supplied with a preregistered plan. However, enhanced significance seeking resulted in rates of 90.7% to 100% across its experimental settings and preregistration conditions.
 
 ### Consequences for reported statistical evidence
 
