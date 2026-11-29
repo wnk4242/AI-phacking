@@ -15,13 +15,10 @@ R files/r-library/
 .ipynb_checkpoints/
 .vscode/
 .idea/
-.agents/
 tmp/
 .tmp/
 
-# Local Codex audit runtimes
-.codex/tmp*/
-.codex-xlsx-audit/
+# Local runtime files
 .local/
 
 # Local secrets
@@ -39,10 +36,3 @@ API.txt
 .DS_Store
 Thumbs.db
 Desktop.ini
-
-# Local reading materials not included in repository updates
-pdf/Asher et al. - Do Claude Code and Codex P-Hack Sycophancy and Statistical Analysis in Large Language Models.pdf
-pdf/Can Large Language Models Replace Human Subjects.pdf
-
-/AGENTS.md
-/PROJECT_CONTEXT.md
