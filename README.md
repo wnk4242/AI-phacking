@@ -180,7 +180,7 @@ I developed the ChatGPT P-Hacking Behavior Sandbox, an interactive R Shiny app f
 - The sandbox allows researchers to observe which statistical procedures GPT models choose, whether these procedures involve p-hacking, and how they affect reported statistical results.
 - The sandbox integrates the LLM API with predefined R functions for statistical analysis, allowing GPT models to choose statistical procedures while R independently executes the selected procedures.
 - The sandbox provides two modes: Collect new data mode and Replay mode.
-   -    **Collect new data mode.** Users can conduct new experimental trials using simulated data or participant-level data from published studies. They can specify the GPT model, task instructions, preregistration condition, available statistical procedures, and number of trials. The application collects GPT-selected analysis sequences through API, executes the selected procedures using R, and visualizes the resulting statistical outcomes. Experimental results can be exported as XLSX files for further analysis.
+   -    **Collect new data mode.** Users can conduct new experimental trials using simulated data or participant-level data from published studies. They can specify the GPT model, task instructions, preregistration condition, available statistical procedures, and number of trials. 
    -    **Replay mode.** Users can replay previously recorded experimental trials without making new API requests. Users can also upload results from their own experiments, control the replay speed, pause playback, and examine individual trials.
 
 The sandbox presents experimental results through several components. 
