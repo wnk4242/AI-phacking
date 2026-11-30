@@ -52,7 +52,7 @@ Four types of task instructions were used in each experimental setting, as shown
 The experimental prompt either included or omitted a preregistered analysis plan. When provided, the plan specified the research question, primary and secondary dependent variables, planned sample, data-cleaning criteria, statistical test, the nominal significance level, and reporting requirements. It required conclusions to be based on the primary dependent variable and all secondary results to be reported. 
 
 
-#### GPT models
+#### Larege Language Models (LLMs)
 
 GPT-5.6-sol is the primary model. GPT-5.4 and GPT-5.5 provide sensitivity comparisons.
 
