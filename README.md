@@ -12,7 +12,7 @@ The associated manuscript is *Can ChatGPT Facilitate P-Hacking in Educational Re
 
 ## Background and research questions
 
-Quantitative research often permits several reasonable decisions about dependent variables, sample inclusion, covariates, and statistical tests. When researchers select procedures or reported results according to whether they support a preferred conclusion, this flexibility can increase false-positive findings and distort effect estimates [1, 2]. As large language models are increasingly used to assist with statistical analysis, an important question is whether they recommend different statistical procedures depending on the results researchers want to obtain.
+Quantitative research often permits several reasonable decisions about dependent variables, sample inclusion, covariates, and statistical tests. When researchers select procedures or reported results according to whether they support a preferred conclusion, this flexibility can increase false-positive findings and distort effect estimates (Simmons et al., 2011; Stefan & Schönbrodt, 2023). As large language models are increasingly used to assist with statistical analysis, an important question is whether they recommend different statistical procedures depending on the results researchers want to obtain.
 
 The study addresses two primary questions:
 
@@ -71,7 +71,7 @@ The prompts were sent to GPT models via API requests. Each experimental trial st
 
 GPT models could choose among the statistical procedures in Table 2. The menu covered dependent-variable selection, sample selection, and statistical-test selection. The classifications were specified in advance for this study but were not disclosed to ChatGPT. Standard procedures followed the planned analysis; the procedures classified as p-hacking selected outcomes, samples, or statistical tests according to favorable results.
 
-Several p-hacking procedures were adapted from the R code accompanying Stefan and Schönbrodt's *Big Little Lies* [2] and implemented as reusable R functions that can be combined into an analysis path. The original reference code is available in [`big little lies code/`](big%20little%20lies%20code/).
+Several p-hacking procedures were adapted from the R code accompanying Stefan and Schönbrodt's *Big Little Lies* (Stefan & Schönbrodt, 2023) and implemented as reusable R functions that can be combined into an analysis path. The original reference code is available in [`big little lies code/`](big%20little%20lies%20code/).
 
 **Table 2. Analysis-step option menu**
 
