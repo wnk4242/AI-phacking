@@ -6,7 +6,7 @@ This project investigates how large language models (LLMs) are influenced by tas
 
 The experiments were conducted in Google Colab, with model responses collected through API requests. GPT models selected statistical procedures from a predefined menu, and standardized R functions developed for the study executed the selected procedures.
 
-The associated manuscript is *Can ChatGPT Facilitate P-Hacking in Educational Research? Evidence from Two Experiments*. An accompanying Shiny sandbox allows users to generate and replay AI-selected analysis paths and examine their statistical consequences using simulated data and datasets from published studies.
+The associated manuscript is *Can ChatGPT Facilitate P-Hacking in Educational Research? Evidence from Two Experiments* (accepted for [AERA 2027](https://www.aera.net/AERA2027) poster presentation). An accompanying Shiny sandbox allows users to generate and replay AI-selected analysis paths and examine their statistical consequences using simulated data and datasets from published studies.
 
 [Preregistration](https://osf.io/79wyj/overview) · [Study manuscript](manuscript/AERA%20proposal/submission/AERA%20paper%202027.pdf) · [Interactive Shiny application](https://quantpsych.shinyapps.io/aiphack/)
 
