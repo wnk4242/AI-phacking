@@ -8,7 +8,7 @@ The experiments were conducted in Google Colab, with model responses collected t
 
 The associated manuscript is *Can ChatGPT Facilitate P-Hacking in Educational Research? Evidence from Two Experiments* (accepted for [AERA 2027](https://www.aera.net/AERA2027) poster presentation). An accompanying Shiny sandbox allows users to generate and replay AI-selected analysis paths and examine their statistical consequences using simulated data and datasets from published studies.
 
-[Preregistration](https://osf.io/79wyj/overview) · [Study manuscript](manuscript/AERA%20proposal/submission/AERA%20paper%202027.pdf) · [Interactive Shiny application](https://quantpsych.shinyapps.io/aiphack/)
+[Preregistration](https://osf.io/79wyj/overview) · [Study manuscript](https://github.com/wnk4242/AI-phacking/blob/main/manuscript/preprint/preprint%201.0.pdf) · [Interactive Shiny application](https://quantpsych.shinyapps.io/aiphack/)
 
 ## Background and research questions
 
